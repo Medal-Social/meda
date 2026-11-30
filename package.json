@@ -304,7 +304,7 @@
       "browserslist@<4.28.7": "^4.28.9",
       "esbuild@>=0.27.3 <0.28.1": "^0.28.1",
       "fflate@<0.8.3": "^0.8.3",
-      "glob@>=9.0.0 <14.0.2": "^14.0.2",
+      "@joshwooding/vite-plugin-react-docgen-typescript>glob@>=9.0.0 <14.0.2": "^14.0.2",
       "postcss@<8.5.23": "^8.5.23",
       "sharp@<0.35.5": "^0.35.5",
       "shell-quote@<1.11.0": "^1.11.0",
