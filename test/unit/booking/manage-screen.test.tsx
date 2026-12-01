@@ -757,6 +757,56 @@ describe('ManageScreen — text nodes', () => {
       expect(await screen.findByRole('button', { name: /10:00/ })).toBeInTheDocument();
     });
 
+    it('shows the openings again at once when the visitor turns back before the reload lands', async () => {
+      // A cached read: the caller keeps handing in the very same array for the
+      // booked stylist, and the «anyone» answer never arrives in between.
+      const adaSlots: BookingSlotDto[] = [{ startTs: oslo(17, 12), resourceId: 'res-ada' }];
+      const onChange = vi.fn();
+      const choice = (anyone: boolean) => ({ anyone, onChange, stylistName: () => null });
+      const { rerenderWith, onRequestSlots } = setup({
+        reschedule: { slots: adaSlots },
+        stylistChoice: choice(false),
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      expect(await screen.findByRole('button', { name: /12:00/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Hvem som helst' }));
+      rerenderWith({ reschedule: { slots: adaSlots }, stylistChoice: choice(true) });
+      expect(screen.queryByRole('button', { name: /12:00/ })).toBeNull();
+      expect(screen.getByText(L['manage.reschedule.loading'])).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ada' }));
+      rerenderWith({ reschedule: { slots: adaSlots }, stylistChoice: choice(false) });
+      expect(screen.getByRole('button', { name: /12:00/ })).toBeInTheDocument();
+      expect(onRequestSlots).not.toHaveBeenCalled();
+    });
+
+    it('shows a week again at once when the visitor pages back before the next one lands', async () => {
+      const firstWeek = { fromTs: oslo(14, 15), toTs: oslo(21, 0) };
+      const onNext = vi.fn();
+      const onPrevious = vi.fn();
+      const { rerenderWith } = setup({
+        reschedule: { slots: AVAILABILITY, week: { ...firstWeek, onPrevious: null, onNext } },
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      expect(await screen.findByRole('button', { name: /16:30/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Neste uke' }));
+      // The caller moved to the next week; its answer has not come yet, and
+      // the cache still holds the first week's array.
+      rerenderWith({
+        reschedule: { slots: AVAILABILITY, week: { ...NEXT_WEEK, onPrevious, onNext: null } },
+      });
+      expect(screen.queryByRole('button', { name: /16:30/ })).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Forrige uke' }));
+      expect(onPrevious).toHaveBeenCalledTimes(1);
+      rerenderWith({
+        reschedule: { slots: AVAILABILITY, week: { ...firstWeek, onPrevious: null, onNext } },
+      });
+      expect(screen.getByRole('button', { name: /16:30/ })).toBeInTheDocument();
+    });
+
     it('names a day of an empty later week, not today', () => {
       setup({
         reschedule: { slots: [], week: { ...NEXT_WEEK, onPrevious: vi.fn(), onNext: null } },

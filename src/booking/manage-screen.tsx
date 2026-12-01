@@ -287,6 +287,12 @@ export interface ManageScreenProps {
   components?: TimeScreenComponents;
 }
 
+/** The openings a visitor asked for: which stylists, and which week (0 = the opening one). */
+interface OpeningsChoice {
+  anyone: boolean;
+  week: number;
+}
+
 type View = 'overview' | 'party' | 'time' | 'move' | 'cancel' | 'cancelled' | 'moved';
 
 const HOUR_MS = 3_600_000;
@@ -451,8 +457,35 @@ export function ManageScreen({
    */
   const [staleSlots, setStaleSlots] = useState<BookingSlotDto[] | null>(null);
 
+  /**
+   * What the visitor has asked to see: the stylist choice and how many weeks
+   * they have paged from the opening one. Tracked here, from their taps, so it
+   * is right before the caller's props catch up.
+   */
+  const [asked, setAsked] = useState<OpeningsChoice>(() => ({
+    anyone: stylistChoice?.anyone === true,
+    week: 0,
+  }));
+  /**
+   * Which choice the openings on screen answer: the one that was asked for
+   * when that array arrived. Keyed on the CHOICE, not on the array, so a
+   * reversal before the reload lands (a cached read handing back the very same
+   * array) shows them again at once instead of loading forever.
+   */
+  const [answered, setAnswered] = useState<{
+    slots: BookingSlotDto[] | null;
+    choice: OpeningsChoice;
+  }>(() => ({ slots: reschedule.slots, choice: asked }));
+  if (reschedule.slots !== answered.slots) {
+    setAnswered({ slots: reschedule.slots, choice: asked });
+  }
+  const answeredChoice = reschedule.slots === answered.slots ? answered.choice : asked;
+  const answersAsked = answeredChoice.anyone === asked.anyone && answeredChoice.week === asked.week;
+
   const slots =
-    reschedule.slots !== null && reschedule.slots === staleSlots ? null : reschedule.slots;
+    reschedule.slots === null || reschedule.slots === staleSlots || !answersAsked
+      ? null
+      : reschedule.slots;
   const slotsFailed = reschedule.failed ?? false;
 
   const confirmed = booking.status === 'confirmed';
@@ -490,11 +523,11 @@ export function ManageScreen({
 
   /**
    * A new week or stylist: the openings on screen answer the OLD choice, so
-   * they are held back — shown as loading, not tappable — until the caller
-   * hands in a fresh array, the same contract as a move that lost its slot.
+   * they are held back — shown as loading, not tappable — until an array
+   * arrives for the new one, or the visitor goes back to the choice they answer.
    */
-  const changeChoice = (change: () => void) => {
-    setStaleSlots(reschedule.slots);
+  const changeChoice = (next: Partial<OpeningsChoice>, change: () => void) => {
+    setAsked((current) => ({ ...current, ...next }));
     change();
   };
 
@@ -718,7 +751,7 @@ export function ManageScreen({
                   anyone={anyone}
                   onChange={(next) => {
                     if (next !== stylistChoice.anyone) {
-                      changeChoice(() => stylistChoice.onChange(next));
+                      changeChoice({ anyone: next }, () => stylistChoice.onChange(next));
                     }
                   }}
                 />
@@ -729,7 +762,7 @@ export function ManageScreen({
                   labels={labels}
                   format={format}
                   week={week}
-                  onPage={(page) => changeChoice(page)}
+                  onPage={(turn, step) => changeChoice({ week: asked.week + step }, turn)}
                 />
               )}
 
@@ -888,8 +921,8 @@ function WeekNav({
   labels: ManageScreenLabels;
   format: BookingFormat;
   week: ManageWeek;
-  /** Runs a page turn, so the screen can hold the old week's openings back. */
-  onPage: (turn: () => void) => void;
+  /** Runs a page turn (`step` −1 back, +1 on), so the screen can hold the old week's openings back. */
+  onPage: (turn: () => void, step: -1 | 1) => void;
 }) {
   const { onPrevious, onNext } = week;
   const { clock } = format;
@@ -899,7 +932,7 @@ function WeekNav({
         variant="outline"
         size="sm"
         disabled={onPrevious === null}
-        onClick={() => onPrevious && onPage(onPrevious)}
+        onClick={() => onPrevious && onPage(onPrevious, -1)}
       >
         {labels['manage.week.previous']}
       </BookingButton>
@@ -914,7 +947,7 @@ function WeekNav({
         variant="outline"
         size="sm"
         disabled={onNext === null}
-        onClick={() => onNext && onPage(onNext)}
+        onClick={() => onNext && onPage(onNext, 1)}
       >
         {labels['manage.week.next']}
       </BookingButton>
