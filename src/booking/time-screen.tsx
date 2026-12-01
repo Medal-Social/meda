@@ -417,6 +417,12 @@ export interface TimeScreenProps {
   /** «Now», for today / tomorrow and whether today is over. Defaults to `Date.now()`. */
   now?: number;
   /**
+   * The day the strip falls back to when nothing else offers one — no days,
+   * no slots, no current or taken hour. Defaults to today; a caller paging
+   * through later weeks passes a day inside the week on screen.
+   */
+  fallbackDayTs?: number | null;
+  /**
    * `stack` (default): the days above the chosen day's times at every width.
    * `adaptive`: the same on a phone, with the days, the month and the weekend
    * note kept together; from `md` the days are a column beside the chosen
@@ -475,7 +481,8 @@ function buildDayStrip(
   takenSlotTs: number | null,
   currentSlotTs: number | null,
   openDays: readonly BookingDayDto[] | null | undefined,
-  now: number
+  now: number,
+  fallbackDayTs: number | null = null
 ): number[] {
   const bookableKeys = new Set(slots.map((slot) => clock.dayKey(slot.startTs)));
   const byKey = new Map<string, number>();
@@ -491,7 +498,10 @@ function buildDayStrip(
       byKey.set(clock.dayKey(anchor), anchor);
     }
   }
-  if (byKey.size === 0) byKey.set(clock.dayKey(now), now);
+  if (byKey.size === 0) {
+    const fallback = fallbackDayTs ?? now;
+    byKey.set(clock.dayKey(fallback), fallback);
+  }
   return [...byKey.values()].sort((a, b) => a - b);
 }
 
@@ -647,6 +657,7 @@ export function TimeScreen({
   soonest,
   dayFullness = false,
   now: nowProp,
+  fallbackDayTs = null,
   layout = 'stack',
   classNames,
   components,
@@ -690,7 +701,8 @@ export function TimeScreen({
     takenSlotTs,
     currentSlotTs,
     openDays,
-    now
+    now,
+    fallbackDayTs
   );
 
   // Read back through the offered days rather than held as a day of its own,
