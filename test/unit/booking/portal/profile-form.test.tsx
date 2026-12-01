@@ -77,6 +77,13 @@ describe('ProfileForm', () => {
     expect(screen.getByRole('checkbox', { name: L['profileForm.marketing'] })).not.toBeChecked();
   });
 
+  it('takes a foreign number: a keypad with «+», autofilled whole', () => {
+    renderForm();
+    const phone = screen.getByLabelText(PHONE);
+    expect(phone).toHaveAttribute('inputmode', 'tel');
+    expect(phone).toHaveAttribute('autocomplete', 'tel');
+  });
+
   it('sends trimmed names and the phone as typed, and says «saved»', async () => {
     renderForm();
 
