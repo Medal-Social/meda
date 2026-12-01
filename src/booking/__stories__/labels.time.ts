@@ -179,6 +179,12 @@ export const manageLabelsNb: ManageScreenLabels = {
   'manage.moved.noLink': 'Endringen er lagret.',
   'manage.moved.noLinkSuffix': 'hvis du vil endre den igjen.',
   'manage.portal': 'Se alle timene dine',
+  'manage.week.previous': 'Forrige uke',
+  'manage.week.next': 'Neste uke',
+  'manage.week.range': '{from} – {to}',
+  'manage.stylist.legend': 'Frisør',
+  'manage.stylist.any': 'Hvem som helst',
+  'manage.multiService': 'Denne timen har flere behandlinger – ring oss, så flytter vi den.',
 };
 
 export const manageLabelsEn: ManageScreenLabels = {
@@ -257,6 +263,12 @@ export const manageLabelsEn: ManageScreenLabels = {
   'manage.moved.noLink': 'The change is saved.',
   'manage.moved.noLinkSuffix': 'if you want to change it again.',
   'manage.portal': 'See all your appointments',
+  'manage.week.previous': 'Previous week',
+  'manage.week.next': 'Next week',
+  'manage.week.range': '{from} – {to}',
+  'manage.stylist.legend': 'Stylist',
+  'manage.stylist.any': 'Anyone',
+  'manage.multiService': 'This appointment has several treatments – call us and we will move it.',
 };
 
 export const bookingSkeletonLabelsNb: BookingSkeletonLabels = {

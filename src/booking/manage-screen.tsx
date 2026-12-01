@@ -112,6 +112,26 @@ export const MANAGE_SCREEN_LABEL_KEYS = [
 ] as const;
 
 /**
+ * Opt-in keys for moving further. Each feature draws only when its keys are
+ * there, so a site that has not written them keeps today's screen:
+ * - `manage.week.previous` / `manage.week.next` / `manage.week.range` (`{from}` `{to}`)
+ *   — the week buttons and the dates between them (`reschedule.week`);
+ * - `manage.stylist.legend` / `manage.stylist.any` — the stylist choice, e.g.
+ *   «Frisør» and «Hvem som helst» (`stylistChoice`);
+ * - `manage.multiService` — the phone sentence that replaces «change» for a
+ *   visit with several services (`multiServiceVisit`), e.g. «Denne timen har
+ *   flere behandlinger – ring oss, så flytter vi den.».
+ */
+export const MANAGE_SCREEN_MOVE_LABEL_KEYS = [
+  'manage.week.previous',
+  'manage.week.next',
+  'manage.week.range',
+  'manage.stylist.legend',
+  'manage.stylist.any',
+  'manage.multiService',
+] as const;
+
+/**
  * Copy for the manage screen, plus the embedded time step's (`TimeScreenLabels`).
  *
  * Placeholders: `card.named` `{name}` `{service}`; `card.when*` `{dateTime}` `{stylist}` `{price}`;
@@ -129,6 +149,7 @@ export const MANAGE_SCREEN_LABEL_KEYS = [
  * `onCancel` receives.
  */
 export type ManageScreenLabels = Record<(typeof MANAGE_SCREEN_LABEL_KEYS)[number], BookingLabel> &
+  Partial<Record<(typeof MANAGE_SCREEN_MOVE_LABEL_KEYS)[number], BookingLabel>> &
   TimeScreenLabels;
 
 // ---------------------------------------------------------------------------
@@ -163,6 +184,36 @@ export interface ManageReschedule {
   /** Forwarded to the time step. */
   days?: number[];
   openDays?: readonly BookingDayDto[] | null;
+  /**
+   * The week on screen, when the caller pages through the booking window a
+   * week at a time. Absent = one window, no week buttons (needs the
+   * `manage.week.*` labels).
+   */
+  week?: ManageWeek;
+}
+
+/** One week of the booking window, and the way to the weeks either side. */
+export interface ManageWeek {
+  /** The first instant asked about. */
+  fromTs: number;
+  /** The end of the week, exclusive. */
+  toTs: number;
+  /** `null` on the first week the visitor may move to. */
+  onPrevious: (() => void) | null;
+  /** `null` on the last week the booking window reaches. */
+  onNext: (() => void) | null;
+}
+
+/**
+ * «Same stylist» or «anyone». The current stylist is the default; with
+ * `anyone` the caller loads every stylist's openings and the confirm names
+ * the one the chosen slot is with.
+ */
+export interface ManageStylistChoice {
+  anyone: boolean;
+  onChange: (anyone: boolean) => void;
+  /** The name for a stylist the openings name, or `null` when it is not known. */
+  stylistName: (resourceId: string) => string | null;
 }
 
 /** Today's prices for the booked service, for the weekend note on a new slot. */
@@ -217,6 +268,16 @@ export interface ManageScreenProps {
   onCancel: (reason: string | null) => Promise<ManageResult>;
   /** Move to `slot`. Held pending until it settles. */
   onReschedule: (slot: BookingSlotDto) => Promise<ManageResult>;
+  /**
+   * Offer «anyone» beside the booked stylist on the time step (needs the
+   * `manage.stylist.*` labels). Absent = the openings are the booked stylist's.
+   */
+  stylistChoice?: ManageStylistChoice | null;
+  /**
+   * The booking is one visit with several services. The overview then says to
+   * ring instead of offering a move (needs `manage.multiService`).
+   */
+  multiServiceVisit?: boolean;
   /** «Now», for the time left to change for free. Defaults to `Date.now()` (read after mount). */
   now?: number;
   classNames?: SlotClassNames<ManageScreenSlot>;
@@ -369,6 +430,8 @@ export function ManageScreen({
   onRequestSlots,
   onCancel,
   onReschedule,
+  stylistChoice = null,
+  multiServiceVisit = false,
   now: nowProp,
   classNames,
   timeClassNames,
@@ -401,6 +464,22 @@ export function ManageScreen({
     booking.serviceName === UNKNOWN_SERVICE
       ? labelText(labels['manage.serviceFallback'])
       : booking.serviceName;
+
+  const anyone = stylistChoice?.anyone === true && stylist !== null && hasStylistChoice(labels);
+  const week = reschedule.week && hasWeekLabels(labels) ? reschedule.week : null;
+  // The booked hour is marked on the week it falls in, and only there: on any
+  // other week it would pull the day strip back to the appointment's day.
+  const currentSlotTs =
+    week === null || (booking.startTs >= week.fromTs && booking.startTs < week.toTs)
+      ? booking.startTs
+      : null;
+  const movingToStylist = (slot: BookingSlotDto): string | null => {
+    if (!anyone || slot.resourceId === null || slot.resourceId === booking.resourceId) {
+      return stylist;
+    }
+    const name = stylistChoice?.stylistName(slot.resourceId) ?? null;
+    return name === null ? null : format.stylistName(name) || null;
+  };
 
   // The LARGER window wins: the sentence promises both actions, and the earlier
   // of the two deadlines is the one true of both.
@@ -564,6 +643,7 @@ export function ManageScreen({
                 labels={labels}
                 format={format}
                 booking={booking}
+                multiServiceVisit={multiServiceVisit && labels['manage.multiService'] !== undefined}
                 freeUntilTs={freeUntilTs}
                 remaining={remaining}
                 phone={phone}
@@ -606,13 +686,26 @@ export function ManageScreen({
           {view === 'time' && (
             <div className="space-y-4">
               <p className="text-sm text-muted-foreground">
-                {stylist
+                {stylist && !anyone
                   ? renderLabel(labels['manage.reschedule.leadWithStylist'], {
                       service: serviceLabel,
                       stylist,
                     })
                   : renderLabel(labels['manage.reschedule.lead'], { service: serviceLabel })}
               </p>
+
+              {stylistChoice !== null && stylist !== null && hasStylistChoice(labels) && (
+                <StylistChoice
+                  labels={labels}
+                  stylist={stylist}
+                  anyone={anyone}
+                  onChange={(next) => {
+                    if (next !== stylistChoice.anyone) stylistChoice.onChange(next);
+                  }}
+                />
+              )}
+
+              {week !== null && <WeekNav labels={labels} format={format} week={week} />}
 
               {slotsFailed && (
                 <p className="rounded-lg border border-border bg-card px-5 py-4 text-sm">
@@ -636,7 +729,7 @@ export function ManageScreen({
                   slots={slots}
                   days={reschedule.days}
                   openDays={reschedule.openDays ?? null}
-                  currentSlotTs={booking.startTs}
+                  currentSlotTs={currentSlotTs}
                   weekendNote={weekendNoteFor(pricing)}
                   phone={phone}
                   now={nowProp}
@@ -662,7 +755,7 @@ export function ManageScreen({
               format={format}
               booking={booking}
               pricing={pricing}
-              stylist={stylist}
+              stylist={movingToStylist(pending)}
               pending={pending}
               busy={busy}
               onConfirm={confirmMove}
@@ -704,6 +797,97 @@ export function ManageScreen({
   );
 }
 
+function hasWeekLabels(labels: ManageScreenLabels): boolean {
+  return (
+    labels['manage.week.previous'] !== undefined &&
+    labels['manage.week.next'] !== undefined &&
+    labels['manage.week.range'] !== undefined
+  );
+}
+
+function hasStylistChoice(labels: ManageScreenLabels): boolean {
+  return labels['manage.stylist.any'] !== undefined;
+}
+
+/**
+ * «The stylist you have» or «anyone»: two chips, the booked stylist first and
+ * chosen until the visitor says otherwise.
+ */
+function StylistChoice({
+  labels,
+  stylist,
+  anyone,
+  onChange,
+}: {
+  labels: ManageScreenLabels;
+  stylist: string;
+  anyone: boolean;
+  onChange: (anyone: boolean) => void;
+}) {
+  const legend = labels['manage.stylist.legend'];
+  const choices = [
+    { key: 'stylist', label: stylist as ReactNode, picked: !anyone, value: false },
+    { key: 'any', label: labels['manage.stylist.any'] as ReactNode, picked: anyone, value: true },
+  ];
+  return (
+    <fieldset className="flex flex-wrap gap-2">
+      {legend !== undefined && <legend className="sr-only">{legend}</legend>}
+      {choices.map((choice) => (
+        <BookingButton
+          key={choice.key}
+          variant="outline"
+          size="sm"
+          aria-pressed={choice.picked}
+          onClick={() => onChange(choice.value)}
+          className={cn('rounded-full', choice.picked ? 'border-primary ring-2 ring-primary' : '')}
+        >
+          {choice.label}
+        </BookingButton>
+      ))}
+    </fieldset>
+  );
+}
+
+/** The week on screen, with a button either side while there is a week there. */
+function WeekNav({
+  labels,
+  format,
+  week,
+}: {
+  labels: ManageScreenLabels;
+  format: BookingFormat;
+  week: ManageWeek;
+}) {
+  const { clock } = format;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <BookingButton
+        variant="outline"
+        size="sm"
+        disabled={week.onPrevious === null}
+        onClick={() => week.onPrevious?.()}
+      >
+        {labels['manage.week.previous']}
+      </BookingButton>
+      <p className="text-sm font-medium tabular-nums" aria-live="polite">
+        {renderLabel(labels['manage.week.range'] as BookingLabel, {
+          from: clock.date(week.fromTs),
+          // `toTs` is exclusive: the last day shown is the one before it.
+          to: clock.date(week.toTs - 1),
+        })}
+      </p>
+      <BookingButton
+        variant="outline"
+        size="sm"
+        disabled={week.onNext === null}
+        onClick={() => week.onNext?.()}
+      >
+        {labels['manage.week.next']}
+      </BookingButton>
+    </div>
+  );
+}
+
 function weekendNoteFor(
   pricing: ManagePricing | null
 ): ((dayTs: number) => WeekendNote | null) | undefined {
@@ -720,6 +904,7 @@ function Overview({
   labels,
   format,
   booking,
+  multiServiceVisit,
   freeUntilTs,
   remaining,
   phone,
@@ -732,6 +917,8 @@ function Overview({
   labels: ManageScreenLabels;
   format: BookingFormat;
   booking: BookingManageDto;
+  /** A visit with several services: moved by phone, whatever the window says. */
+  multiServiceVisit: boolean;
   freeUntilTs: number;
   remaining: string | null;
   phone: string | null;
@@ -742,11 +929,34 @@ function Overview({
   onCancel: () => void;
 }) {
   // The largest window that has already closed — the number the sentence below
-  // quotes. Zero when both are open, and then it is not rendered.
+  // quotes. Zero when both are open, and then it is not rendered. A
+  // multi-service visit is a phone call to move at any time, so its move
+  // window says nothing here.
   const blockedHours = Math.max(
     booking.canCancel ? 0 : booking.cancelWindowHours,
-    booking.canReschedule ? 0 : booking.rescheduleWindowHours
+    booking.canReschedule || multiServiceVisit ? 0 : booking.rescheduleWindowHours
   );
+
+  let changeAction: ReactNode;
+  if (multiServiceVisit) {
+    changeAction = (
+      <PhoneSentence format={format} phone={phone}>
+        {labels['manage.multiService']}
+      </PhoneSentence>
+    );
+  } else if (booking.canReschedule) {
+    changeAction = (
+      <BookingButton size="lg" onClick={onChange}>
+        {labels['manage.change']}
+      </BookingButton>
+    );
+  } else {
+    changeAction = (
+      <PhoneSentence format={format} phone={phone}>
+        {renderLabel(labels['manage.callToChange'], { hours: booking.rescheduleWindowHours })}
+      </PhoneSentence>
+    );
+  }
 
   return (
     <>
@@ -760,15 +970,7 @@ function Overview({
       )}
 
       <div className={cn('flex flex-wrap items-center gap-4', actionsClassName)}>
-        {booking.canReschedule ? (
-          <BookingButton size="lg" onClick={onChange}>
-            {labels['manage.change']}
-          </BookingButton>
-        ) : (
-          <PhoneSentence format={format} phone={phone}>
-            {renderLabel(labels['manage.callToChange'], { hours: booking.rescheduleWindowHours })}
-          </PhoneSentence>
-        )}
+        {changeAction}
 
         {booking.canCancel ? (
           <BookingButton size="lg" variant="outline" onClick={onCancel}>
