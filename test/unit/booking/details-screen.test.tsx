@@ -1097,6 +1097,14 @@ describe('DetailsScreen — text nodes', () => {
 });
 
 describe('DetailsScreen — phone prefix forms', () => {
+  it('opens a phone keypad with a «+» and autofills the whole number', () => {
+    setup();
+    const phone = screen.getByLabelText(L['details.phone.label'] as string);
+    expect(phone).toHaveAttribute('type', 'tel');
+    expect(phone).toHaveAttribute('inputmode', 'tel');
+    expect(phone).toHaveAttribute('autocomplete', 'tel');
+  });
+
   it('draws no prefix box and no description for a prefix the pack left blank', () => {
     setup({ labels: { ...L, 'details.phone.prefix': [''] } });
     const phone = screen.getByLabelText(L['details.phone.label'] as string);

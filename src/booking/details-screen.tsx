@@ -658,8 +658,11 @@ export function DetailsScreen({
         <Field.Label htmlFor={field('phone')}>
           {marked(labels['details.phone.label'], true)}
         </Field.Label>
-        {/* The country code is shown rather than typed. `aria-describedby`
-            rather than `aria-hidden`: the prefix is information. */}
+        {/* The home country code is shown, so a local number needs none
+            typed — but a visitor with a foreign mobile types theirs, so the
+            keypad is `tel` (it has a «+») and autofill offers the whole
+            number. `aria-describedby` rather than `aria-hidden`: the prefix
+            is information. */}
         <div className="flex items-stretch">
           {phonePrefix && (
             <span
@@ -673,8 +676,8 @@ export function DetailsScreen({
             id={field('phone')}
             ref={phoneRef}
             type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
+            inputMode="tel"
+            autoComplete="tel"
             className={inputClass(phonePrefix ? 'rounded-l-none' : '')}
             value={state.contact.phone}
             aria-describedby={describedBy(

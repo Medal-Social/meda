@@ -278,7 +278,7 @@ export function ProfileForm({
               id={`${id}-phone`}
               type="tel"
               inputMode="tel"
-              autoComplete="tel-national"
+              autoComplete="tel"
               value={shown.phone}
               aria-invalid={phoneInvalid || undefined}
               aria-describedby={phoneInvalid ? statusId : undefined}
