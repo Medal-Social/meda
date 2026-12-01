@@ -10,7 +10,7 @@ import {
 } from './details-screen.js';
 import type { BookingLabel } from './labels.js';
 import { LOGIN_SHEET_LABEL_KEYS } from './login-sheet.js';
-import { MANAGE_SCREEN_LABEL_KEYS } from './manage-screen.js';
+import { MANAGE_SCREEN_LABEL_KEYS, MANAGE_SCREEN_MOVE_LABEL_KEYS } from './manage-screen.js';
 import { CHILD_CARDS_LABEL_KEYS } from './portal/child-cards.js';
 import { DATA_CONTROLS_LABEL_KEYS } from './portal/data-controls.js';
 import { FAMILY_EDITOR_LABEL_KEYS } from './portal/family-editor.js';
@@ -53,6 +53,7 @@ export const BOOKING_LABEL_KEYS = [
     ...TIME_SCREEN_LABEL_KEYS,
     ...TIME_SCREEN_FINDER_LABEL_KEYS,
     ...MANAGE_SCREEN_LABEL_KEYS,
+    ...MANAGE_SCREEN_MOVE_LABEL_KEYS,
     ...BOOKING_RECAP_LABEL_KEYS,
     ...BOOKING_PANEL_LABEL_KEYS,
     ...DETAILS_SCREEN_LABEL_KEYS,
@@ -95,7 +96,8 @@ export type BookingOptionalLabelKey =
   | (typeof CONFIRMATION_HERO_LABEL_KEYS)[number]
   | (typeof BOOKING_PANEL_LABEL_KEYS)[number]
   | (typeof DETAILS_SCREEN_EMAIL_REQUIRED_LABEL_KEYS)[number]
-  | (typeof DETAILS_SCREEN_FORM_LABEL_KEYS)[number];
+  | (typeof DETAILS_SCREEN_FORM_LABEL_KEYS)[number]
+  | (typeof MANAGE_SCREEN_MOVE_LABEL_KEYS)[number];
 
 /** Keys every complete pack defines. */
 export type BookingRequiredLabelKey =
