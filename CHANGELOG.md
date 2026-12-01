@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.18.1
+
+### Patch Changes
+
+- [#347](https://github.com/Medal-Social/meda/pull/347) [`bd22a21`](https://github.com/Medal-Social/meda/commit/bd22a21a39531d90bee10ed49d1e5e539cf21fae) Thanks [@alioftech](https://github.com/alioftech)! - The booking details step's phone field takes a foreign mobile. It is `inputMode="tel"`, so the iPhone keypad has a «+» key for a country code, and `autoComplete="tel"`, so autofill fills the whole number: a Danish `+45 40 12 34 56` is no longer filled as eight digits that read as a Norwegian number. When the filled or typed number starts with the country code the field already shows (`+47`, `0047`), that code is dropped, so it is never written twice. The portal profile form's phone field is `autoComplete="tel"` too. A foreign number is accepted once `@medalsocial/booking` 0.15.0 or later supplies the validator.
+
 ## 3.18.0
 
 ### Minor Changes
