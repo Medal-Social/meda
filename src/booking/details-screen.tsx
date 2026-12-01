@@ -660,9 +660,11 @@ export function DetailsScreen({
         </Field.Label>
         {/* The home country code is shown, so a local number needs none
             typed — but a visitor with a foreign mobile types theirs, so the
-            keypad is `tel` (it has a «+») and autofill offers the whole
-            number. `aria-describedby` rather than `aria-hidden`: the prefix
-            is information. */}
+            keypad is `tel` (it has a «+»). Autofill follows the prefix: with
+            one on screen it fills the national part (`tel-national`), since
+            the whole number would read «+47 | +47 400 00 000»; with none it
+            fills the whole number. `aria-describedby` rather than
+            `aria-hidden`: the prefix is information. */}
         <div className="flex items-stretch">
           {phonePrefix && (
             <span
@@ -677,7 +679,7 @@ export function DetailsScreen({
             ref={phoneRef}
             type="tel"
             inputMode="tel"
-            autoComplete="tel"
+            autoComplete={phonePrefix ? 'tel-national' : 'tel'}
             className={inputClass(phonePrefix ? 'rounded-l-none' : '')}
             value={state.contact.phone}
             aria-describedby={describedBy(

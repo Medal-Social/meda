@@ -1097,10 +1097,18 @@ describe('DetailsScreen — text nodes', () => {
 });
 
 describe('DetailsScreen — phone prefix forms', () => {
-  it('opens a phone keypad with a «+» and autofills the whole number', () => {
+  it('opens a phone keypad with a «+» and, beside a prefix, autofills the national part', () => {
     setup();
     const phone = screen.getByLabelText(L['details.phone.label'] as string);
     expect(phone).toHaveAttribute('type', 'tel');
+    expect(phone).toHaveAttribute('inputmode', 'tel');
+    // The whole number would sit after the prefix: «+47 | +47 400 00 000».
+    expect(phone).toHaveAttribute('autocomplete', 'tel-national');
+  });
+
+  it('autofills the whole number when the pack shows no prefix', () => {
+    setup({ labels: { ...L, 'details.phone.prefix': [''] } });
+    const phone = screen.getByLabelText(L['details.phone.label'] as string);
     expect(phone).toHaveAttribute('inputmode', 'tel');
     expect(phone).toHaveAttribute('autocomplete', 'tel');
   });
