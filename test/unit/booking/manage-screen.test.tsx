@@ -678,6 +678,117 @@ describe('ManageScreen — text nodes', () => {
       expect(screen.getByText(/til tor\. 17\. sep\. 16:30 hos Ada\?$/)).toBeInTheDocument();
     });
 
+    it('names the stylist the slot is with, whatever the toggle says', async () => {
+      // Every stylist's openings on screen while the toggle reads «booked
+      // stylist» (a caller mid-reload, or one without the chips' labels).
+      setup({
+        reschedule: { slots: [{ startTs: oslo(17, 12), resourceId: 'res-bo' }] },
+        stylistChoice: { anyone: false, onChange: vi.fn(), stylistName: () => 'Bo' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      fireEvent.click(await screen.findByRole('button', { name: /12:00/ }));
+      expect(screen.getByText(/til tor\. 17\. sep\. 12:00 hos Bo\?$/)).toBeInTheDocument();
+      expect(screen.queryByText(/hos Ada\?$/)).toBeNull();
+    });
+
+    it('names nobody for a first-available slot with «anyone», or for an unknown stylist', async () => {
+      setup({
+        reschedule: {
+          slots: [
+            { startTs: oslo(17, 12), resourceId: null },
+            { startTs: oslo(17, 14), resourceId: 'res-gone' },
+          ],
+        },
+        stylistChoice: { anyone: true, onChange: vi.fn(), stylistName: () => null },
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      fireEvent.click(await screen.findByRole('button', { name: /12:00/ }));
+      expect(screen.getByText(/til tor\. 17\. sep\. 12:00\?$/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: L['manage.move.pickAnother'] }));
+      fireEvent.click(await screen.findByRole('button', { name: /14:00/ }));
+      expect(screen.getByText(/til tor\. 17\. sep\. 14:00\?$/)).toBeInTheDocument();
+    });
+
+    it('holds the old openings back after a stylist change until new ones arrive', async () => {
+      // The caller's reload is asynchronous: the old «anyone» array stays in
+      // the props after the visitor toggles back to the booked stylist.
+      const anyoneSlots: BookingSlotDto[] = [{ startTs: oslo(17, 12), resourceId: 'res-bo' }];
+      const onChange = vi.fn();
+      const { rerenderWith } = setup({
+        reschedule: { slots: anyoneSlots },
+        stylistChoice: { anyone: true, onChange, stylistName: () => 'Bo' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      expect(await screen.findByRole('button', { name: /12:00/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Ada' }));
+      expect(onChange).toHaveBeenCalledWith(false);
+      expect(screen.queryByRole('button', { name: /12:00/ })).toBeNull();
+      expect(screen.getByText(L['manage.reschedule.loading'])).toBeInTheDocument();
+
+      rerenderWith({
+        reschedule: { slots: [{ startTs: oslo(17, 16, 30), resourceId: 'res-ada' }] },
+        stylistChoice: { anyone: false, onChange, stylistName: () => 'Bo' },
+      });
+      fireEvent.click(await screen.findByRole('button', { name: /16:30/ }));
+      expect(screen.getByText(/16:30 hos Ada\?$/)).toBeInTheDocument();
+    });
+
+    it('holds the old week’s openings back after a page turn until new ones arrive', async () => {
+      const onNext = vi.fn();
+      const week = { fromTs: oslo(14, 15), toTs: oslo(21, 0), onPrevious: null, onNext };
+      const { rerenderWith } = setup({ reschedule: { slots: AVAILABILITY, week } });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      expect(await screen.findByRole('button', { name: /16:30/ })).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Neste uke' }));
+      expect(onNext).toHaveBeenCalledTimes(1);
+      expect(screen.queryByRole('button', { name: /16:30/ })).toBeNull();
+      expect(screen.getByText(L['manage.reschedule.loading'])).toBeInTheDocument();
+      // The week buttons stay, so the visitor can keep paging.
+      expect(screen.getByRole('button', { name: 'Neste uke' })).toBeInTheDocument();
+
+      rerenderWith({
+        reschedule: {
+          slots: NEXT_WEEK_SLOTS,
+          week: { ...NEXT_WEEK, onPrevious: vi.fn(), onNext: null },
+        },
+      });
+      expect(await screen.findByRole('button', { name: /10:00/ })).toBeInTheDocument();
+    });
+
+    it('names a day of an empty later week, not today', () => {
+      setup({
+        reschedule: { slots: [], week: { ...NEXT_WEEK, onPrevious: vi.fn(), onNext: null } },
+        phone: null,
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      // Monday 21 September, the week on screen — not Monday 14th, «today».
+      // Named twice: the week's dates above, and the day the time step is on.
+      expect(screen.getAllByText(/21\. sep/).length).toBeGreaterThanOrEqual(2);
+      expect(screen.queryByText(/14\. sep/)).toBeNull();
+      expect(screen.queryByText(/Nåværende tid/)).toBeNull();
+    });
+
+    it('offers no stylist choice when the pack names the chips but not their group', () => {
+      const labels = { ...manageLabelsNb };
+      delete labels['manage.stylist.legend'];
+      setup({
+        labels,
+        stylistChoice: { anyone: false, onChange: vi.fn(), stylistName: () => null },
+      });
+      fireEvent.click(screen.getByRole('button', { name: L['manage.change'] }));
+      expect(screen.queryByRole('button', { name: 'Hvem som helst' })).toBeNull();
+      expect(screen.getByText('Barneklipp hos Ada – velg ny tid')).toBeInTheDocument();
+    });
+
+    it('does not promise a free online change for a multi-service visit', () => {
+      // Even if the engine said the visit may move, it is moved by phone.
+      setup({ booking: bookingStartingIn(51 * HOUR), multiServiceVisit: true });
+      expect(screen.queryByText(/Gratis å endre fram til/)).toBeNull();
+      expect(screen.getByText(/flere behandlinger/)).toBeInTheDocument();
+    });
+
     it('asks a multi-service visit to ring instead of offering a move', () => {
       setup({
         booking: bookingStartingIn(72 * HOUR, { canReschedule: false }),

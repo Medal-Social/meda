@@ -473,12 +473,29 @@ export function ManageScreen({
     week === null || (booking.startTs >= week.fromTs && booking.startTs < week.toTs)
       ? booking.startTs
       : null;
+  /**
+   * Who the chosen slot is with — read off the SLOT, never off the toggle, so
+   * the confirm cannot name the booked stylist for somebody else's hour.
+   */
   const movingToStylist = (slot: BookingSlotDto): string | null => {
-    if (!anyone || slot.resourceId === null || slot.resourceId === booking.resourceId) {
-      return stylist;
+    if (slot.resourceId !== null && slot.resourceId === booking.resourceId) return stylist;
+    if (slot.resourceId === null) {
+      // «First available», not resolved yet: with every stylist's openings
+      // nobody can be named; a locked read is the booked stylist's.
+      return stylistChoice?.anyone ? null : stylist;
     }
     const name = stylistChoice?.stylistName(slot.resourceId) ?? null;
     return name === null ? null : format.stylistName(name) || null;
+  };
+
+  /**
+   * A new week or stylist: the openings on screen answer the OLD choice, so
+   * they are held back — shown as loading, not tappable — until the caller
+   * hands in a fresh array, the same contract as a move that lost its slot.
+   */
+  const changeChoice = (change: () => void) => {
+    setStaleSlots(reschedule.slots);
+    change();
   };
 
   // The LARGER window wins: the sentence promises both actions, and the earlier
@@ -700,12 +717,21 @@ export function ManageScreen({
                   stylist={stylist}
                   anyone={anyone}
                   onChange={(next) => {
-                    if (next !== stylistChoice.anyone) stylistChoice.onChange(next);
+                    if (next !== stylistChoice.anyone) {
+                      changeChoice(() => stylistChoice.onChange(next));
+                    }
                   }}
                 />
               )}
 
-              {week !== null && <WeekNav labels={labels} format={format} week={week} />}
+              {week !== null && (
+                <WeekNav
+                  labels={labels}
+                  format={format}
+                  week={week}
+                  onPage={(page) => changeChoice(page)}
+                />
+              )}
 
               {slotsFailed && (
                 <p className="rounded-lg border border-border bg-card px-5 py-4 text-sm">
@@ -730,6 +756,8 @@ export function ManageScreen({
                   days={reschedule.days}
                   openDays={reschedule.openDays ?? null}
                   currentSlotTs={currentSlotTs}
+                  // An empty week names a day of that week, not today.
+                  fallbackDayTs={week === null ? null : week.fromTs}
                   weekendNote={weekendNoteFor(pricing)}
                   phone={phone}
                   now={nowProp}
@@ -806,7 +834,10 @@ function hasWeekLabels(labels: ManageScreenLabels): boolean {
 }
 
 function hasStylistChoice(labels: ManageScreenLabels): boolean {
-  return labels['manage.stylist.any'] !== undefined;
+  // Both: the chips are a group, and a group without its name is not one.
+  return (
+    labels['manage.stylist.any'] !== undefined && labels['manage.stylist.legend'] !== undefined
+  );
 }
 
 /**
@@ -824,14 +855,13 @@ function StylistChoice({
   anyone: boolean;
   onChange: (anyone: boolean) => void;
 }) {
-  const legend = labels['manage.stylist.legend'];
   const choices = [
     { key: 'stylist', label: stylist as ReactNode, picked: !anyone, value: false },
     { key: 'any', label: labels['manage.stylist.any'] as ReactNode, picked: anyone, value: true },
   ];
   return (
     <fieldset className="flex flex-wrap gap-2">
-      {legend !== undefined && <legend className="sr-only">{legend}</legend>}
+      <legend className="sr-only">{labels['manage.stylist.legend']}</legend>
       {choices.map((choice) => (
         <BookingButton
           key={choice.key}
@@ -853,19 +883,23 @@ function WeekNav({
   labels,
   format,
   week,
+  onPage,
 }: {
   labels: ManageScreenLabels;
   format: BookingFormat;
   week: ManageWeek;
+  /** Runs a page turn, so the screen can hold the old week's openings back. */
+  onPage: (turn: () => void) => void;
 }) {
+  const { onPrevious, onNext } = week;
   const { clock } = format;
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
       <BookingButton
         variant="outline"
         size="sm"
-        disabled={week.onPrevious === null}
-        onClick={() => week.onPrevious?.()}
+        disabled={onPrevious === null}
+        onClick={() => onPrevious && onPage(onPrevious)}
       >
         {labels['manage.week.previous']}
       </BookingButton>
@@ -879,8 +913,8 @@ function WeekNav({
       <BookingButton
         variant="outline"
         size="sm"
-        disabled={week.onNext === null}
-        onClick={() => week.onNext?.()}
+        disabled={onNext === null}
+        onClick={() => onNext && onPage(onNext)}
       >
         {labels['manage.week.next']}
       </BookingButton>
@@ -960,7 +994,9 @@ function Overview({
 
   return (
     <>
-      {booking.canCancel && booking.canReschedule && (
+      {/* Not for a multi-service visit: it is moved by phone, so «free to
+          change online until …» would contradict the sentence below. */}
+      {booking.canCancel && booking.canReschedule && !multiServiceVisit && (
         <p className="text-sm text-muted-foreground">
           {renderLabel(labels['manage.freeUntil'], {
             dateTime: format.clock.dateTime(freeUntilTs),
