@@ -175,10 +175,6 @@ Reviewers MUST flag a silent limit bump.
 
 ## Dependencies and security advisories
 
-Dependabot is configured in `.github/dependabot.yml`: grouped weekly version updates
-for npm and for the SHA-pinned GitHub Actions, targeting `dev`. Packages that are
-deliberately held back are listed there with the condition that lifts each hold.
-
 Transitive advisories that cannot be fixed by a direct bump are closed with a
 range-scoped `pnpm.overrides` entry. Every override MUST have a row in
 [docs/dependency-overrides.md](./docs/dependency-overrides.md) naming its GHSA and the
