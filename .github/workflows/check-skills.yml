@@ -15,7 +15,14 @@
 #   - PRs touching skills/** or _artifacts/** → blocking validate job
 #   - Releases or manual dispatch → non-blocking stale/coverage review
 #
-# intent-workflow-version: 3
+# intent-workflow-version: 6
+#
+# Version 6's contract, kept by hand here: the review PR is opt-in. The
+# release run always prints the review in its job summary; it opens a
+# «Review intent skills» PR only when the repository variable
+# INTENT_REVIEW_PULL_REQUESTS is 'true'. At version 3 every release opened
+# an empty PR for one signal — this file's own version being behind
+# (`workflow-advisory`) — and those PRs piled up unreviewed (2026-12-02).
 
 name: Check Skills
 
@@ -108,7 +115,7 @@ jobs:
         run: pnpm exec intent stale --github-review --package-label "@medalsocial/meda"
 
       - name: Open or update review PR
-        if: steps.stale.outputs.has_review == 'true'
+        if: steps.stale.outputs.has_review == 'true' && vars.INTENT_REVIEW_PULL_REQUESTS == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
