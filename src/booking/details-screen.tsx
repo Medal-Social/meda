@@ -331,6 +331,22 @@ export function looksLikeEmail(value: string): boolean {
 }
 
 /** The fields whose errors the screen draws, in the order a refused submit visits them. */
+/**
+ * The phone as typed, minus the country code the field already shows.
+ *
+ * Autofill (`tel`) fills the whole number, so a visitor from the shop's own
+ * country would read «+47 | +47 400 00 000». A value that starts with the
+ * shown code (`+47`, `0047`, spaced or not) loses it; any other code — a
+ * foreign mobile — is kept whole, so it is never mistaken for a local
+ * number. Country codes are prefix-free, so `+47…` is always `+47`.
+ */
+function withoutShownCountryCode(value: string, prefix: string | string[] | null): string {
+  const code = (Array.isArray(prefix) ? prefix.join('') : (prefix ?? '')).replace(/\D/g, '');
+  if (code === '') return value;
+  const shown = new RegExp(`^\\s*(?:\\+|00)\\s*${code.split('').join('\\s*')}[\\s\\-.]*`);
+  return shown.test(value) ? value.replace(shown, '') : value;
+}
+
 const ERROR_FIELDS = ['phone', 'name', 'email', 'terms'] as const;
 type ErrorField = (typeof ERROR_FIELDS)[number];
 
@@ -658,8 +674,14 @@ export function DetailsScreen({
         <Field.Label htmlFor={field('phone')}>
           {marked(labels['details.phone.label'], true)}
         </Field.Label>
-        {/* The country code is shown rather than typed. `aria-describedby`
-            rather than `aria-hidden`: the prefix is information. */}
+        {/* The home country code is shown, so a local number needs none
+            typed — but a visitor with a foreign mobile types theirs, so the
+            keypad is `tel` (it has a «+») and autofill fills the whole number.
+            The shown code is dropped from what was filled or typed
+            (`withoutShownCountryCode`); a foreign code is kept, so a Danish
+            +45 number is never filled as eight «Norwegian» digits.
+            `aria-describedby` rather than `aria-hidden`: the prefix is
+            information. */}
         <div className="flex items-stretch">
           {phonePrefix && (
             <span
@@ -673,8 +695,8 @@ export function DetailsScreen({
             id={field('phone')}
             ref={phoneRef}
             type="tel"
-            inputMode="numeric"
-            autoComplete="tel-national"
+            inputMode="tel"
+            autoComplete="tel"
             className={inputClass(phonePrefix ? 'rounded-l-none' : '')}
             value={state.contact.phone}
             aria-describedby={describedBy(
@@ -685,7 +707,9 @@ export function DetailsScreen({
             aria-invalid={showPhoneError || undefined}
             onFocus={() => setFocused('phone')}
             onBlur={() => setFocused(null)}
-            onChange={(event) => setContact('phone', event.target.value)}
+            onChange={(event) =>
+              setContact('phone', withoutShownCountryCode(event.target.value, phonePrefix))
+            }
           />
         </div>
         {error('phone', labels['details.phone.error'])}
