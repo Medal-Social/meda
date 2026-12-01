@@ -1097,20 +1097,46 @@ describe('DetailsScreen — text nodes', () => {
 });
 
 describe('DetailsScreen — phone prefix forms', () => {
-  it('opens a phone keypad with a «+» and, beside a prefix, autofills the national part', () => {
+  it('opens a phone keypad with a «+» and autofills the whole number', () => {
     setup();
     const phone = screen.getByLabelText(L['details.phone.label'] as string);
     expect(phone).toHaveAttribute('type', 'tel');
     expect(phone).toHaveAttribute('inputmode', 'tel');
-    // The whole number would sit after the prefix: «+47 | +47 400 00 000».
-    expect(phone).toHaveAttribute('autocomplete', 'tel-national');
+    expect(phone).toHaveAttribute('autocomplete', 'tel');
   });
 
-  it('autofills the whole number when the pack shows no prefix', () => {
-    setup({ labels: { ...L, 'details.phone.prefix': [''] } });
-    const phone = screen.getByLabelText(L['details.phone.label'] as string);
-    expect(phone).toHaveAttribute('inputmode', 'tel');
-    expect(phone).toHaveAttribute('autocomplete', 'tel');
+  it.each([
+    ['+47 400 00 000', '400 00 000'],
+    ['+4740000000', '40000000'],
+    ['0047 400 00 000', '400 00 000'],
+    ['+ 47 - 400 00 000', '400 00 000'],
+  ])('drops the shown country code from %s, so it is never written twice', (typed, kept) => {
+    const { onChange } = setup();
+    fill(L['details.phone.label'], typed);
+    expect(onChange).toHaveBeenLastCalledWith({ type: 'setContact', field: 'phone', value: kept });
+  });
+
+  it.each(['+45 40 12 34 56', '0046 70 123 45 67', '+4', '47 12 34 56'])(
+    'keeps %s whole: another code, or no code at all',
+    (typed) => {
+      const { onChange } = setup();
+      fill(L['details.phone.label'], typed);
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: 'setContact',
+        field: 'phone',
+        value: typed,
+      });
+    }
+  );
+
+  it('keeps every number whole when the pack shows no prefix', () => {
+    const { onChange } = setup({ labels: { ...L, 'details.phone.prefix': [''] } });
+    fill(L['details.phone.label'], '+47 400 00 000');
+    expect(onChange).toHaveBeenLastCalledWith({
+      type: 'setContact',
+      field: 'phone',
+      value: '+47 400 00 000',
+    });
   });
 
   it('draws no prefix box and no description for a prefix the pack left blank', () => {
