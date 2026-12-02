@@ -10,7 +10,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@medalsocial/meda": "file:../../..",
-    "@xyflow/react": "^13.0.3",
+    "@xyflow/react": "^12.12.1",
     "lucide-react": "^1.82.0",
     "next": "16.4.6",
     "react": "^19.0.0",
