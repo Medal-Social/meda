@@ -347,6 +347,12 @@ function withoutShownCountryCode(value: string, prefix: string | string[] | null
   return shown.test(value) ? value.replace(shown, '') : value;
 }
 
+/**
+ * A number written with its own country code (`+46…`, `0046…`). The shown
+ * code is hidden while one is typed, or the field would read «+47 | +46 …».
+ */
+const OWN_CODE = /^\s*(?:\+|00)/;
+
 const ERROR_FIELDS = ['phone', 'name', 'email', 'terms'] as const;
 type ErrorField = (typeof ERROR_FIELDS)[number];
 
@@ -520,6 +526,8 @@ export function DetailsScreen({
   const price = format.price(totalOre);
   // `null` when the pack leaves it blank, in either form: no box, no description.
   const phonePrefix = renderLabel(labels['details.phone.prefix']);
+  // Drawn beside a local number only: a foreign number carries its own code.
+  const showPhonePrefix = phonePrefix !== null && !OWN_CODE.test(state.contact.phone);
   const FamilyChip = components?.FamilyChip ?? DefaultFamilyChip;
 
   function setContact(name: keyof WizardState['contact'], value: string) {
@@ -679,11 +687,12 @@ export function DetailsScreen({
             keypad is `tel` (it has a «+») and autofill fills the whole number.
             The shown code is dropped from what was filled or typed
             (`withoutShownCountryCode`); a foreign code is kept, so a Danish
-            +45 number is never filled as eight «Norwegian» digits.
+            +45 number is never filled as eight «Norwegian» digits, and the
+            shown code is hidden while the value carries its own.
             `aria-describedby` rather than `aria-hidden`: the prefix is
             information. */}
         <div className="flex items-stretch">
-          {phonePrefix && (
+          {showPhonePrefix && (
             <span
               id={field('phone-prefix')}
               className="flex h-12 items-center rounded-l-[4px] border border-r-0 border-input bg-muted px-4 text-base text-muted-foreground"
@@ -697,10 +706,10 @@ export function DetailsScreen({
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            className={inputClass(phonePrefix ? 'rounded-l-none' : '')}
+            className={inputClass(showPhonePrefix ? 'rounded-l-none' : '')}
             value={state.contact.phone}
             aria-describedby={describedBy(
-              phonePrefix ? field('phone-prefix') : null,
+              showPhonePrefix ? field('phone-prefix') : null,
               showPhoneError && field('phone-error')
             )}
             aria-required="true"
