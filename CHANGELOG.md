@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.19.2
+
+### Patch Changes
+
+- [#356](https://github.com/Medal-Social/meda/pull/356) [`85277b5`](https://github.com/Medal-Social/meda/commit/85277b5e47d014c32243281df5fce748cd7320ae) Thanks [@alioftech](https://github.com/alioftech)! - The booking details screen hides the shown country code (`details.phone.prefix`) while the phone field holds a number with its own code (`+46 70 123 45 67`, `0046 …`), so a visitor with a foreign mobile no longer reads «+47 | +46 70 …». The prefix comes back when the value is a local number, and `aria-describedby` points at it only while it is drawn.
+
 ## 3.19.1
 
 ### Patch Changes
