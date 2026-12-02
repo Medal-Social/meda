@@ -1,5 +1,13 @@
 # @medalsocial/meda
 
+## 3.19.1
+
+### Patch Changes
+
+- [#354](https://github.com/Medal-Social/meda/pull/354) [`ed2a0ef`](https://github.com/Medal-Social/meda/commit/ed2a0ef628dd2da809243e87f49801979574b860) Thanks [@alioftech](https://github.com/alioftech)! - Dependency sweep: Storybook 10.6.7, Tailwind 4.3.5, Vite 8.3.8 and the other open Dependabot groups, `glob` and `minimatch` pinned above their advisories, and `ws` raised to 8.23 or later. No change to the published components.
+
+- [#354](https://github.com/Medal-Social/meda/pull/354) [`ed2a0ef`](https://github.com/Medal-Social/meda/commit/ed2a0ef628dd2da809243e87f49801979574b860) Thanks [@alioftech](https://github.com/alioftech)! - Public contact examples use hi@medalsocial.com, the Medal Social address, in the marketing contact demo, Storybook story, and unit test.
+
 ## 3.19.0
 
 ### Minor Changes
