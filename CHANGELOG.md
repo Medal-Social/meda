@@ -1,5 +1,25 @@
 # @medalsocial/meda
 
+## 3.19.1
+
+### Patch Changes
+
+- [#354](https://github.com/Medal-Social/meda/pull/354) [`ed2a0ef`](https://github.com/Medal-Social/meda/commit/ed2a0ef628dd2da809243e87f49801979574b860) Thanks [@alioftech](https://github.com/alioftech)! - Dependency sweep: Storybook 10.6.7, Tailwind 4.3.5, Vite 8.3.8 and the other open Dependabot groups, `glob` and `minimatch` pinned above their advisories, and `ws` raised to 8.23 or later. No change to the published components.
+
+- [#354](https://github.com/Medal-Social/meda/pull/354) [`ed2a0ef`](https://github.com/Medal-Social/meda/commit/ed2a0ef628dd2da809243e87f49801979574b860) Thanks [@alioftech](https://github.com/alioftech)! - Public contact examples use hi@medalsocial.com, the Medal Social address, in the marketing contact demo, Storybook story, and unit test.
+
+## 3.19.0
+
+### Minor Changes
+
+- [#346](https://github.com/Medal-Social/meda/pull/346) [`9a15a7b`](https://github.com/Medal-Social/meda/commit/9a15a7b985131d4f8bc9c9f544c0113f13bc77e8) Thanks [@alioftech](https://github.com/alioftech)! - `ManageScreen` can move a booking further, all opt-in so existing callers see no change:
+  
+  - `reschedule.week` pages the reschedule step a week at a time («Forrige uke» / «Neste uke» and the dates on screen). The booked hour is only marked on the week it falls in.
+  - `stylistChoice` offers «Hvem som helst» beside the booked stylist, who stays chosen first. With «anyone», the confirm names the stylist the chosen slot is with.
+  - `multiServiceVisit` replaces «Endre tid» with a phone sentence for a visit with several services, instead of the «under X hours left» copy.
+  
+  Each feature draws only when its new optional labels (`MANAGE_SCREEN_MOVE_LABEL_KEYS`: `manage.week.*`, `manage.stylist.*`, `manage.multiService`) are in the pack.
+
 ## 3.18.1
 
 ### Patch Changes

@@ -100,3 +100,40 @@ export const SecondBrandTheme: Story = {
     </SecondBrand>
   ),
 };
+
+/**
+ * Moving further: the week on screen with a button either side, and «Hvem som
+ * helst» beside the booked stylist.
+ */
+export const MoveFurther: Story = {
+  name: 'Move further (weeks + anyone)',
+  args: {
+    reschedule: {
+      slots: demoSlots(),
+      week: {
+        fromTs: DEMO_NOW,
+        toTs: DEMO_NOW + 7 * 24 * HOUR,
+        onPrevious: null,
+        onNext: () => undefined,
+      },
+    },
+    stylistChoice: { anyone: false, onChange: () => undefined, stylistName: () => null },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      canvas.getByRole('button', { name: labelText(manageLabelsNb['manage.change']) })
+    );
+    await expect(canvas.getByRole('button', { name: 'Neste uke' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Hvem som helst' })).toBeVisible();
+  },
+};
+
+/** A visit with several services is moved by phone. */
+export const MultiServiceVisit: Story = {
+  name: 'Multi-service visit',
+  args: {
+    booking: { ...booking, serviceName: 'Barneklipp + Hårvask', canReschedule: false },
+    multiServiceVisit: true,
+  },
+};
