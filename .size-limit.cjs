@@ -74,7 +74,9 @@ module.exports = [
     // per-surface subpaths (`@medalsocial/meda/post-preview`,
     // `@medalsocial/meda/calendar`, etc.) — those budgets stay tight.
     path: 'dist/index.js',
-    limit: '145 kB',
+    // 145 → 158 kB (2026-12-02): the same @base-ui/react 1.9 and
+    // react-resizable-panels 4.27 resolution as `shell` below (+10.2 kB here).
+    limit: '158 kB',
   },
   {
     name: 'calendar',
@@ -129,7 +131,11 @@ module.exports = [
   {
     name: 'shell',
     path: 'dist/shell/index.js',
-    limit: '115 kB',
+    // 115 → 127 kB (2026-12-02): @base-ui/react 1.8 → 1.9 (+8.2 kB) and
+    // react-resizable-panels 4.13 → 4.27 (+4.4 kB), measured one at a time.
+    // Both are inside the published ^ ranges, so consumers already resolve
+    // them; holding the lockfile back would only hide the cost.
+    limit: '127 kB',
   },
   {
     name: 'timeline',
