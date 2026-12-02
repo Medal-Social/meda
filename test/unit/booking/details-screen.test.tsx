@@ -1129,6 +1129,22 @@ describe('DetailsScreen — phone prefix forms', () => {
     }
   );
 
+  it.each(['+46 70 123 45 67', '0046 70 123 45 67', '+'])(
+    'hides the shown code beside %s, which carries its own, so it never reads «+47 +46»',
+    (phone) => {
+      setup({ state: readyState({ contact: { phone, name: '', email: '' } }) });
+      const field = screen.getByLabelText(L['details.phone.label'] as string);
+      expect(screen.queryByText('+47')).toBeNull();
+      // Its error may still describe it; the hidden prefix no longer does.
+      expect(field.getAttribute('aria-describedby') ?? '').not.toMatch(/phone-prefix/);
+    }
+  );
+
+  it.each(['40000000', '47 12 34 56', ''])('shows the code beside a local number (%s)', (phone) => {
+    setup({ state: readyState({ contact: { phone, name: '', email: '' } }) });
+    expect(screen.getByText('+47')).toBeInTheDocument();
+  });
+
   it('keeps every number whole when the pack shows no prefix', () => {
     const { onChange } = setup({ labels: { ...L, 'details.phone.prefix': [''] } });
     fill(L['details.phone.label'], '+47 400 00 000');
