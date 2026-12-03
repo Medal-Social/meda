@@ -284,6 +284,16 @@ export interface DetailsScreenProps {
   requireName?: boolean;
   /** Draw the (optional, unticked) marketing opt-in. */
   marketingConsent?: boolean;
+  /**
+   * Lines of room kept under each checked field while it has no error, so an
+   * error that appears — the phone or name checked as the visitor leaves it —
+   * moves nothing below it: not the next field, not the submit button the
+   * finger is already on its way to. Defaults: `phone` 2 (its message is long
+   * and wraps on a phone), `name` (only with `requireName`), `email` and
+   * `terms` 1. Size `phone` for the pack's `details.phone.error` at the
+   * narrowest width; `0` keeps no room (the error is inserted when it appears).
+   */
+  errorLines?: Partial<Record<DetailsErrorField, number>>;
   format: BookingFormat;
   labels: DetailsScreenLabels;
   classNames?: SlotClassNames<DetailsScreenSlot>;
@@ -355,6 +365,16 @@ const OWN_CODE = /^\s*(?:\+|00)/;
 
 const ERROR_FIELDS = ['phone', 'name', 'email', 'terms'] as const;
 type ErrorField = (typeof ERROR_FIELDS)[number];
+/** A field the details screen checks and draws an error under (see `errorLines`). */
+export type DetailsErrorField = ErrorField;
+
+/** The room `errorLines` keeps by default: the phone message wraps to two lines on a phone. */
+const DEFAULT_ERROR_LINES: Readonly<Record<ErrorField, number>> = {
+  phone: 2,
+  name: 1,
+  email: 1,
+  terms: 1,
+};
 
 /** The child's two fields as typed — both strings, including the year. */
 interface ChildInput {
@@ -437,6 +457,7 @@ export function DetailsScreen({
   emailRequired = false,
   requireName = false,
   marketingConsent = false,
+  errorLines,
   format,
   labels,
   classNames,
@@ -643,17 +664,22 @@ export function DetailsScreen({
   /**
    * A field's error as the screen draws every one: an id to describe the
    * field by, and an alert unless a submit revealed it (see `revealedBySubmit`).
+   * Its slot is drawn whether or not there is an error (see `errorLines`), so
+   * the message appearing moves nothing; only the message comes and goes.
    */
-  const error = (name: ErrorField, label: BookingLabel, className?: string) =>
-    showing[name] && (
-      <Field.Error
-        id={field(`${name}-error`)}
-        role={revealedBySubmit.includes(name) ? undefined : 'alert'}
-        className={className}
-      >
-        {label}
-      </Field.Error>
-    );
+  const error = (name: ErrorField, label: BookingLabel, className?: string) => (
+    <Field.Error
+      id={field(`${name}-error`)}
+      role={revealedBySubmit.includes(name) ? undefined : 'alert'}
+      className={className}
+      // A name that is never required never has an error to make room for.
+      lines={
+        name === 'name' && !requireName ? 0 : (errorLines?.[name] ?? DEFAULT_ERROR_LINES[name])
+      }
+    >
+      {showing[name] ? label : null}
+    </Field.Error>
+  );
   const describedBy = (...ids: (string | false | null)[]) =>
     ids.filter(Boolean).join(' ') || undefined;
 
@@ -882,20 +908,6 @@ export function DetailsScreen({
         </Field>
       )}
 
-      {state.error && (
-        <SubmitFailure
-          error={state.error}
-          phone={phone}
-          format={format}
-          labels={labels}
-          className={slotClass(
-            classNames,
-            'error',
-            'rounded-lg border border-destructive/40 bg-destructive/10 px-5 py-3 text-sm'
-          )}
-        />
-      )}
-
       {/* Enabled with an invalid form on purpose: a greyed-out submit names no
           field. `submitting` is the exception — the double-tap courtesy. */}
       <BookingButton
@@ -911,6 +923,23 @@ export function DetailsScreen({
           time: state.startTs === null ? '' : format.clock.formatTime(state.startTs),
         })}
       </BookingButton>
+
+      {/* Under the button, not above it: the failure arrives after the tap,
+          and above it would push the button down while the finger is still
+          there. Here it moves nothing the visitor is reaching for. */}
+      {state.error && (
+        <SubmitFailure
+          error={state.error}
+          phone={phone}
+          format={format}
+          labels={labels}
+          className={slotClass(
+            classNames,
+            'error',
+            'rounded-lg border border-destructive/40 bg-destructive/10 px-5 py-3 text-sm'
+          )}
+        />
+      )}
     </section>
   );
 }

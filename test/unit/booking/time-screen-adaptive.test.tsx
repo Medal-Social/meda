@@ -11,6 +11,7 @@ import {
   TimeScreen,
   type TimeScreenParty,
   type TimeScreenProps,
+  TimeScreenSkeleton,
 } from '../../../src/booking/time-screen.js';
 import type { BookingSlotDto, PartySlot, WizardService } from '../../../src/booking/types.js';
 
@@ -272,5 +273,110 @@ describe('TimeScreen — layout="adaptive"', () => {
   it('has no axe violations', async () => {
     const { container } = renderTime({ slots: [at(9), at(10, 0, 18)], dayFullness: true });
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+/**
+ * The classes that size and place a box — what decides whether anything moves
+ * when the skeleton is swapped for the step. Colour, state and animation are
+ * left out: a skeleton is allowed to look grey.
+ */
+const BOX =
+  /^(?:[a-z]+:)*(?:h|min-h|max-h|w|min-w|max-w|size|p|px|py|pt|pb|gap|space-y|flex|inline-flex|grid|grid-cols|items|rounded|text-(?:xs|sm|base|lg|xl|2xl|\[\d+px\])|leading|whitespace|hidden|block)(?:-|$)/;
+const boxOf = (element: Element | null | undefined) =>
+  (element?.getAttribute('class') ?? '')
+    .split(/\s+/)
+    .filter((name) => BOX.test(name))
+    .sort();
+
+describe('TimeScreenSkeleton — the same boxes as the step it stands in for', () => {
+  const soonest = { resolveStylist: () => ({ name: 'Ada', photoUrl: null }) };
+
+  function both(props: Partial<TimeScreenProps>) {
+    const real = renderTime({
+      // Two dayparts on the first day and openings across the week.
+      slots: [at(9, 0, 14), at(10, 0, 14), at(14, 0, 14), at(9), at(10, 0, 18)],
+      monthView: true,
+      soonest,
+      dayFullness: true,
+      ...props,
+    });
+    const skeleton = render(
+      <TimeScreenSkeleton
+        labels={timeLabelsNb}
+        days={WEEK.length}
+        monthView
+        soonest={soonest}
+        dayFullness
+        layout={props.layout ?? 'adaptive'}
+        dayparts={2}
+      />
+    );
+    return { real: real.container, skeleton: skeleton.container };
+  }
+
+  it('holds the «free soon» row: its heading and the same cards', () => {
+    const { real, skeleton } = both({});
+    const cards = real.querySelectorAll('section[aria-label] li > button');
+    const held = skeleton.querySelectorAll('[data-testid="soonest-skeleton"] .grid > div');
+    expect(held).toHaveLength(cards.length);
+    expect(boxOf(held[0])).toEqual(boxOf(cards[0]));
+    expect(
+      within(skeleton as HTMLElement).getByText(String(timeLabelsNb['time.soonest.heading']))
+    ).toBeInTheDocument();
+    // No row asked for, none held.
+    const { container } = render(<TimeScreenSkeleton labels={timeLabelsNb} />);
+    expect(container.querySelector('[data-testid="soonest-skeleton"]')).toBeNull();
+  });
+
+  it('adaptive: the days column beside the times at md, and the week grid at lg', () => {
+    const { real, skeleton } = both({ layout: 'adaptive' });
+    const columns = skeleton.querySelector('[data-testid="time-columns-skeleton"]');
+    expect(boxOf(columns)).toEqual(boxOf(real.querySelector('[data-testid="time-columns"]')));
+    expect(columns).toHaveClass('lg:hidden');
+    // The strip as a column, the chips as full-width two-line rows.
+    const realStrip = real.querySelector('fieldset');
+    const heldStrip = skeleton.querySelector('[data-testid="day-chip-skeleton"]')?.parentElement;
+    expect(boxOf(heldStrip)).toEqual(boxOf(realStrip));
+    const realChip = realStrip?.querySelector('button[aria-pressed="false"]');
+    const heldChip = skeleton.querySelector('[data-testid="day-chip-skeleton"]');
+    expect(boxOf(heldChip)).toEqual(boxOf(realChip));
+    // The week grid: seven columns of the same chips.
+    const week = skeleton.querySelector('[data-testid="time-week-skeleton"]');
+    expect(boxOf(week)).toEqual(boxOf(real.querySelector('[data-testid="time-week"]')));
+    const realGrid = real.querySelector('[data-testid="time-week"] > ol');
+    expect(boxOf(week?.firstElementChild)).toEqual(boxOf(realGrid));
+    expect(week?.firstElementChild?.children).toHaveLength(7);
+    expect(boxOf(week?.querySelector('p'))).toEqual(boxOf(realGrid?.querySelector('li > p')));
+    expect(boxOf(skeleton.querySelector('[data-testid="week-slot-skeleton"]'))).toEqual(
+      boxOf(realGrid?.querySelector('li li button'))
+    );
+  });
+
+  it('stack: no columns and no week grid, a group per daypart, chips of the same size', () => {
+    const { real, skeleton } = both({ layout: 'stack' });
+    expect(real.querySelector('[data-testid="time-columns"]')).toBeNull();
+    expect(skeleton.querySelector('[data-testid="time-columns-skeleton"]')).toBeNull();
+    expect(skeleton.querySelector('[data-testid="time-week-skeleton"]')).toBeNull();
+    const realDayparts = real.querySelectorAll('section[aria-labelledby^="booking-"] > h3');
+    expect(skeleton.querySelectorAll('[data-testid="daypart-skeleton"]')).toHaveLength(
+      realDayparts.length
+    );
+    const realChip = realDayparts[0]?.parentElement?.querySelector('button');
+    expect(boxOf(skeleton.querySelector('[data-testid="slot-skeleton"]'))).toEqual(boxOf(realChip));
+    expect(boxOf(skeleton.querySelector('[data-testid="day-chip-skeleton"]'))).toEqual(
+      boxOf(real.querySelector('fieldset button[aria-pressed="false"]'))
+    );
+  });
+
+  it('holds no week grid where the step would draw none (no week words)', () => {
+    const { 'time.week.none': _none, 'time.week.more': _more, ...withoutWeek } = timeLabelsNb;
+    const { container } = render(
+      <TimeScreenSkeleton labels={withoutWeek} days={7} layout="adaptive" />
+    );
+    expect(container.querySelector('[data-testid="time-week-skeleton"]')).toBeNull();
+    expect(container.querySelector('[data-testid="time-columns-skeleton"]')).not.toHaveClass(
+      'lg:hidden'
+    );
   });
 });

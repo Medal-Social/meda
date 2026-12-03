@@ -167,6 +167,31 @@ export interface DayChipProps {
   freeLabel?: string;
 }
 
+/**
+ * The classes the real screen and `TimeScreenSkeleton` share, so a skeleton box
+ * cannot drift from the box that replaces it.
+ */
+/** A two-line `dayFullness` day chip: the day, and under it how much room it has. */
+const DAY_CHIP_FULLNESS_CLASS = 'h-auto min-h-11 flex-col gap-1 py-1.5';
+/** The days, as a column from `md` in the adaptive layout. */
+const DAY_STRIP_CLASS = 'flex flex-wrap gap-2';
+const DAY_STRIP_ADAPTIVE_CLASS = 'md:flex-col md:flex-nowrap';
+/** A day chip in that column: a full-width row, not a pill. */
+const DAY_CHIP_ADAPTIVE_CLASS = 'md:w-full md:rounded-lg';
+/** The adaptive layout's two columns (days | times) from `md`. */
+const TIME_COLUMNS_CLASS =
+  'space-y-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:items-start md:gap-8 md:space-y-0';
+/** One time chip in a daypart. */
+const DAYPART_CHIP_CLASS = 'min-w-20 tabular-nums';
+/** One time chip in a week-grid column. */
+const WEEK_CHIP_CLASS = 'h-auto min-h-11 w-full min-w-0 whitespace-normal px-1 tabular-nums';
+/** A week-grid column's head: the day, and how full it is. */
+const WEEK_HEAD_CLASS =
+  'flex flex-col items-center gap-0.5 rounded-lg bg-muted/50 px-1 py-2 text-center';
+/** One «free soon» card. */
+const SOONEST_CARD_CLASS =
+  'flex min-h-11 w-full flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left';
+
 /** How full a day looks, as filled marks out of three: 1–3 free, 4–7, 8 and more. */
 export function dayFreeMarks(free: number): 0 | 1 | 2 | 3 {
   if (free <= 0) return 0;
@@ -207,7 +232,7 @@ export function DefaultDayChip({
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        'h-auto min-h-11 flex-col gap-1 py-1.5',
+        DAY_CHIP_FULLNESS_CLASS,
         free === 0 && !selected && 'text-muted-foreground',
         className
       )}
@@ -792,7 +817,7 @@ export function TimeScreen({
       className={slotClass(
         classNames,
         'dayStrip',
-        cn('flex flex-wrap gap-2', adaptive && 'md:flex-col md:flex-nowrap')
+        cn(DAY_STRIP_CLASS, adaptive && DAY_STRIP_ADAPTIVE_CLASS)
       )}
     >
       <legend className="sr-only">{labels['time.dayStrip.legend']}</legend>
@@ -821,7 +846,7 @@ export function TimeScreen({
             className={cn(
               'rounded-full',
               // A column of days: full-width rows, not pills.
-              adaptive && 'md:w-full md:rounded-lg',
+              adaptive && DAY_CHIP_ADAPTIVE_CLASS,
               selected ? 'border-primary bg-primary/10 font-bold ring-2 ring-primary' : '',
               classNames?.dayChip,
               selected ? classNames?.dayChipSelected : undefined
@@ -950,13 +975,7 @@ export function TimeScreen({
         <>
           {/* Above both arrangements: the week grid turns pages with it too. */}
           {month}
-          <div
-            data-testid="time-columns"
-            className={cn(
-              'space-y-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:items-start md:gap-8 md:space-y-0',
-              week && 'lg:hidden'
-            )}
-          >
+          <div data-testid="time-columns" className={cn(TIME_COLUMNS_CLASS, week && 'lg:hidden')}>
             {/* One group: the days and what they cost sit together, without a
                 band of empty space between them and the first time. */}
             <div className="space-y-2">
@@ -1123,10 +1142,7 @@ function WeekGrid({
           ).freeLabel;
     return (
       <li key={key} className="min-w-0 space-y-2">
-        <p
-          id={headId}
-          className="flex flex-col items-center gap-0.5 rounded-lg bg-muted/50 px-1 py-2 text-center"
-        >
+        <p id={headId} className={WEEK_HEAD_CLASS}>
           <span className="max-w-full truncate text-sm font-semibold">
             {clock.dayChip(day, now)}
           </span>
@@ -1168,7 +1184,7 @@ function WeekGrid({
                     current={current}
                     onPick={() => (partySlot && party ? party.onPick(partySlot) : onPick(slot))}
                     className={cn(
-                      'h-auto min-h-11 w-full min-w-0 whitespace-normal px-1 tabular-nums',
+                      WEEK_CHIP_CLASS,
                       isNearest ? 'border-primary ring-2 ring-primary' : '',
                       classNames?.chip,
                       isNearest ? classNames?.chipNearest : undefined,
@@ -1334,7 +1350,7 @@ function SoonestRow({
                 aria-label={ariaLabel}
                 onClick={() => onPick(slot)}
                 className={cn(
-                  'flex min-h-11 w-full flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left',
+                  SOONEST_CARD_CLASS,
                   'transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary'
                 )}
               >
@@ -1460,68 +1476,228 @@ export function TakenToast({ labels, takenSlotTs, className }: TakenToastProps) 
 // ---------------------------------------------------------------------------
 
 export interface TimeScreenSkeletonProps {
-  labels: Pick<TimeScreenLabels, 'time.heading' | 'time.loading' | 'time.skeleton.dayPlaceholder'>;
+  labels: Pick<TimeScreenLabels, 'time.heading' | 'time.loading' | 'time.skeleton.dayPlaceholder'> &
+    Partial<
+      Pick<
+        TimeScreenLabels,
+        'time.soonest.heading' | 'time.month.show' | 'time.week.none' | 'time.week.more'
+      >
+    >;
   /** How many day chips to hold. */
   days?: number;
   /** Hold the «show the whole month» row too, when the real step will draw it. */
   monthView?: boolean;
   /** Hold the weekend-surcharge row, when the basket pays one — the real step keeps it on every day. */
   surchargeRow?: boolean;
+  /**
+   * The step's own `soonest`, passed as is: holds the «free soon» row of
+   * `count` cards (with the stylist's line when it has `resolveStylist`).
+   * Leave it out where the step draws no row (a family, a move).
+   */
+  soonest?: TimeScreenProps['soonest'];
+  /** The step's own `dayFullness`: two-line day chips (and a fullness line on each week day). */
+  dayFullness?: boolean;
+  /**
+   * The step's own `layout`. `adaptive` holds the days as a column beside the
+   * times from `md` and, with the `time.week.*` labels and at most seven
+   * days, the seven-column week grid from `lg` — the same boxes the step draws.
+   */
+  layout?: TimeScreenProps['layout'];
+  /** How many daypart groups (heading + chips) to hold; the step draws one per daypart with times. */
+  dayparts?: number;
   className?: string;
 }
 
+/** Time chips held per daypart: one row on a phone for several dayparts, two for one. */
+const SKELETON_CHIPS_ONE_DAYPART = 8;
+const SKELETON_CHIPS_PER_DAYPART = 4;
+
 /**
- * The time step before its openings are in: the same heading, a strip of day
- * chips and a daypart of time chips, each built from the real chip's own button
- * classes so every box is the same size.
+ * The time step before its openings are in: the same heading, «free soon» row,
+ * day strip, month row, weekend row and daypart groups — and, for
+ * `layout="adaptive"`, the same two columns at `md` and week grid at `lg` —
+ * each box built from the real one's classes, so nothing moves when the
+ * openings land. Pass it the props the step will get.
  */
 export function TimeScreenSkeleton({
   labels,
   days = 7,
   monthView = false,
   surchargeRow = false,
+  soonest,
+  dayFullness = false,
+  layout = 'stack',
+  dayparts = 1,
   className,
 }: TimeScreenSkeletonProps) {
+  const adaptive = layout === 'adaptive';
+  const stripDays = monthView ? Math.min(days, DAY_STRIP_LIMIT) : days;
+  const week =
+    adaptive &&
+    stripDays > 1 &&
+    stripDays <= DAY_STRIP_LIMIT &&
+    labels['time.week.none'] !== undefined &&
+    labels['time.week.more'] !== undefined;
+  const placeholder = labels['time.skeleton.dayPlaceholder'];
+  const pulse = 'animate-pulse border-border bg-muted text-transparent';
   const dayChip = bookingButtonClass({
     variant: 'outline',
     size: 'sm',
-    className: 'animate-pulse rounded-full border-border bg-muted text-transparent',
+    className: cn(
+      'rounded-full',
+      dayFullness && DAY_CHIP_FULLNESS_CLASS,
+      adaptive && DAY_CHIP_ADAPTIVE_CLASS,
+      pulse
+    ),
   });
   const slotChip = bookingButtonClass({
     variant: 'outline',
     size: 'lg',
-    className: 'min-w-20 animate-pulse border-border bg-muted text-transparent',
+    className: cn(DAYPART_CHIP_CLASS, pulse),
   });
+  const weekChip = bookingButtonClass({
+    variant: 'outline',
+    size: 'lg',
+    className: cn(WEEK_CHIP_CLASS, pulse),
+  });
+  const groups = Math.max(1, dayparts);
+  const chipsPerGroup = groups === 1 ? SKELETON_CHIPS_ONE_DAYPART : SKELETON_CHIPS_PER_DAYPART;
+
+  const soonestRow = soonest && (
+    <div data-testid="soonest-skeleton" className="space-y-2">
+      {labels['time.soonest.heading'] && (
+        <p className="text-sm font-semibold text-muted-foreground">
+          {renderLabel(labels['time.soonest.heading'])}
+        </p>
+      )}
+      <div className="grid grid-cols-3 gap-2">
+        {Array.from({ length: soonest.count ?? 3 }, (_, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+          <div key={index} className={cn(SOONEST_CARD_CLASS, 'animate-pulse text-transparent')}>
+            <span className="text-xs font-medium">{placeholder}</span>
+            <span className="font-sans text-xl font-bold leading-tight tabular-nums">00:00</span>
+            {soonest.resolveStylist && (
+              <span className="flex items-center gap-1.5 text-xs">
+                <span className="size-5 shrink-0 rounded-full bg-muted" />
+                <span className="h-3 w-12 rounded bg-muted" />
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const dayStrip = stripDays > 1 && (
+    <div className={cn(DAY_STRIP_CLASS, adaptive && DAY_STRIP_ADAPTIVE_CLASS)}>
+      {Array.from({ length: stripDays }, (_, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+        <span key={index} data-testid="day-chip-skeleton" className={dayChip}>
+          <span>{placeholder}</span>
+          {dayFullness && (
+            <span className="flex gap-0.5">
+              {[1, 2, 3].map((mark) => (
+                <span key={mark} className="block h-[3px] w-2 rounded-full" />
+              ))}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+
+  const month = monthView && (
+    <div className="space-y-3">
+      {labels['time.month.show'] ? (
+        <span
+          data-testid="month-toggle-skeleton"
+          className={bookingButtonClass({
+            variant: 'link',
+            size: 'sm',
+            className: 'animate-pulse rounded bg-muted px-0 text-transparent',
+          })}
+        >
+          {labels['time.month.show']}
+          <span className="size-4" />
+        </span>
+      ) : (
+        <span className="block h-8 w-36 animate-pulse rounded bg-muted" />
+      )}
+    </div>
+  );
+
+  const surcharge = surchargeRow && (
+    <span data-testid="surcharge-row-skeleton" className="block min-h-5" />
+  );
+
+  const times = Array.from({ length: groups }, (_, group) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+    <div key={group} data-testid="daypart-skeleton" className="space-y-3">
+      {/* An h3 of `text-lg` is one 28 px line. */}
+      <span className="block h-7 w-32 animate-pulse rounded bg-muted" />
+      <div className="flex flex-wrap gap-2">
+        {Array.from({ length: chipsPerGroup }, (_, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+          <span key={index} data-testid="slot-skeleton" className={slotChip}>
+            00:00
+          </span>
+        ))}
+      </div>
+    </div>
+  ));
+
   return (
     <section aria-labelledby="booking-time-heading" className={cn('space-y-6', className)}>
       <TimeHeading labels={labels} />
       <LiveStatus text={labelText(labels['time.loading'])} />
-      <div aria-hidden="true" className="space-y-6">
-        <div className="flex flex-wrap gap-2">
-          {Array.from(
-            { length: monthView ? Math.min(days, DAY_STRIP_LIMIT) : days },
-            (_, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
-              <span key={index} data-testid="day-chip-skeleton" className={dayChip}>
-                {labels['time.skeleton.dayPlaceholder']}
-              </span>
-            )
+      {soonestRow && <div aria-hidden="true">{soonestRow}</div>}
+      {adaptive ? (
+        <div aria-hidden="true" className="space-y-6">
+          {month}
+          <div
+            data-testid="time-columns-skeleton"
+            className={cn(TIME_COLUMNS_CLASS, week && 'lg:hidden')}
+          >
+            <div className="space-y-2">
+              {dayStrip}
+              {surcharge}
+            </div>
+            <div className="min-w-0 space-y-6">{times}</div>
+          </div>
+          {week && (
+            <div data-testid="time-week-skeleton" className="hidden space-y-4 lg:block">
+              <div className="grid grid-cols-7 gap-2">
+                {Array.from({ length: stripDays }, (_, column) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+                  <div key={column} className="min-w-0 space-y-2">
+                    <p className={cn(WEEK_HEAD_CLASS, 'animate-pulse text-transparent')}>
+                      <span className="max-w-full truncate text-sm font-semibold">
+                        {placeholder}
+                      </span>
+                      {dayFullness && <span className="text-xs">&nbsp;</span>}
+                    </p>
+                    <div className="flex flex-col gap-1.5">
+                      {Array.from({ length: WEEK_CAP }, (_, index) => (
+                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+                        <span key={index} data-testid="week-slot-skeleton" className={weekChip}>
+                          00:00
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
         </div>
-        {monthView && <span className="block h-8 w-36 animate-pulse rounded bg-muted" />}
-        {surchargeRow && <span data-testid="surcharge-row-skeleton" className="block min-h-5" />}
-        <div className="space-y-3">
-          <span className="block h-7 w-32 animate-pulse rounded bg-muted" />
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 8 }, (_, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
-              <span key={index} data-testid="slot-skeleton" className={slotChip}>
-                00:00
-              </span>
-            ))}
-          </div>
+      ) : (
+        <div aria-hidden="true" className="space-y-6">
+          {dayStrip}
+          {month}
+          {surcharge}
+          {times}
         </div>
-      </div>
+      )}
     </section>
   );
 }
@@ -1741,7 +1917,7 @@ function DaypartSections({
                 current={current}
                 onPick={() => (partySlot && party ? party.onPick(partySlot) : onPick(slot))}
                 className={cn(
-                  'min-w-20 tabular-nums',
+                  DAYPART_CHIP_CLASS,
                   isNearest ? 'border-primary ring-2 ring-primary' : '',
                   classNames?.chip,
                   isNearest ? classNames?.chipNearest : undefined,
