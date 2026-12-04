@@ -107,7 +107,10 @@ module.exports = [
     // Raised 43 kB → 48 kB (bestill phase 2 + 3: the recap, the guest party,
     // «Ledig snart», the adaptive time layout with its week grid, and the
     // stylist row). Measured 43.17 kB; ~11% headroom.
-    limit: '48 kB',
+    // Raised 48 kB → 49 kB for the layout-shift round: the details screen's
+    // reserved error slots and a TimeScreenSkeleton that draws the step's own
+    // soonest row, md columns and lg week grid. 47.97 → 48.58 kB.
+    limit: '49 kB',
   },
   {
     name: 'chat',
