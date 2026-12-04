@@ -1081,8 +1081,16 @@ function SubmitFailure({
 }) {
   const template = labels['details.call.link'];
   const call = phone ? fillLabel(template, { phone }) : null;
+  // It arrives under the submit button, which on a phone can sit at the
+  // bottom of the screen: bring it into view, as little as it takes, so a
+  // failed booking is never silent. Optional call: absent in jsdom.
+  const ref = useRef<HTMLParagraphElement>(null);
+  // Again for each new failure: a retry that fails differently is news too.
+  useEffect(() => {
+    if (error) ref.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [error]);
   return (
-    <p role="alert" className={className}>
+    <p ref={ref} role="alert" className={className}>
       {labels[DETAILS_ERROR_LABEL_KEYS[error]]}{' '}
       {phone && call ? (
         <a

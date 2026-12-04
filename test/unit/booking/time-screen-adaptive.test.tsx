@@ -345,7 +345,11 @@ describe('TimeScreenSkeleton — the same boxes as the step it stands in for', (
     const week = skeleton.querySelector('[data-testid="time-week-skeleton"]');
     expect(boxOf(week)).toEqual(boxOf(real.querySelector('[data-testid="time-week"]')));
     const realGrid = real.querySelector('[data-testid="time-week"] > ol');
-    expect(boxOf(week?.firstElementChild)).toEqual(boxOf(realGrid));
+    // The held grid is exactly the room the real one keeps at least.
+    expect(
+      boxOf(week?.firstElementChild).map((name) => (name.startsWith('h-') ? `min-${name}` : name))
+    ).toEqual(boxOf(realGrid));
+    expect(week?.firstElementChild).toHaveClass('overflow-hidden');
     expect(week?.firstElementChild?.children).toHaveLength(7);
     expect(boxOf(week?.querySelector('p'))).toEqual(boxOf(realGrid?.querySelector('li > p')));
     expect(boxOf(skeleton.querySelector('[data-testid="week-slot-skeleton"]'))).toEqual(
@@ -367,6 +371,59 @@ describe('TimeScreenSkeleton — the same boxes as the step it stands in for', (
     expect(boxOf(skeleton.querySelector('[data-testid="day-chip-skeleton"]'))).toEqual(
       boxOf(real.querySelector('fieldset button[aria-pressed="false"]'))
     );
+  });
+
+  it('keeps the held room for the times whatever the day resolves to', () => {
+    for (const layout of ['stack', 'adaptive'] as const) {
+      const { real, skeleton } = both({ layout, slots: [at(14, 0, 14)] });
+      const held = skeleton.querySelector('[data-testid="daypart-skeleton"]')?.parentElement;
+      expect(held).toHaveClass('h-40', 'overflow-hidden');
+      // One time in one daypart, where the skeleton held two groups of chips.
+      const times = real.querySelector('section > h3')?.parentElement?.parentElement;
+      expect(times).toHaveClass('min-h-40');
+    }
+  });
+
+  it('keeps the week grid’s room from lg when the window resolves to a single day', () => {
+    // Every day closed but the one with an opening: no strip, no week grid.
+    const { real, skeleton } = both({ layout: 'adaptive', slots: [at(9)], openDays: [] });
+    expect(real.querySelector('[data-testid="time-week"]')).toBeNull();
+    expect(real.querySelector('[data-testid="time-columns"]')).toHaveClass('lg:min-h-[26rem]');
+    expect(
+      skeleton.querySelector('[data-testid="time-week-skeleton"]')?.firstElementChild
+    ).toHaveClass('h-[26rem]');
+    // A window of one day held no week grid, so its step keeps no such room.
+    const one = renderTime({ slots: [at(9)], days: [WEEK[3] as number] });
+    expect(one.container.querySelector('[data-testid="time-columns"]')).not.toHaveClass(
+      'lg:min-h-[26rem]'
+    );
+    // Nor does a window longer than a week without a month: no grid either way.
+    const long = renderTime({
+      slots: [at(9)],
+      days: [...WEEK, osloTs(12, 0, 21)],
+    });
+    expect(long.container.querySelector('[data-testid="time-columns"]')).not.toHaveClass(
+      'lg:min-h-[26rem]'
+    );
+  });
+
+  it('keeps the «free soon» cards’ room when fewer openings fill it, and the row’s when none do', () => {
+    const { real } = both({ layout: 'stack', slots: [at(9)], soonest: { ...soonest, count: 3 } });
+    const row = real.querySelector('section[aria-label] ul') as HTMLElement;
+    expect(row.querySelectorAll('li > button')).toHaveLength(1);
+    const fillers = row.querySelectorAll('li[aria-hidden="true"]');
+    expect(fillers).toHaveLength(2);
+    expect(fillers[0]).toHaveClass('invisible');
+    // The filler's card has the stylist's line the held card has.
+    expect(fillers[0]?.querySelector('.size-5')).not.toBeNull();
+
+    // Nothing ahead of now: the row is kept as blank room, not announced.
+    const { container } = renderTime({ slots: [], soonest, now: DEMO_NOW });
+    const blank = container.querySelector('section.invisible') as HTMLElement;
+    expect(blank).toHaveAttribute('aria-hidden', 'true');
+    expect(blank).not.toHaveAttribute('aria-label');
+    expect(blank.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(3);
+    expect(within(container).queryAllByRole('button', { name: /\d\d:\d\d/ })).toHaveLength(0);
   });
 
   it('holds no week grid where the step would draw none (no week words)', () => {

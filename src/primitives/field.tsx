@@ -119,8 +119,12 @@ function FieldError({ className, children, errors, lines, ...props }: FieldError
     <div
       data-slot="field-error-slot"
       // `lh` is the slot's own line height, so the room kept is exactly
-      // `lines` lines of the message's text, whatever size that is.
-      className={cn('min-h-[calc(var(--field-error-lines)*1lh)] text-sm', className)}
+      // `lines` lines of the message's text, whatever size that is. Browsers
+      // without `lh` drop that rule, so they keep `text-sm`'s 1.25rem a line.
+      className={cn(
+        'min-h-[calc(var(--field-error-lines)*1.25rem)] supports-[height:1lh]:min-h-[calc(var(--field-error-lines)*1lh)] text-sm',
+        className
+      )}
       style={{ '--field-error-lines': lines } as CSSProperties}
     >
       {message}

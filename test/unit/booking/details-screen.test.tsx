@@ -1228,4 +1228,49 @@ describe('DetailsScreen — no layout shift', () => {
     ).toBeTruthy();
     expect(failure.nextElementSibling).toBeNull();
   });
+
+  it('brings a failed submission into view, as little as it takes, each time it changes', () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      const { rerender } = render(
+        <DetailsScreen
+          state={readyState()}
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+          lines={[{ startTs: THURSDAY_15, resourceId: 'res-ada' }]}
+          totalOre={39_000}
+          phoneLooksValid={phoneLooksValid}
+          normalisePhone={normalisePhone}
+          format={demoFormatNb}
+          labels={L}
+        />
+      );
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      const withError = (error: WizardError) => (
+        <DetailsScreen
+          state={readyState({ error })}
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+          lines={[{ startTs: THURSDAY_15, resourceId: 'res-ada' }]}
+          totalOre={39_000}
+          phoneLooksValid={phoneLooksValid}
+          normalisePhone={normalisePhone}
+          format={demoFormatNb}
+          labels={L}
+        />
+      );
+      rerender(withError('upstreamError'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('alert'));
+      rerender(withError('upstreamError'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      rerender(withError('conflict'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
 });

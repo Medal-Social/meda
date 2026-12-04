@@ -188,6 +188,22 @@ const WEEK_CHIP_CLASS = 'h-auto min-h-11 w-full min-w-0 whitespace-normal px-1 t
 /** A week-grid column's head: the day, and how full it is. */
 const WEEK_HEAD_CLASS =
   'flex flex-col items-center gap-0.5 rounded-lg bg-muted/50 px-1 py-2 text-center';
+/**
+ * The room the chosen day's times keep, loading or not. The skeleton is
+ * exactly this tall (its chips clipped) and the real times at least this
+ * tall, so a day with fewer dayparts or times than the skeleton guessed
+ * moves nothing; only a longer day grows, at the bottom of the step.
+ */
+const DAY_TIMES_MIN_CLASS = 'min-h-40';
+const DAY_TIMES_SKELETON_CLASS = 'h-40 overflow-hidden';
+/**
+ * The same for the week grid's columns (heads and about six chips). From
+ * `lg` the day-and-times layout keeps it too wherever the skeleton drew a
+ * week, so a window that resolves to a single offered day does not collapse.
+ */
+const WEEK_MIN_CLASS = 'min-h-[26rem]';
+const WEEK_MIN_LG_CLASS = 'lg:min-h-[26rem]';
+const WEEK_SKELETON_CLASS = 'h-[26rem] overflow-hidden';
 /** One «free soon» card. */
 const SOONEST_CARD_CLASS =
   'flex min-h-11 w-full flex-col items-start gap-0.5 rounded-lg border border-border bg-card px-3 py-2.5 text-left';
@@ -710,13 +726,15 @@ export function TimeScreen({
       freeByDay.set(key, (freeByDay.get(key) ?? 0) + 1);
     }
   }
-  const soonestSlots =
-    soonest && !party && currentSlotTs === null
-      ? [...bookable]
-          .filter((slot) => slot.startTs >= now)
-          .sort((a, b) => a.startTs - b.startTs)
-          .slice(0, soonest.count ?? 3)
-      : [];
+  // Whether the row is drawn is known before the openings (the skeleton
+  // draws it on the same terms); only what is in it waits for them.
+  const soonestRow = soonest !== undefined && !party && currentSlotTs === null;
+  const soonestSlots = soonestRow
+    ? [...bookable]
+        .filter((slot) => slot.startTs >= now)
+        .sort((a, b) => a.startTs - b.startTs)
+        .slice(0, soonest.count ?? 3)
+    : [];
   const partyByStart = new Map(party?.slots.map((slot) => [slot.startTs, slot]) ?? []);
 
   const offeredDays = buildDayStrip(
@@ -810,6 +828,13 @@ export function TimeScreen({
     weekMore !== undefined
       ? { none: weekNone, more: weekMore }
       : null;
+  // Whether `TimeScreenSkeleton` drew a week grid: from the days asked for,
+  // before closed and elapsed ones are dropped.
+  const weekHeld =
+    adaptive &&
+    weekNone !== undefined &&
+    weekMore !== undefined &&
+    (days === undefined || (days.length > 1 && (monthView || days.length <= DAY_STRIP_LIMIT)));
   const TimeChip = components?.TimeChip ?? DefaultTimeChip;
 
   const dayStrip = strip.length > 1 && (
@@ -958,11 +983,12 @@ export function TimeScreen({
     >
       <TimeHeading labels={labels} className={classNames?.heading} />
 
-      {soonestSlots.length > 0 && (
+      {soonestRow && (
         <SoonestRow
           labels={labels}
           format={format}
           slots={soonestSlots}
+          count={soonest.count ?? 3}
           now={now}
           resolveStylist={soonest?.resolveStylist}
           weekendNote={weekendNote}
@@ -975,14 +1001,17 @@ export function TimeScreen({
         <>
           {/* Above both arrangements: the week grid turns pages with it too. */}
           {month}
-          <div data-testid="time-columns" className={cn(TIME_COLUMNS_CLASS, week && 'lg:hidden')}>
+          <div
+            data-testid="time-columns"
+            className={cn(TIME_COLUMNS_CLASS, weekHeld && WEEK_MIN_LG_CLASS, week && 'lg:hidden')}
+          >
             {/* One group: the days and what they cost sit together, without a
                 band of empty space between them and the first time. */}
             <div className="space-y-2">
               {dayStrip}
               {surchargeRow}
             </div>
-            <div className="min-w-0 space-y-6">{dayTimes}</div>
+            <div className={cn('min-w-0 space-y-6', DAY_TIMES_MIN_CLASS)}>{dayTimes}</div>
           </div>
           {week && (
             <WeekGrid
@@ -1037,7 +1066,7 @@ export function TimeScreen({
           {dayStrip}
           {month}
           {surchargeRow}
-          {dayTimes}
+          <div className={cn('space-y-6', DAY_TIMES_MIN_CLASS)}>{dayTimes}</div>
         </>
       )}
     </section>
@@ -1228,7 +1257,7 @@ function WeekGrid({
 
   return (
     <div data-testid="time-week" className={cn('space-y-4', className)}>
-      <ol className="grid grid-cols-7 gap-2">{columns}</ol>
+      <ol className={cn('grid grid-cols-7 gap-2', WEEK_MIN_CLASS)}>{columns}</ol>
       {/* A week with nothing to tap still says why and what to do: the same
           card and «next free» link the day view gives an empty day. */}
       {!anyBookable && empty}
@@ -1296,6 +1325,7 @@ function SoonestRow({
   labels,
   format,
   slots,
+  count,
   now,
   resolveStylist,
   weekendNote,
@@ -1305,6 +1335,8 @@ function SoonestRow({
   labels: TimeScreenLabels;
   format: BookingFormat;
   slots: BookingSlotDto[];
+  /** The cards the skeleton held: a shorter row keeps their room, and no row keeps it blank. */
+  count: number;
   now: number;
   resolveStylist?: ResolveStylist;
   weekendNote?: (dayTs: number) => WeekendNote | null;
@@ -1313,12 +1345,14 @@ function SoonestRow({
 }) {
   const { clock } = format;
   const heading = labels['time.soonest.heading'];
+  const empty = slots.length === 0;
   const pick = labels['time.soonest.pick'];
   const withWho = labels['time.soonest.with'];
   return (
     <section
-      aria-label={heading ? fillLabel(heading, {}) : undefined}
-      className={cn('space-y-2', className)}
+      aria-label={heading && !empty ? fillLabel(heading, {}) : undefined}
+      aria-hidden={empty || undefined}
+      className={cn('space-y-2', empty && 'invisible', className)}
     >
       {heading && (
         <p aria-hidden="true" className="text-sm font-semibold text-muted-foreground">
@@ -1387,8 +1421,42 @@ function SoonestRow({
             </li>
           );
         })}
+        {Array.from({ length: Math.max(0, count - slots.length) }, (_, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+          <li key={index} aria-hidden="true" className="invisible min-w-0">
+            <SoonestCardPlaceholder stylist={resolveStylist !== undefined} />
+          </li>
+        ))}
       </ul>
     </section>
+  );
+}
+
+/**
+ * A «free soon» card's boxes without its words: the skeleton's card, and the
+ * room a card the openings did not fill keeps in the real row.
+ */
+function SoonestCardPlaceholder({
+  stylist,
+  dayText = '',
+  className,
+}: {
+  /** Hold the stylist's line, as a card does when the row resolves stylists. */
+  stylist: boolean;
+  dayText?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn(SOONEST_CARD_CLASS, className)}>
+      <span className="text-xs font-medium">{dayText || '\u00a0'}</span>
+      <span className="font-sans text-xl font-bold leading-tight tabular-nums">00:00</span>
+      {stylist && (
+        <span className="flex items-center gap-1.5 text-xs">
+          <span className="size-5 shrink-0 rounded-full bg-muted" />
+          <span className="h-3 w-12 rounded bg-muted" />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -1572,17 +1640,13 @@ export function TimeScreenSkeleton({
       )}
       <div className="grid grid-cols-3 gap-2">
         {Array.from({ length: soonest.count ?? 3 }, (_, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
-          <div key={index} className={cn(SOONEST_CARD_CLASS, 'animate-pulse text-transparent')}>
-            <span className="text-xs font-medium">{placeholder}</span>
-            <span className="font-sans text-xl font-bold leading-tight tabular-nums">00:00</span>
-            {soonest.resolveStylist && (
-              <span className="flex items-center gap-1.5 text-xs">
-                <span className="size-5 shrink-0 rounded-full bg-muted" />
-                <span className="h-3 w-12 rounded bg-muted" />
-              </span>
-            )}
-          </div>
+          <SoonestCardPlaceholder
+            // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
+            key={index}
+            stylist={soonest.resolveStylist !== undefined}
+            dayText={placeholder}
+            className="animate-pulse text-transparent"
+          />
         ))}
       </div>
     </div>
@@ -1656,17 +1720,17 @@ export function TimeScreenSkeleton({
           {month}
           <div
             data-testid="time-columns-skeleton"
-            className={cn(TIME_COLUMNS_CLASS, week && 'lg:hidden')}
+            className={cn(TIME_COLUMNS_CLASS, week && WEEK_MIN_LG_CLASS, week && 'lg:hidden')}
           >
             <div className="space-y-2">
               {dayStrip}
               {surcharge}
             </div>
-            <div className="min-w-0 space-y-6">{times}</div>
+            <div className={cn('min-w-0 space-y-6', DAY_TIMES_SKELETON_CLASS)}>{times}</div>
           </div>
           {week && (
             <div data-testid="time-week-skeleton" className="hidden space-y-4 lg:block">
-              <div className="grid grid-cols-7 gap-2">
+              <div className={cn('grid grid-cols-7 gap-2', WEEK_SKELETON_CLASS)}>
                 {Array.from({ length: stripDays }, (_, column) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length placeholders
                   <div key={column} className="min-w-0 space-y-2">
@@ -1695,7 +1759,7 @@ export function TimeScreenSkeleton({
           {dayStrip}
           {month}
           {surcharge}
-          {times}
+          <div className={cn('space-y-6', DAY_TIMES_SKELETON_CLASS)}>{times}</div>
         </div>
       )}
     </section>

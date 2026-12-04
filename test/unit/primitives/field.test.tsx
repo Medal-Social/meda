@@ -53,7 +53,9 @@ describe('Field', () => {
     const slot = container.firstElementChild as HTMLElement;
     expect(slot).toHaveAttribute('data-slot', 'field-error-slot');
     expect(slot).toHaveClass(
-      'min-h-[calc(var(--field-error-lines)*1lh)]',
+      // rem first for browsers without `lh`; `lh` wins where it is supported.
+      'min-h-[calc(var(--field-error-lines)*1.25rem)]',
+      'supports-[height:1lh]:min-h-[calc(var(--field-error-lines)*1lh)]',
       'text-sm',
       'col-start-2'
     );
@@ -70,7 +72,7 @@ describe('Field', () => {
     // The same slot, same height: the message fills it instead of being inserted.
     expect(container.firstElementChild).toBe(slot);
     expect(slot.style.getPropertyValue('--field-error-lines')).toBe('2');
-    expect(slot).toHaveClass('min-h-[calc(var(--field-error-lines)*1lh)]');
+    expect(slot).toHaveClass('supports-[height:1lh]:min-h-[calc(var(--field-error-lines)*1lh)]');
     const alert = screen.getByRole('alert');
     expect(alert.parentElement).toBe(slot);
     expect(alert).toHaveAttribute('id', 'phone-error');
