@@ -417,6 +417,15 @@ describe('TimeScreenSkeleton — the same boxes as the step it stands in for', (
     // The filler's card has the stylist's line the held card has.
     expect(fillers[0]?.querySelector('.size-5')).not.toBeNull();
 
+    // An «any stylist» opening keeps the stylist's line the held card has.
+    const anyone = renderTime({
+      slots: [{ startTs: osloTs(9, 0, 14), resourceId: null }],
+      soonest,
+      layout: 'stack',
+    });
+    const card = anyone.container.querySelector('section[aria-label] li > button');
+    expect(card?.querySelector('[data-testid="soonest-stylist-room"]')).toHaveClass('min-h-5');
+
     // Nothing ahead of now: the row is kept as blank room, not announced.
     const { container } = renderTime({ slots: [], soonest, now: DEMO_NOW });
     const blank = container.querySelector('section.invisible') as HTMLElement;
