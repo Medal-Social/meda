@@ -1394,8 +1394,14 @@ function SoonestRow({
                 <span className="font-sans text-xl font-bold leading-tight text-primary tabular-nums">
                   {time}
                 </span>
+                {/* With stylists resolved, every card keeps the stylist's
+                    line (a photo's 20 px), named or not, as the skeleton
+                    holds it: a row of «any stylist» openings is no shorter. */}
+                {resolveStylist && !name && (
+                  <span aria-hidden="true" data-testid="soonest-stylist-room" className="min-h-5" />
+                )}
                 {name && (
-                  <span className="flex min-w-0 max-w-full items-center gap-1.5 text-xs">
+                  <span className="flex min-h-5 min-w-0 max-w-full items-center gap-1.5 text-xs">
                     {stylist?.photoUrl && (
                       <img
                         src={stylist.photoUrl}
