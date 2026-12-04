@@ -1169,3 +1169,108 @@ describe('DetailsScreen — phone prefix forms', () => {
     expect(Array.from(prefix?.childNodes ?? [], (node) => node.textContent)).toEqual(['+', '47']);
   });
 });
+
+describe('DetailsScreen — no layout shift', () => {
+  /** The always-drawn slot an error appears in. */
+  const slotOf = (label: string) => {
+    const input = screen.getByLabelText(label);
+    const field = input.closest('[data-slot="field"]') as HTMLElement;
+    return field.querySelector('[data-slot="field-error-slot"]') as HTMLElement | null;
+  };
+
+  it('keeps room for the phone error before it appears, and fills that room when it does', () => {
+    // A short number, still being typed: no error while the field has focus.
+    setup({ state: badPhoneState() });
+    const phone = screen.getByLabelText(L['details.phone.label']);
+    const slot = slotOf(L['details.phone.label']) as HTMLElement;
+    expect(slot).not.toBeNull();
+    fireEvent.focus(phone);
+    expect(slotOf(L['details.phone.label'])).toBe(slot);
+    expect(slot).toBeEmptyDOMElement();
+    // Two lines: the phone message wraps on a phone.
+    expect(slot.style.getPropertyValue('--field-error-lines')).toBe('2');
+
+    fireEvent.blur(phone);
+    // The same element, the same reserved height: nothing below it moved.
+    expect(slotOf(L['details.phone.label'])).toBe(slot);
+    expect(slot.style.getPropertyValue('--field-error-lines')).toBe('2');
+    expect(slot).toHaveTextContent(L['details.phone.error']);
+    expect(screen.getByRole('alert')).toHaveTextContent(L['details.phone.error']);
+  });
+
+  it('keeps room for the name error only where a name can be refused', () => {
+    const { unmount } = setup();
+    expect(slotOf(L['details.name.label'])).toBeNull();
+    unmount();
+    setup({ requireName: true });
+    const slot = slotOf(L['details.name.label']) as HTMLElement;
+    expect(slot.style.getPropertyValue('--field-error-lines')).toBe('1');
+    const name = screen.getByLabelText(L['details.name.label']);
+    fireEvent.focus(name);
+    fireEvent.blur(name);
+    expect(slotOf(L['details.name.label'])).toBe(slot);
+    expect(slot).toHaveTextContent(L['details.error.nameRequired'] ?? '');
+  });
+
+  it('takes the room per field from errorLines', () => {
+    setup({ errorLines: { phone: 3, email: 0 } });
+    expect(slotOf(L['details.phone.label'])?.style.getPropertyValue('--field-error-lines')).toBe(
+      '3'
+    );
+    expect(slotOf(L['details.email.label'])).toBeNull();
+  });
+
+  it('puts a failed submission under the button, where it pushes nothing the finger is on', () => {
+    setup({ state: readyState({ error: 'upstreamError' }), phone: '22 33 44 55' });
+    const failure = screen.getByRole('alert');
+    expect(
+      submitButton().compareDocumentPosition(failure) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(failure.nextElementSibling).toBeNull();
+  });
+
+  it('brings a failed submission into view, as little as it takes, each time it changes', () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      const { rerender } = render(
+        <DetailsScreen
+          state={readyState()}
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+          lines={[{ startTs: THURSDAY_15, resourceId: 'res-ada' }]}
+          totalOre={39_000}
+          phoneLooksValid={phoneLooksValid}
+          normalisePhone={normalisePhone}
+          format={demoFormatNb}
+          labels={L}
+        />
+      );
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      const withError = (error: WizardError) => (
+        <DetailsScreen
+          state={readyState({ error })}
+          onChange={vi.fn()}
+          onSubmit={vi.fn()}
+          lines={[{ startTs: THURSDAY_15, resourceId: 'res-ada' }]}
+          totalOre={39_000}
+          phoneLooksValid={phoneLooksValid}
+          normalisePhone={normalisePhone}
+          format={demoFormatNb}
+          labels={L}
+        />
+      );
+      rerender(withError('upstreamError'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('alert'));
+      rerender(withError('upstreamError'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      rerender(withError('conflict'));
+      expect(scrollIntoView).toHaveBeenCalledTimes(2);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});
