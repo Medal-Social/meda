@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.20.1
+
+### Patch Changes
+
+- [#362](https://github.com/Medal-Social/meda/pull/362) [`afe7725`](https://github.com/Medal-Social/meda/commit/afe7725bd0932364547d584e06796524abb28bb6) Thanks [@alioftech](https://github.com/alioftech)! - «Free soon» cards without a named stylist keep an empty stylist line, so they are as tall as their loading placeholders and the time step no longer shifts when openings arrive.
+
 ## 3.20.0
 
 ### Minor Changes
