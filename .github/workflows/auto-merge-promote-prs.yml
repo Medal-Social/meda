@@ -11,13 +11,12 @@ name: Auto-merge promote PRs
 # nothing: `promote.yml` arms auto-merge on the standing release PR itself, and
 # nothing here approves anything.
 on:
-  # `pull_request` (not `pull_request_target`) is intentional: this workflow
-  # only ever acts on same-repo promote PRs, so it never needs base-repo
-  # context for fork PRs. With `pull_request`, fork PRs run with a read-only
-  # GITHUB_TOKEN and the `gh pr merge` write call would fail anyway — so
-  # token scope provides defense in depth alongside the same-repo `if` guard
-  # below.
-  pull_request:
+  # `pull_request_target` is intentional: the workflow file always comes from
+  # the base branch, so a pushed branch cannot rewrite this job, and the run
+  # counts as the protected base branch, which is the only kind of ref the
+  # `automation` environment hands the App key to. Nothing here checks out or
+  # runs PR code, and the same-repo `if` guard below still skips fork PRs.
+  pull_request_target:
     types: [opened, synchronize, reopened]
     branches: [dev, prod]
 
@@ -33,6 +32,12 @@ permissions: {}
 jobs:
   enable-auto-merge:
     runs-on: ubuntu-latest
+    # App keys live only in the `automation` environment, which accepts the
+    # protected branches and release tags. A workflow pushed on any other branch
+    # cannot read them.
+    environment:
+      name: automation
+      deployment: false
     # Belt-and-braces same-repo gate even though `pull_request` already
     # restricts the token for forks — keeps the no-op early instead of
     # letting it fail with a 403.

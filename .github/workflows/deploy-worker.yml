@@ -28,6 +28,11 @@ permissions: {}
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Deploy credentials live only in the `deploy` environment (dev and prod
+    # only). A workflow pushed on any other branch cannot read them.
+    environment:
+      name: deploy
+      deployment: false
     permissions:
       contents: read
     steps:

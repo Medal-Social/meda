@@ -55,6 +55,12 @@ env:
 jobs:
   promote:
     runs-on: ubuntu-latest
+    # App keys live only in the `automation` environment, which accepts the
+    # protected branches and release tags. A workflow pushed on any other branch
+    # cannot read them.
+    environment:
+      name: automation
+      deployment: false
     # `issues: write` on GITHUB_TOKEN only, and only for the human-facing
     # tracking issue. Every git/PR write uses the Release Bot App token,
     # because GITHUB_TOKEN-attributed events do not trigger other workflows and

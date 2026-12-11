@@ -26,13 +26,17 @@ name: Auto-approve trusted PRs
 #     trusted bot-created branch on `synchronize` and ride the auto-approval.
 #   - Same-repo guard (`head.repo.full_name == repository`) keeps fork PRs
 #     from impersonating the trusted branch patterns by name.
-#   - `pull_request` (not `pull_request_target`) is intentional so this
-#     workflow never runs with secret-rich base-repo context against fork PR
-#     code.
+#   - `pull_request_target` is intentional. The workflow file then always
+#     comes from the base branch, so a pushed branch cannot rewrite this job,
+#     and the run counts as the protected base branch, which is the only kind
+#     of ref the `automation` environment hands the App key to. This job never
+#     checks out or runs PR code, so the usual `pull_request_target` risk
+#     (base-repo secrets next to fork code) does not apply.
 
 on:
-  pull_request:
+  pull_request_target:
     types: [opened, reopened, synchronize, ready_for_review]
+    branches: [dev, prod]
 
 permissions: {}
 
@@ -62,6 +66,12 @@ jobs:
         )
       )
     runs-on: ubuntu-latest
+    # App keys live only in the `automation` environment, which accepts the
+    # protected branches and release tags. A workflow pushed on any other branch
+    # cannot read them.
+    environment:
+      name: automation
+      deployment: false
     # GITHUB_TOKEN needs no privileges in this job — the only step that
     # writes to PRs uses the Medal Approvals App token. Empty `permissions`
     # leaves the default token with zero rights.
