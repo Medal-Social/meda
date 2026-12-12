@@ -20,6 +20,11 @@ jobs:
   chromatic:
     name: Publish Storybook
     runs-on: ubuntu-latest
+    # Deploy credentials live only in the `deploy` environment (dev and prod
+    # only). A workflow pushed on any other branch cannot read them.
+    environment:
+      name: deploy
+      deployment: false
     env:
       CHROMATIC_PROJECT_TOKEN: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
     steps:

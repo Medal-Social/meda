@@ -44,6 +44,12 @@ permissions: {}
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # App keys live only in the `automation` environment, which accepts the
+    # protected branches and release tags. A workflow pushed on any other branch
+    # cannot read them.
+    environment:
+      name: automation
+      deployment: false
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&

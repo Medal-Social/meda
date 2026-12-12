@@ -46,6 +46,11 @@ jobs:
   version:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
+    # The Release Bot key comes from the `automation` environment (protected
+    # branches and release tags only). This is not `npm`: the job still cannot publish.
+    environment:
+      name: automation
+      deployment: false
     # No `environment: npm`, no `id-token`, no npm registry auth. This job
     # cannot publish, and keeping it credential-free is the point: it runs on
     # every single push to `dev`.

@@ -67,6 +67,12 @@ jobs:
     name: Check intent skill coverage
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # App keys live only in the `automation` environment, which accepts the
+    # protected branches and release tags. A workflow pushed on any other branch
+    # cannot read them.
+    environment:
+      name: automation
+      deployment: false
     # GITHUB_TOKEN intentionally stays at workflow-level read. We use a
     # Release Bot App token below for the writes so downstream workflows
     # (auto-approve etc.) trigger on the resulting PR.
