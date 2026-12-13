@@ -187,7 +187,9 @@ jobs:
         with:
           node-version-file: false
           install: false
-          cache: true
+          # No cache here: a restored pnpm binary is not re-verified against
+          # npm's signature, and this job can publish.
+          cache: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -272,7 +274,9 @@ jobs:
         with:
           node-version-file: false
           install: false
-          cache: true
+          # No cache here: a restored pnpm binary is not re-verified against
+          # npm's signature, and this job can publish.
+          cache: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:

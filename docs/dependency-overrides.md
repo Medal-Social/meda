@@ -1,8 +1,9 @@
 # pnpm overrides: what each one is for, and when to delete it
 
-`package.json` → `pnpm.overrides` forces a floor on transitive dependencies that
-something in the tree still asks for at a vulnerable version. JSON cannot carry
-comments, so the reasoning lives here. **An override without an entry in this table is
+`pnpm-workspace.yaml` → `overrides` forces a floor on transitive dependencies that
+something in the tree still asks for at a vulnerable version. (Until the pnpm 12 move
+they lived in `package.json` → `pnpm.overrides`; pnpm 11+ ignores that field, so an
+override added there silently does nothing.) The reasoning lives here. **An override without an entry in this table is
 a bug** — it is indistinguishable from a leftover, and leftovers are how a tree gets
 pinned *below* a version it could otherwise take (see `valibot`, below).
 
@@ -33,7 +34,7 @@ retires itself in practice long before anyone deletes the line.
 Every one of these is a **development-only** path. None of them appears in the published
 tarball: `package.json#dependencies` lists ten packages and none is in this table.
 
-> **State note.** The table is the set of overrides in `package.json` at the time of
+> **State note.** The table is the set of overrides in `pnpm-workspace.yaml` (then `package.json`) at the time of
 > writing, **except `valibot@<1.4.2` → `1.4.2`**, which is still in the manifest on this
 > branch and is deleted by the dependency-upgrade PR (#225). It is described below rather
 > than in the table because it is the worked example of an override that has outlived its
