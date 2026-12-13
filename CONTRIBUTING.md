@@ -176,7 +176,8 @@ Reviewers MUST flag a silent limit bump.
 ## Dependencies and security advisories
 
 Transitive advisories that cannot be fixed by a direct bump are closed with a
-range-scoped `pnpm.overrides` entry. Every override MUST have a row in
+range-scoped `overrides` entry in `pnpm-workspace.yaml` (pnpm 11+ ignores the
+`pnpm` field in `package.json`). Every override MUST have a row in
 [docs/dependency-overrides.md](./docs/dependency-overrides.md) naming its GHSA and the
 condition for deleting it — an override with no row is indistinguishable from a
 leftover, and a leftover can pin the tree *below* a version it could otherwise take.
