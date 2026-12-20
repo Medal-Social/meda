@@ -2,6 +2,11 @@ packages:
   - .
 
 minimumReleaseAge: 4320
+# Temporary: Base UI 1.10.0 (Drawer ignores presses from portaled popups,
+# #6450) and its utils release. Remove after 2026-12-21 13:00 UTC.
+minimumReleaseAgeExclude:
+  - '@base-ui/react@1.10.0'
+  - '@base-ui/utils@0.6.0'
 
 # Unreviewed build scripts stay off. pnpm 10 skipped these silently and
 # everything worked; flip one to true only if something breaks without it.

@@ -270,10 +270,7 @@ export function MobileWorkspaceSheet({
 
   return (
     <Drawer open={open} onOpenChange={(o) => !o && close()} direction="bottom">
-      <DrawerContent
-        showOverlay
-        className="max-h-[86vh] rounded-t-[22px] p-0 data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[86vh]"
-      >
+      <DrawerContent showOverlay className="mt-0 max-h-[86vh] rounded-t-[22px] p-0">
         <DrawerHeader className="sr-only">
           <DrawerTitle>Navigation</DrawerTitle>
           <DrawerDescription>Jump to any area of the workspace.</DrawerDescription>

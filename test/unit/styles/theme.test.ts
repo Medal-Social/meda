@@ -37,9 +37,7 @@ describe('theme.css', () => {
     expect(baseCss).toContain('--auth-gradient-base: var(--color-brand-800);');
   });
 
-  it('neutralizes vaul drawer layer hints after mobile drawers are open', () => {
-    expect(themeCss).toMatch(
-      /\[data-vaul-drawer\]\[data-state=["']open["']\]\s*\{[^}]*will-change:\s*auto;/s
-    );
+  it('carries no vaul drawer overrides now that drawers run on Base UI', () => {
+    expect(themeCss).not.toContain('data-vaul-drawer');
   });
 });

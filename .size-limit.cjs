@@ -76,7 +76,11 @@ module.exports = [
     path: 'dist/index.js',
     // 145 → 158 kB (2026-12-02): the same @base-ui/react 1.9 and
     // react-resizable-panels 4.27 resolution as `shell` below (+10.2 kB here).
-    limit: '158 kB',
+    // 158 → 166 kB (2026-12-20): phone drawers moved from vaul to Base UI's
+    // Drawer (+5.9 kB measured against origin/dev; the Base UI 1.10 bump on
+    // its own is +0.2 kB). Base UI's Drawer carries swipe hand-off, snap points
+    // and the virtual-keyboard handling vaul did not.
+    limit: '166 kB',
   },
   {
     name: 'calendar',
@@ -124,7 +128,10 @@ module.exports = [
     // (Lexical slot, more block kinds, etc.).
     name: 'email-builder',
     path: 'dist/email-builder/index.js',
-    limit: '45 kB',
+    // 45 → 60 kB (2026-12-20): the mobile sheets moved from vaul to Base UI's
+    // Drawer. Measured 36.55 → 53.9 kB: the email builder shared none of Base
+    // UI's dialog/floating internals before, so it now pays for them in full.
+    limit: '60 kB',
   },
   {
     name: 'panel',
@@ -138,7 +145,9 @@ module.exports = [
     // react-resizable-panels 4.13 → 4.27 (+4.4 kB), measured one at a time.
     // Both are inside the published ^ ranges, so consumers already resolve
     // them; holding the lockfile back would only hide the cost.
-    limit: '127 kB',
+    // 127 → 134 kB (2026-12-20): phone drawers moved from vaul to Base UI's
+    // Drawer (+5.85 kB measured against origin/dev).
+    limit: '134 kB',
   },
   {
     name: 'timeline',
