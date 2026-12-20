@@ -19,7 +19,3 @@
    resolved relative to this CSS file at build time, so it points to the
    sibling component output regardless of where the package is installed. */
 @source "../**/*.js";
-
-[data-vaul-drawer][data-state="open"] {
-  will-change: auto;
-}

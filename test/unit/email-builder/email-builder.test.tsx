@@ -386,7 +386,7 @@ describe('EmailBuilder', () => {
     // Open mobile inspector drawer
     const inspectorBtn = screen.getByText('Inspector').closest('button') as HTMLElement;
     fireEvent.click(inspectorBtn);
-    // The mobile drawer renders a second PropertyInspector inside the Vaul portal
+    // The mobile drawer renders a second PropertyInspector inside the drawer portal
     // Find all inspector containers
     const inspectorContainers = document.querySelectorAll('[data-slot="email-builder-inspector"]');
     // Find all Text inputs

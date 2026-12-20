@@ -10,6 +10,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useEffect,
+  useRef,
 } from 'react';
 import {
   Drawer,
@@ -182,14 +183,11 @@ function MenuDrawer({
   const hasWorkspaceItems = Array.isArray(workspaceItems) && workspaceItems.length > 0;
   const hasSectionTabs = sectionTabs != null;
 
-  // The desktop "leading" section tabs (e.g. Home / Inbox) live under the menu
-  // on mobile. The tabs are router Links; clicking one navigates client-side,
-  // so close the drawer when any anchor inside is activated.
-  const handleSectionTabsClick = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest('a')) {
-      onClose();
-    }
-  };
+  // The desktop "leading" section tabs (e.g. Home / Inbox), the workspace
+  // footer and consumer content all live in this drawer on mobile. Close it
+  // whenever something inside navigates or opens an overlay outside it, so a
+  // search dialog never opens on top of a drawer that is still open.
+  const handleClickCapture = useCloseOnLeave(open, onClose);
 
   /* v8 ignore next — v8 phantom duplicate return statement for MenuDrawer */
   return (
@@ -201,15 +199,15 @@ function MenuDrawer({
             Switch between primary app areas.
           </DrawerDescription>
         </DrawerHeader>
-        <div className="flex flex-col gap-2 p-2">
+        <div className="flex flex-col gap-2 p-2" onClickCapture={handleClickCapture}>
           {hasSectionTabs && (
             <>
-              {/* biome-ignore lint/a11y/useKeyWithClickEvents: delegated close; the section tabs are themselves interactive anchors */}
-              {/* biome-ignore lint/a11y/noStaticElementInteractions: container only delegates close to its interactive anchor children */}
+              {/* A horizontal scroller: a sideways swipe scrolls the tabs
+                  instead of dismissing the drawer. */}
               <div
                 data-meda-mobile-section-tabs=""
+                data-base-ui-swipe-ignore=""
                 className="flex h-9 items-stretch overflow-x-auto px-1"
-                onClick={handleSectionTabsClick}
               >
                 {sectionTabs}
               </div>
@@ -244,6 +242,125 @@ function MenuDrawer({
       </DrawerContent>
     </Drawer>
   );
+}
+
+/** Overlays that sit on top of the page: dialogs, menus, listboxes. */
+const OVERLAY_SELECTOR =
+  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog[open]';
+/** Controls whose press may navigate or open an overlay. */
+const CONTROL_SELECTOR = 'button,[role="button"],[role="link"],[role="menuitem"],[role="tab"]';
+/**
+ * Fallback ownership when the React tree cannot be read: a control that
+ * declares its popup (a menu, popover or select trigger) owns what it opens.
+ */
+const POPUP_TRIGGER_SELECTOR =
+  '[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded],[aria-controls]';
+/** Explicit opt-out on a control or an ancestor: its presses never close the drawer. */
+const KEEP_OPEN_SELECTOR = '[data-meda-drawer-keep-open]';
+/** How long after a press a lazily rendered overlay still counts. */
+const LEAVE_WATCH_MS = 1000;
+
+type FiberLike = { return: FiberLike | null; stateNode: unknown };
+
+/**
+ * Whether `el` was rendered from inside `owner` in the React tree, portals
+ * included: `true`/`false`, or `null` when `el` carries no React fiber (not
+ * rendered by React, or a React version that stores it differently).
+ */
+function isReactOwnedBy(el: Element, owner: Element): boolean | null {
+  const key = Object.keys(el).find((name) => name.startsWith('__reactFiber$'));
+  if (key == null) return null;
+  let fiber = (el as unknown as Record<string, FiberLike | undefined>)[key] ?? null;
+  while (fiber != null) {
+    if (fiber.stateNode === owner) return true;
+    fiber = fiber.return;
+  }
+  return false;
+}
+
+/**
+ * Returns a click-capture handler that closes the drawer when a press inside
+ * it leaves the drawer:
+ *  - a link is pressed (navigation);
+ *  - a button-like control changes the URL (router navigation without `<a>`);
+ *  - a button-like control opens an overlay (dialog, menu, listbox) OUTSIDE
+ *    the drawer's portal, such as an app-level search dialog.
+ *
+ * Popups the drawer owns keep it open and stay interactive, wherever they
+ * portal to: Base UI popups nest in the drawer's portal, and any other overlay
+ * rendered from inside the drawer content (a React portal to `<body>`, a
+ * Radix or cmdk popup) is found through the React tree. Only overlays owned
+ * elsewhere, such as an app-level search dialog, close the drawer.
+ */
+function useCloseOnLeave(open: boolean, onClose: () => void) {
+  const stopRef = useRef<(() => void) | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    if (!open) stopRef.current?.();
+  }, [open]);
+  useEffect(() => () => stopRef.current?.(), []);
+
+  return (event: MouseEvent<HTMLElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('a[href]')) {
+      onCloseRef.current();
+      return;
+    }
+    const control = target.closest(CONTROL_SELECTOR);
+    if (!control) return;
+    if (control.closest(KEEP_OPEN_SELECTOR) != null) return;
+    const declaresPopup = control.matches(POPUP_TRIGGER_SELECTOR);
+
+    const content = event.currentTarget;
+    const boundary = content.closest('[data-slot="drawer-portal"]') ?? content;
+    const isOwned = (el: Element) => {
+      if (boundary.contains(el)) return true;
+      return isReactOwnedBy(el, content) ?? declaresPopup;
+    };
+    const isShown = (el: Element) => !el.closest('[hidden]');
+    // Only overlays visible at press time are "already open": a mounted but
+    // hidden dialog that the press reveals counts as newly opened.
+    const before = new Set(Array.from(document.querySelectorAll(OVERLAY_SELECTOR)).filter(isShown));
+    const href = window.location.href;
+
+    stopRef.current?.();
+    const check = () => {
+      if (window.location.href !== href) return leave();
+      for (const el of document.querySelectorAll(OVERLAY_SELECTOR)) {
+        if (!before.has(el) && isShown(el) && !isOwned(el)) return leave();
+      }
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open', 'hidden', 'role'],
+    });
+    window.addEventListener('popstate', check);
+    window.addEventListener('hashchange', check);
+    const timer = window.setTimeout(() => {
+      check();
+      stop();
+    }, LEAVE_WATCH_MS);
+    function stop() {
+      observer.disconnect();
+      window.removeEventListener('popstate', check);
+      window.removeEventListener('hashchange', check);
+      window.clearTimeout(timer);
+      if (stopRef.current === stop) stopRef.current = null;
+    }
+    function leave() {
+      stop();
+      onCloseRef.current();
+    }
+    stopRef.current = stop;
+  };
 }
 
 const menuItemClassName =
