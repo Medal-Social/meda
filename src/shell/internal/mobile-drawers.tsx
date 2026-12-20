@@ -250,15 +250,33 @@ const OVERLAY_SELECTOR =
 /** Controls whose press may navigate or open an overlay. */
 const CONTROL_SELECTOR = 'button,[role="button"],[role="link"],[role="menuitem"],[role="tab"]';
 /**
- * A control that declares its own popup (a menu, popover or select trigger)
- * owns what it opens, wherever that popup portals to. `data-meda-drawer-keep-open`
- * on the control or an ancestor opts content out explicitly.
+ * Fallback ownership when the React tree cannot be read: a control that
+ * declares its popup (a menu, popover or select trigger) owns what it opens.
  */
 const POPUP_TRIGGER_SELECTOR =
   '[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded],[aria-controls]';
+/** Explicit opt-out on a control or an ancestor: its presses never close the drawer. */
 const KEEP_OPEN_SELECTOR = '[data-meda-drawer-keep-open]';
 /** How long after a press a lazily rendered overlay still counts. */
 const LEAVE_WATCH_MS = 1000;
+
+type FiberLike = { return: FiberLike | null; stateNode: unknown };
+
+/**
+ * Whether `el` was rendered from inside `owner` in the React tree, portals
+ * included: `true`/`false`, or `null` when `el` carries no React fiber (not
+ * rendered by React, or a React version that stores it differently).
+ */
+function isReactOwnedBy(el: Element, owner: Element): boolean | null {
+  const key = Object.keys(el).find((name) => name.startsWith('__reactFiber$'));
+  if (key == null) return null;
+  let fiber = (el as unknown as Record<string, FiberLike | undefined>)[key] ?? null;
+  while (fiber != null) {
+    if (fiber.stateNode === owner) return true;
+    fiber = fiber.return;
+  }
+  return false;
+}
 
 /**
  * Returns a click-capture handler that closes the drawer when a press inside
@@ -268,11 +286,11 @@ const LEAVE_WATCH_MS = 1000;
  *  - a button-like control opens an overlay (dialog, menu, listbox) OUTSIDE
  *    the drawer's portal, such as an app-level search dialog.
  *
- * Popups the drawer owns keep it open and stay interactive: Base UI popups
- * nest their portals in the drawer's portal, and a control that declares its
- * popup (`aria-haspopup`, `aria-expanded`, `aria-controls`) owns it even when
- * it portals to `<body>`. Such a control still closes the drawer when it
- * navigates.
+ * Popups the drawer owns keep it open and stay interactive, wherever they
+ * portal to: Base UI popups nest in the drawer's portal, and any other overlay
+ * rendered from inside the drawer content (a React portal to `<body>`, a
+ * Radix or cmdk popup) is found through the React tree. Only overlays owned
+ * elsewhere, such as an app-level search dialog, close the drawer.
  */
 function useCloseOnLeave(open: boolean, onClose: () => void) {
   const stopRef = useRef<(() => void) | null>(null);
@@ -295,11 +313,15 @@ function useCloseOnLeave(open: boolean, onClose: () => void) {
     }
     const control = target.closest(CONTROL_SELECTOR);
     if (!control) return;
-    const ownsPopup =
-      control.matches(POPUP_TRIGGER_SELECTOR) || control.closest(KEEP_OPEN_SELECTOR) != null;
+    if (control.closest(KEEP_OPEN_SELECTOR) != null) return;
+    const declaresPopup = control.matches(POPUP_TRIGGER_SELECTOR);
 
-    const boundary =
-      event.currentTarget.closest('[data-slot="drawer-portal"]') ?? event.currentTarget;
+    const content = event.currentTarget;
+    const boundary = content.closest('[data-slot="drawer-portal"]') ?? content;
+    const isOwned = (el: Element) => {
+      if (boundary.contains(el)) return true;
+      return isReactOwnedBy(el, content) ?? declaresPopup;
+    };
     const isShown = (el: Element) => !el.closest('[hidden]');
     // Only overlays visible at press time are "already open": a mounted but
     // hidden dialog that the press reveals counts as newly opened.
@@ -309,9 +331,8 @@ function useCloseOnLeave(open: boolean, onClose: () => void) {
     stopRef.current?.();
     const check = () => {
       if (window.location.href !== href) return leave();
-      if (ownsPopup) return;
       for (const el of document.querySelectorAll(OVERLAY_SELECTOR)) {
-        if (!before.has(el) && !boundary.contains(el) && isShown(el)) return leave();
+        if (!before.has(el) && isShown(el) && !isOwned(el)) return leave();
       }
     };
     const observer = new MutationObserver(check);

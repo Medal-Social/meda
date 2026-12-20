@@ -899,6 +899,34 @@ describe('MobileDrawers — menu drawer closes when a press leaves it', () => {
     expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
   });
 
+  it('stays open for a dialog rendered from inside the drawer, even with a plain trigger', async () => {
+    function ConfirmButton() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Sign out
+          </button>
+          {open
+            ? createPortal(<div role="dialog" aria-label="Confirm sign out" />, document.body)
+            : null}
+        </>
+      );
+    }
+    render(
+      <Wrapper>
+        <Root footer={<ConfirmButton />} />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByRole('dialog', { name: 'Confirm sign out' })).toBeInTheDocument();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  });
+
   it('stays open for content marked data-meda-drawer-keep-open', async () => {
     function App() {
       const [searchOpen, setSearchOpen] = useState(false);
