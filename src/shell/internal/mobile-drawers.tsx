@@ -249,6 +249,14 @@ const OVERLAY_SELECTOR =
   '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog[open]';
 /** Controls whose press may navigate or open an overlay. */
 const CONTROL_SELECTOR = 'button,[role="button"],[role="link"],[role="menuitem"],[role="tab"]';
+/**
+ * A control that declares its own popup (a menu, popover or select trigger)
+ * owns what it opens, wherever that popup portals to. `data-meda-drawer-keep-open`
+ * on the control or an ancestor opts content out explicitly.
+ */
+const POPUP_TRIGGER_SELECTOR =
+  '[aria-haspopup]:not([aria-haspopup="false"]),[aria-expanded],[aria-controls]';
+const KEEP_OPEN_SELECTOR = '[data-meda-drawer-keep-open]';
 /** How long after a press a lazily rendered overlay still counts. */
 const LEAVE_WATCH_MS = 1000;
 
@@ -260,9 +268,11 @@ const LEAVE_WATCH_MS = 1000;
  *  - a button-like control opens an overlay (dialog, menu, listbox) OUTSIDE
  *    the drawer's portal, such as an app-level search dialog.
  *
- * Popups owned by the drawer (Base UI popovers, menus and selects rendered
- * inside it) nest their portals in the drawer's portal, so they keep the
- * drawer open and stay interactive.
+ * Popups the drawer owns keep it open and stay interactive: Base UI popups
+ * nest their portals in the drawer's portal, and a control that declares its
+ * popup (`aria-haspopup`, `aria-expanded`, `aria-controls`) owns it even when
+ * it portals to `<body>`. Such a control still closes the drawer when it
+ * navigates.
  */
 function useCloseOnLeave(open: boolean, onClose: () => void) {
   const stopRef = useRef<(() => void) | null>(null);
@@ -283,7 +293,10 @@ function useCloseOnLeave(open: boolean, onClose: () => void) {
       onCloseRef.current();
       return;
     }
-    if (!target.closest(CONTROL_SELECTOR)) return;
+    const control = target.closest(CONTROL_SELECTOR);
+    if (!control) return;
+    const ownsPopup =
+      control.matches(POPUP_TRIGGER_SELECTOR) || control.closest(KEEP_OPEN_SELECTOR) != null;
 
     const boundary =
       event.currentTarget.closest('[data-slot="drawer-portal"]') ?? event.currentTarget;
@@ -296,6 +309,7 @@ function useCloseOnLeave(open: boolean, onClose: () => void) {
     stopRef.current?.();
     const check = () => {
       if (window.location.href !== href) return leave();
+      if (ownsPopup) return;
       for (const el of document.querySelectorAll(OVERLAY_SELECTOR)) {
         if (!before.has(el) && !boundary.contains(el) && isShown(el)) return leave();
       }

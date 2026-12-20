@@ -856,6 +856,82 @@ describe('MobileDrawers — menu drawer closes when a press leaves it', () => {
     expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
   });
 
+  it('stays open for a popup trigger whose popup portals to <body>', async () => {
+    const onPick = vi.fn();
+    function OwnedMenu() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            onClick={() => setOpen(true)}
+          >
+            Sections
+          </button>
+          {open
+            ? createPortal(
+                <div role="menu">
+                  <button type="button" role="menuitem" onClick={onPick}>
+                    Billing
+                  </button>
+                </div>,
+                document.body
+              )
+            : null}
+        </>
+      );
+    }
+    render(
+      <Wrapper>
+        <Root sectionTabs={<OwnedMenu />} />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Sections' }));
+    const pick = await screen.findByRole('menuitem', { name: 'Billing' });
+    fireEvent.click(pick);
+    expect(onPick).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  });
+
+  it('stays open for content marked data-meda-drawer-keep-open', async () => {
+    function App() {
+      const [searchOpen, setSearchOpen] = useState(false);
+      return (
+        <>
+          <Root
+            footer={
+              <div data-meda-drawer-keep-open="">
+                <button type="button" onClick={() => setSearchOpen(true)}>
+                  Search
+                </button>
+              </div>
+            }
+          />
+          {searchOpen
+            ? createPortal(<div role="dialog" aria-label="Search" />, document.body)
+            : null}
+        </>
+      );
+    }
+    render(
+      <Wrapper>
+        <App />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  });
+
   it('stays open for a button that changes nothing outside it', async () => {
     render(
       <Wrapper>
