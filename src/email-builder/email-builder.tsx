@@ -225,7 +225,7 @@ export function EmailBuilder({
       />
       <MobileDrawer
         open={mobilePane === 'blocks'}
-        /* v8 ignore next -- vaul close events (swipe/overlay/escape) don't fire in jsdom */
+        /* v8 ignore next -- drawer close events (swipe/overlay/escape) don't fire in jsdom */
         onOpenChange={(o) => !o && setMobilePane(null)}
         title={labels.blocksTab}
       >
@@ -233,7 +233,7 @@ export function EmailBuilder({
       </MobileDrawer>
       <MobileDrawer
         open={mobilePane === 'inspector'}
-        /* v8 ignore next -- vaul close events (swipe/overlay/escape) don't fire in jsdom */
+        /* v8 ignore next -- drawer close events (swipe/overlay/escape) don't fire in jsdom */
         onOpenChange={(o) => !o && setMobilePane(null)}
         title={labels.openInspector}
       >
@@ -248,7 +248,7 @@ export function EmailBuilder({
       </MobileDrawer>
       <MobileDrawer
         open={mobilePane === 'settings'}
-        /* v8 ignore next -- vaul close events (swipe/overlay/escape) don't fire in jsdom */
+        /* v8 ignore next -- drawer close events (swipe/overlay/escape) don't fire in jsdom */
         onOpenChange={(o) => !o && setMobilePane(null)}
         title={labels.envelopeTab}
       >

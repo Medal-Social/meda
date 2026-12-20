@@ -10,6 +10,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useEffect,
+  useRef,
 } from 'react';
 import {
   Drawer,
@@ -182,14 +183,11 @@ function MenuDrawer({
   const hasWorkspaceItems = Array.isArray(workspaceItems) && workspaceItems.length > 0;
   const hasSectionTabs = sectionTabs != null;
 
-  // The desktop "leading" section tabs (e.g. Home / Inbox) live under the menu
-  // on mobile. The tabs are router Links; clicking one navigates client-side,
-  // so close the drawer when any anchor inside is activated.
-  const handleSectionTabsClick = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as HTMLElement).closest('a')) {
-      onClose();
-    }
-  };
+  // The desktop "leading" section tabs (e.g. Home / Inbox), the workspace
+  // footer and consumer content all live in this drawer on mobile. Close it
+  // whenever something inside navigates or opens an overlay outside it, so a
+  // search dialog never opens on top of a drawer that is still open.
+  const handleClickCapture = useCloseOnLeave(open, onClose);
 
   /* v8 ignore next — v8 phantom duplicate return statement for MenuDrawer */
   return (
@@ -201,15 +199,15 @@ function MenuDrawer({
             Switch between primary app areas.
           </DrawerDescription>
         </DrawerHeader>
-        <div className="flex flex-col gap-2 p-2">
+        <div className="flex flex-col gap-2 p-2" onClickCapture={handleClickCapture}>
           {hasSectionTabs && (
             <>
-              {/* biome-ignore lint/a11y/useKeyWithClickEvents: delegated close; the section tabs are themselves interactive anchors */}
-              {/* biome-ignore lint/a11y/noStaticElementInteractions: container only delegates close to its interactive anchor children */}
+              {/* A horizontal scroller: a sideways swipe scrolls the tabs
+                  instead of dismissing the drawer. */}
               <div
                 data-meda-mobile-section-tabs=""
+                data-base-ui-swipe-ignore=""
                 className="flex h-9 items-stretch overflow-x-auto px-1"
-                onClick={handleSectionTabsClick}
               >
                 {sectionTabs}
               </div>
@@ -244,6 +242,87 @@ function MenuDrawer({
       </DrawerContent>
     </Drawer>
   );
+}
+
+/** Overlays that sit on top of the page: dialogs, menus, listboxes. */
+const OVERLAY_SELECTOR =
+  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],dialog[open]';
+/** Controls whose press may navigate or open an overlay. */
+const CONTROL_SELECTOR = 'button,[role="button"],[role="link"],[role="menuitem"],[role="tab"]';
+/** How long after a press a lazily rendered overlay still counts. */
+const LEAVE_WATCH_MS = 1000;
+
+/**
+ * Returns a click-capture handler that closes the drawer when a press inside
+ * it leaves the drawer:
+ *  - a link is pressed (navigation);
+ *  - a button-like control changes the URL (router navigation without `<a>`);
+ *  - a button-like control opens an overlay (dialog, menu, listbox) OUTSIDE
+ *    the drawer's portal, such as an app-level search dialog.
+ *
+ * Popups owned by the drawer (Base UI popovers, menus and selects rendered
+ * inside it) nest their portals in the drawer's portal, so they keep the
+ * drawer open and stay interactive.
+ */
+function useCloseOnLeave(open: boolean, onClose: () => void) {
+  const stopRef = useRef<(() => void) | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    if (!open) stopRef.current?.();
+  }, [open]);
+  useEffect(() => () => stopRef.current?.(), []);
+
+  return (event: MouseEvent<HTMLElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('a[href]')) {
+      onCloseRef.current();
+      return;
+    }
+    if (!target.closest(CONTROL_SELECTOR)) return;
+
+    const boundary =
+      event.currentTarget.closest('[data-slot="drawer-portal"]') ?? event.currentTarget;
+    const before = new Set(document.querySelectorAll(OVERLAY_SELECTOR));
+    const href = window.location.href;
+
+    stopRef.current?.();
+    const check = () => {
+      if (window.location.href !== href) return leave();
+      for (const el of document.querySelectorAll(OVERLAY_SELECTOR)) {
+        if (!before.has(el) && !boundary.contains(el) && !el.closest('[hidden]')) return leave();
+      }
+    };
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open', 'hidden', 'role'],
+    });
+    window.addEventListener('popstate', check);
+    window.addEventListener('hashchange', check);
+    const timer = window.setTimeout(() => {
+      check();
+      stop();
+    }, LEAVE_WATCH_MS);
+    function stop() {
+      observer.disconnect();
+      window.removeEventListener('popstate', check);
+      window.removeEventListener('hashchange', check);
+      window.clearTimeout(timer);
+      if (stopRef.current === stop) stopRef.current = null;
+    }
+    function leave() {
+      stop();
+      onCloseRef.current();
+    }
+    stopRef.current = stop;
+  };
 }
 
 const menuItemClassName =

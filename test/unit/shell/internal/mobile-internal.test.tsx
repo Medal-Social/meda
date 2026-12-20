@@ -1,9 +1,11 @@
 'use client';
 
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Popover } from '@base-ui/react/popover';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Inbox } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from '../../../../src/shell/internal/mobile-bottom-nav.js';
 import { MobileDrawers } from '../../../../src/shell/internal/mobile-drawers.js';
@@ -693,5 +695,164 @@ describe('MobileDrawers — custom content drawers', () => {
 
     fireEvent.click(screen.getByTestId('open-custom'));
     expect(screen.getByTestId('custom-content')).toBeInTheDocument();
+  });
+});
+
+describe('MobileDrawers — menu drawer closes when a press leaves it', () => {
+  function SearchDialog({ open }: { open: boolean }) {
+    return open
+      ? createPortal(
+          <div role="dialog" aria-label="Search">
+            <input aria-label="Search query" />
+          </div>,
+          document.body
+        )
+      : null;
+  }
+
+  function Root({ sectionTabs, footer }: { sectionTabs?: ReactNode; footer?: ReactNode }) {
+    const ctx = useMedaShell();
+    return (
+      <>
+        <button type="button" onClick={() => ctx.mobileDrawer.setOpen('menu-drawer')}>
+          Open menu
+        </button>
+        <output data-testid="drawer-state">{ctx.mobileDrawer.open ?? 'closed'}</output>
+        <MobileDrawers menuItems={[]} sectionTabs={sectionTabs} workspaceMenuFooter={footer} />
+      </>
+    );
+  }
+
+  function openMenu() {
+    fireEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  }
+
+  it('closes when a button inside opens an overlay portaled outside the drawer', async () => {
+    // The dialog is owned by the app, not by the drawer subtree.
+    function App() {
+      const [searchOpen, setSearchOpen] = useState(false);
+      return (
+        <>
+          <Root
+            sectionTabs={
+              <button type="button" onClick={() => setSearchOpen(true)}>
+                Search
+              </button>
+            }
+          />
+          <SearchDialog open={searchOpen} />
+        </>
+      );
+    }
+    render(
+      <Wrapper>
+        <App />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(screen.getByTestId('drawer-state')).toHaveTextContent('closed'));
+    expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
+  });
+
+  it('closes when a button inside navigates without an anchor', async () => {
+    const start = window.location.href;
+    render(
+      <Wrapper>
+        <Root
+          footer={
+            <button type="button" onClick={() => window.history.pushState({}, '', '/inbox')}>
+              Go to inbox
+            </button>
+          }
+        />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to inbox' }));
+    // A plain pushState fires no event; the next DOM change or popstate is
+    // picked up, as is the watch window's final check.
+    act(() => {
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() => expect(screen.getByTestId('drawer-state')).toHaveTextContent('closed'));
+    window.history.replaceState({}, '', start);
+  });
+
+  it('closes when a link anywhere inside is pressed', () => {
+    render(
+      <Wrapper>
+        <Root footer={<a href="#billing">Billing</a>} />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('link', { name: 'Billing' }));
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('closed');
+  });
+
+  it('stays open for a popover the drawer owns, which stays interactive', async () => {
+    const onPick = vi.fn();
+    render(
+      <Wrapper>
+        <Root
+          sectionTabs={
+            <Popover.Root>
+              <Popover.Trigger>Sections</Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner>
+                  <Popover.Popup aria-label="Sections menu">
+                    <button type="button" onClick={onPick}>
+                      Billing
+                    </button>
+                  </Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          }
+        />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Sections' }));
+    const pick = await screen.findByRole('button', { name: 'Billing' });
+    fireEvent.click(pick);
+    expect(onPick).toHaveBeenCalledTimes(1);
+    // Let the watch window run out: the nested popup never closes the drawer.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  });
+
+  it('stays open for a button that changes nothing outside it', async () => {
+    render(
+      <Wrapper>
+        <Root
+          footer={
+            <button type="button" onClick={() => undefined}>
+              Noop
+            </button>
+          }
+        />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Noop' }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(screen.getByTestId('drawer-state')).toHaveTextContent('menu-drawer');
+  });
+
+  it('lets a sideways swipe on the section tabs scroll them instead of dismissing', () => {
+    render(
+      <Wrapper>
+        <Root sectionTabs={<a href="#home">Home</a>} />
+      </Wrapper>
+    );
+    openMenu();
+    const tabs = document.querySelector('[data-meda-mobile-section-tabs]');
+    expect(tabs).toHaveAttribute('data-base-ui-swipe-ignore');
   });
 });
