@@ -756,6 +756,37 @@ describe('MobileDrawers — menu drawer closes when a press leaves it', () => {
     expect(screen.getByRole('dialog', { name: 'Search' })).toBeInTheDocument();
   });
 
+  it('closes when a button reveals an always-mounted overlay outside the drawer', async () => {
+    function App() {
+      const [searchOpen, setSearchOpen] = useState(false);
+      return (
+        <>
+          <Root
+            sectionTabs={
+              <button type="button" onClick={() => setSearchOpen(true)}>
+                Search
+              </button>
+            }
+          />
+          {createPortal(
+            <div hidden={!searchOpen}>
+              <div role="dialog" aria-label="Search" />
+            </div>,
+            document.body
+          )}
+        </>
+      );
+    }
+    render(
+      <Wrapper>
+        <App />
+      </Wrapper>
+    );
+    openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() => expect(screen.getByTestId('drawer-state')).toHaveTextContent('closed'));
+  });
+
   it('closes when a button inside navigates without an anchor', async () => {
     const start = window.location.href;
     render(

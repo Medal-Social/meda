@@ -287,14 +287,17 @@ function useCloseOnLeave(open: boolean, onClose: () => void) {
 
     const boundary =
       event.currentTarget.closest('[data-slot="drawer-portal"]') ?? event.currentTarget;
-    const before = new Set(document.querySelectorAll(OVERLAY_SELECTOR));
+    const isShown = (el: Element) => !el.closest('[hidden]');
+    // Only overlays visible at press time are "already open": a mounted but
+    // hidden dialog that the press reveals counts as newly opened.
+    const before = new Set(Array.from(document.querySelectorAll(OVERLAY_SELECTOR)).filter(isShown));
     const href = window.location.href;
 
     stopRef.current?.();
     const check = () => {
       if (window.location.href !== href) return leave();
       for (const el of document.querySelectorAll(OVERLAY_SELECTOR)) {
-        if (!before.has(el) && !boundary.contains(el) && !el.closest('[hidden]')) return leave();
+        if (!before.has(el) && !boundary.contains(el) && isShown(el)) return leave();
       }
     };
     const observer = new MutationObserver(check);
