@@ -2,13 +2,19 @@ import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
+import { distSourcePlugin } from './scripts/lib/dist-source-plugin.mjs';
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 const browserProvider = playwright(
   process.env.MEDA_USE_SYSTEM_CHROME === '1' ? { launchOptions: { channel: 'chrome' } } : undefined
 );
 
+// `pnpm test:dist`: the same tests against the built, React-Compiler-compiled
+// package instead of src/. Needs a fresh `pnpm build`.
+const testDist = process.env.MEDA_TEST_DIST === '1';
+
 export default defineConfig({
+  plugins: testDist ? [distSourcePlugin(dirname)] : [],
   test: {
     // Coverage is configured at the root because vitest 4 only honours
     // coverage opts on the top-level test config, not on individual

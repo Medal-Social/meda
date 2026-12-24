@@ -1,6 +1,7 @@
 'use client';
 
 import { Pause, Play, Zap } from 'lucide-react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import type { WorkflowCardProps, WorkflowStatus } from './types.js';
 
@@ -10,8 +11,8 @@ const STATUS_CLASSES: Record<WorkflowStatus, string> = {
   paused: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
 };
 
-function formatRelative(ts: number): string {
-  const diff = Date.now() - ts;
+function formatRelative(ts: number, now: number): string {
+  const diff = now - ts;
   const seconds = Math.round(diff / 1000);
   if (seconds < 60) return 'just now';
   const minutes = Math.round(seconds / 60);
@@ -38,6 +39,7 @@ const STATUS_ICONS: Record<WorkflowStatus, React.ReactNode> = {
 };
 
 export function WorkflowCard({ workflow, onClick, className }: WorkflowCardProps) {
+  const now = useNow();
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: card-style element with optional click+keyboard handler; button role added when interactive
     <div
@@ -110,7 +112,7 @@ export function WorkflowCard({ workflow, onClick, className }: WorkflowCardProps
                 <span className="truncate">{workflow.creatorName}</span>
               </span>
             ) : null}
-            {workflow.createdAt ? <span>{formatRelative(workflow.createdAt)}</span> : null}
+            {workflow.createdAt ? <span>{formatRelative(workflow.createdAt, now)}</span> : null}
           </div>
         ) : null}
       </div>

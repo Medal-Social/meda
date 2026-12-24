@@ -9,6 +9,11 @@ import { EventPill } from './event-pill.js';
 interface TimeSlotProps {
   date: Date;
   hour: number;
+  /**
+   * Start of the hour it is now. From the view, not the clock: a slot renders
+   * again only when a prop changes, so it would miss the hour turning.
+   */
+  currentHour: number;
   events: CalendarEvent[];
   onSlotClick?: (slot: { start: Date; end: Date }) => void;
   onEventClick?: (event: CalendarEvent) => void;
@@ -19,17 +24,19 @@ interface TimeSlotProps {
 function TimeSlotBase({
   date,
   hour,
+  currentHour,
   events,
   onSlotClick,
   onEventClick,
   renderEvent,
   variant = 'week',
 }: TimeSlotProps) {
+  const now = new Date(currentHour);
   const slotStart = setHours(date, hour);
   const slotEnd = setHours(date, hour + 1);
-  const isPastSlot = isPast(slotStart) || (isToday(date) && hour < new Date().getHours());
-  const isTodayDate = isToday(date);
-  const isCurrentHour = isTodayDate && hour === new Date().getHours();
+  const isPastSlot = isPast(slotStart, now) || (isToday(date, now) && hour < now.getHours());
+  const isTodayDate = isToday(date, now);
+  const isCurrentHour = isTodayDate && hour === now.getHours();
   const isInteractive = typeof onSlotClick === 'function';
 
   return (

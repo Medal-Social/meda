@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentType, ReactNode } from 'react';
+import { useNow } from '../../lib/use-now.js';
 import { cn } from '../../lib/utils.js';
 import type { BookingFormat } from '../format.js';
 import { joinLabelParts, labelParts, renderLabel } from '../internal/label-parts.js';
@@ -152,11 +153,12 @@ export function UpcomingBookings({
   labels,
   format,
   bookingHref,
-  now = Date.now(),
+  now: nowProp,
   headingId = 'portal-upcoming-heading',
   classNames,
   components,
 }: UpcomingBookingsProps) {
+  const now = useNow(nowProp);
   const Card = components?.BookingCard ?? DefaultBookingCard;
   return (
     <section aria-labelledby={headingId} className={slotClass(classNames, 'root', 'space-y-4')}>

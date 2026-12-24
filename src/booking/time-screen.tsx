@@ -1141,26 +1141,29 @@ function WeekGrid({
     if (unfolded === null) return;
     lists.current.get(unfolded)?.querySelectorAll('button')[WEEK_CAP]?.focus();
   }, [unfolded]);
-  let todayOpen = false;
-  let anyBookable = false;
 
-  const columns = days.map((day, column) => {
+  const week = days.map((day) => {
     const key = clock.dayKey(day);
     const daySlots = offered
       .filter((slot) => clock.dayKey(slot.startTs) === key)
       .sort((a, b) => a.startTs - b.startTs);
     const bookable = daySlots.filter((slot) => slot.startTs !== currentSlotTs).length;
-    if (bookable > 0 && clock.daysBetween(now, day) === 0) todayOpen = true;
-    if (bookable > 0) anyBookable = true;
+    const alternative =
+      bookable === 0 && party?.mode === 'sequential' ? (party.alternativeFor?.(day) ?? null) : null;
+    return { day, key, daySlots, bookable, alternative };
+  });
+  const todayOpen = week.some(
+    ({ day, bookable }) => bookable > 0 && clock.daysBetween(now, day) === 0
+  );
+  const anyBookable = week.some(({ bookable, alternative }) => bookable > 0 || alternative);
+
+  const columns = week.map(({ day, key, daySlots, bookable, alternative }, column) => {
     // Each weekend day says its own surcharge: the price is the basket priced
     // on that date, and Saturday's need not be Sunday's.
     const note = clock.isWeekend(day) ? (weekendNote?.(day) ?? null) : null;
     const shown = unfolded === key ? daySlots : daySlots.slice(0, WEEK_CAP);
     const more = daySlots.length - shown.length;
     const headId = `${id}-day-${column}`;
-    const alternative =
-      bookable === 0 && party?.mode === 'sequential' ? (party.alternativeFor?.(day) ?? null) : null;
-    if (alternative) anyBookable = true;
     const free =
       freeByDay === null
         ? null
