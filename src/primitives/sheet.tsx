@@ -70,6 +70,8 @@ interface SheetContextValue {
   registerTitle: (id: string | undefined) => void;
   registerDescription: (id: string | undefined) => void;
   triggerRef: { current: HTMLElement | null };
+  /** Remember the element that opened the sheet, for the focus return. */
+  rememberTrigger: (element: HTMLElement) => void;
 }
 
 const SheetContext = createContext<SheetContextValue | null>(null);
@@ -130,6 +132,9 @@ function SheetRoot({
   const [titleId, registerTitle] = useState<string | undefined>(undefined);
   const [descriptionId, registerDescription] = useState<string | undefined>(undefined);
   const triggerRef = useRef<HTMLElement | null>(null);
+  const rememberTrigger = useCallback((element: HTMLElement) => {
+    triggerRef.current = element;
+  }, []);
   const defaultTitleId = useId();
   const defaultDescriptionId = useId();
 
@@ -155,6 +160,7 @@ function SheetRoot({
         registerTitle,
         registerDescription,
         triggerRef,
+        rememberTrigger,
       }}
     >
       {children}
@@ -163,20 +169,20 @@ function SheetRoot({
 }
 
 function SheetTrigger({ render, onClick, className, children, ...props }: SheetTriggerProps) {
-  const sheet = useSheetContext('Trigger');
+  const { open, rememberTrigger, requestOpenChange } = useSheetContext('Trigger');
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
     if (event.defaultPrevented) return;
     stopAnchorNavigation(event);
-    sheet.triggerRef.current = event.currentTarget;
-    sheet.requestOpenChange(true);
+    rememberTrigger(event.currentTarget);
+    requestOpenChange(true);
   };
   const triggerProps = {
     ...props,
     'data-slot': 'sheet-trigger',
     'aria-haspopup': 'dialog' as const,
-    'aria-expanded': sheet.open,
-    'data-state': sheet.open ? 'open' : 'closed',
+    'aria-expanded': open,
+    'data-state': open ? 'open' : 'closed',
     className,
     onClick: handleClick,
   };
