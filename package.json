@@ -1,6 +1,6 @@
 {
   "name": "@medalsocial/meda",
-  "version": "3.21.0",
+  "version": "3.22.0",
   "description": "Shared Meda UI shell and runtime package.",
   "license": "Apache-2.0",
   "repository": {
@@ -155,7 +155,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "pnpm exec tsc -p tsconfig.build.json && node ./scripts/build.mjs",
+    "build": "pnpm exec tsc -p tsconfig.build.json && node ./scripts/compile-react.mjs && node ./scripts/build.mjs",
     "prepack": "pnpm build",
     "prepare": "husky",
     "lint": "biome check .",
@@ -170,6 +170,7 @@
     "test": "vitest run --environment jsdom",
     "test:run": "vitest run --environment jsdom",
     "test:coverage": "vitest run --environment jsdom --project unit --coverage",
+    "test:dist": "MEDA_TEST_DIST=1 vitest run --environment jsdom --project unit",
     "test:integration": "vitest run --config vitest.config.integration.ts",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006 --no-open",
@@ -182,6 +183,7 @@
     "release": "pnpm build && changeset publish",
     "registry:validate": "node ./registry/scripts/validate-registry.mjs",
     "lint:tokens": "node scripts/lint-tokens.mjs",
+    "check:react-compiler": "node scripts/check-react-compiler.mjs",
     "check:stories": "node scripts/check-stories.mjs",
     "quality": "pnpm lint && pnpm typecheck && pnpm lint:tokens && pnpm test"
   },
@@ -276,6 +278,7 @@
     "husky": "9.1.7",
     "jsdom": "31.0.1",
     "next-themes": "0.4.6",
+    "oxc-transform-react": "0.163.0",
     "playwright": "1.65.1",
     "react": "19.2.9",
     "react-dom": "19.2.9",

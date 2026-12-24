@@ -1,6 +1,13 @@
 'use client';
 
-import { type ReactNode, useId, useLayoutEffect, useMemo, useRef } from 'react';
+import {
+  type ReactNode,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { type PanelViewRegistration, useMedaShell } from './shell-provider.js';
 import type { PanelView, ShellRenderContext } from './types.js';
 
@@ -60,32 +67,78 @@ function getPanelViewsSignature(views: PanelView[]): string {
   return views.map((view) => `${view.id}\u001f${view.label}`).join('\u001e');
 }
 
+interface LatestViews {
+  get: () => PanelView[];
+  set: (views: PanelView[]) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function createLatestViews(initial: PanelView[]): LatestViews {
+  let current = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => current,
+    set: (views) => {
+      if (views === current) return;
+      current = views;
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
+/**
+ * A registered view's content. It subscribes to the provider's latest views
+ * itself: the panel around it keeps the element it was given for as long as
+ * the registration is the same, so it would never ask for newer content.
+ */
+function RegisteredPanelView({
+  latest,
+  id,
+  ctx,
+}: {
+  latest: LatestViews;
+  id: string;
+  ctx: ShellRenderContext;
+}) {
+  const views = useSyncExternalStore(latest.subscribe, latest.get, latest.get);
+  return <>{views.find((view) => view.id === id)?.render(ctx) ?? null}</>;
+}
+
+function registeredView({ id, label, icon }: PanelView, latest: LatestViews): PanelView {
+  return {
+    id,
+    label,
+    icon,
+    render: (ctx) => <RegisteredPanelView latest={latest} id={id} ctx={ctx} />,
+  };
+}
+
 export function PanelViewsProvider({ views, defaultView, children }: PanelViewsProviderProps) {
   const { register } = useMedaShell().panelViews;
   const registrationId = useId();
-  const latestViewsRef = useRef(views);
-  latestViewsRef.current = views;
+  const [latest] = useState(() => createLatestViews(views));
 
-  const viewsSignature = getPanelViewsSignature(views);
-  const registeredViewsRef = useRef<{ signature: string; views: PanelView[] } | null>(null);
-  if (registeredViewsRef.current?.signature !== viewsSignature) {
-    registeredViewsRef.current = {
-      signature: viewsSignature,
-      views: views.map((view) => ({
-        id: view.id,
-        label: view.label,
-        icon: view.icon,
-        render: (ctx: ShellRenderContext) =>
-          latestViewsRef.current.find((currentView) => currentView.id === view.id)?.render(ctx) ??
-          null,
-      })),
-    };
+  // Registered again only when the tabs change, not for every new render function.
+  const signature = getPanelViewsSignature(views);
+  const [registered, setRegistered] = useState(() => ({
+    signature,
+    views: views.map((view) => registeredView(view, latest)),
+  }));
+  if (registered.signature !== signature) {
+    setRegistered({ signature, views: views.map((view) => registeredView(view, latest)) });
   }
-  const registeredViews = registeredViewsRef.current.views;
 
   useLayoutEffect(() => {
-    return register(registrationId, registeredViews, defaultView);
-  }, [register, registrationId, registeredViews, defaultView]);
+    latest.set(views);
+  }, [latest, views]);
+
+  useLayoutEffect(() => {
+    return register(registrationId, registered.views, defaultView);
+  }, [register, registrationId, registered.views, defaultView]);
 
   return <>{children}</>;
 }

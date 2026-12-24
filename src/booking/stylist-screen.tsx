@@ -9,6 +9,7 @@ import {
   useId,
   useRef,
 } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import type { BookingFormat } from './format.js';
 import { renderLabel } from './internal/label-parts.js';
@@ -295,7 +296,7 @@ export function StylistScreen({
   const qualified = resources
     .filter((resource) => serviceIds.every((id) => resource.serviceIds.includes(id)))
     .sort((a, b) => a.sortOrder - b.sortOrder);
-  const at = now ?? Date.now();
+  const at = useNow(now);
 
   // A named answer restored before the list: held in the first slot after
   // «first available», checked and tabbable, so the group does not claim

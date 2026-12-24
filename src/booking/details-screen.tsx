@@ -1,6 +1,7 @@
 'use client';
 
 import { type ComponentType, type ReactNode, useEffect, useId, useRef, useState } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { Checkbox } from '../primitives/checkbox.js';
 import { Field } from '../primitives/field.js';
 import { Input } from '../primitives/input.js';
@@ -439,6 +440,12 @@ function isKnownChair(state: WizardState, index: number): boolean {
 // Screen
 // ---------------------------------------------------------------------------
 
+// Out here because the React Compiler (oxc 0.163) fails on a component that
+// holds a function with a rest parameter.
+function describedBy(...ids: (string | false | null)[]): string | undefined {
+  return ids.filter(Boolean).join(' ') || undefined;
+}
+
 export function DetailsScreen({
   state,
   onChange,
@@ -463,6 +470,7 @@ export function DetailsScreen({
   classNames,
   components,
 }: DetailsScreenProps) {
+  const now = useNow();
   const ids = useId();
   const field = (name: string) => `${ids}-${name}`;
   const phoneRef = useRef<HTMLInputElement>(null);
@@ -481,9 +489,9 @@ export function DetailsScreen({
   // Minted once per mount (a lazy initialiser), never per press: a
   // double-tapped submit must carry the same nonce twice.
   // Only minted when the caller does not pass one (lazily, once per mount).
-  const ownNonce = useRef<string | null>(null);
-  if (nonceProp === undefined && ownNonce.current === null) ownNonce.current = mintNonce();
-  const submissionNonce = nonceProp ?? ownNonce.current ?? '';
+  const [ownNonce, setOwnNonce] = useState(() => (nonceProp === undefined ? mintNonce() : null));
+  if (nonceProp === undefined && ownNonce === null) setOwnNonce(() => mintNonce());
+  const submissionNonce = nonceProp ?? ownNonce ?? '';
 
   // Which field has focus: the phone error is held back while the visitor is
   // still typing and appears the moment the field is left.
@@ -680,8 +688,6 @@ export function DetailsScreen({
       {showing[name] ? label : null}
     </Field.Error>
   );
-  const describedBy = (...ids: (string | false | null)[]) =>
-    ids.filter(Boolean).join(' ') || undefined;
 
   const inputClass = (...extra: string[]) =>
     slotClass(classNames, 'input', BOOKING_INPUT_CLASS, ...extra);
@@ -919,7 +925,7 @@ export function DetailsScreen({
       >
         {renderLabel(labels['details.submit'], {
           price,
-          day: state.startTs === null ? '' : format.clock.dayLabel(state.startTs),
+          day: state.startTs === null ? '' : format.clock.dayLabel(state.startTs, now),
           time: state.startTs === null ? '' : format.clock.formatTime(state.startTs),
         })}
       </BookingButton>

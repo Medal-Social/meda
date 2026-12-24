@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useEffect, useState } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import type { BookingDaypart, BookingFormat } from './format.js';
 import { renderLabel } from './internal/label-parts.js';
@@ -443,6 +444,7 @@ export function ManageScreen({
   timeClassNames,
   components,
 }: ManageScreenProps) {
+  const now = useNow(nowProp);
   const [view, setView] = useState<View>('overview');
   const [pending, setPending] = useState<BookingSlotDto | null>(null);
   const [reason, setReason] = useState<string | null>(null);
@@ -793,7 +795,7 @@ export function ManageScreen({
                   fallbackDayTs={week === null ? null : week.fromTs}
                   weekendNote={weekendNoteFor(pricing)}
                   phone={phone}
-                  now={nowProp}
+                  now={now}
                   classNames={timeClassNames}
                   components={components}
                   onPick={(slot) => {

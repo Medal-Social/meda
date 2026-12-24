@@ -1,12 +1,14 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import {
   addDays,
   formatDayOfWeek,
   getDateKey,
   getMonthCalendarDays,
+  startOfDay,
   startOfWeek,
 } from './internal/date.js';
 import { DayCell } from './internal/day-cell.js';
@@ -24,6 +26,7 @@ export function MonthView({
   className,
   renderEvent,
 }: MonthViewProps) {
+  const today = startOfDay(new Date(useNow())).getTime();
   const labels = { ...DEFAULT_CALENDAR_LABELS, ...labelOverrides };
 
   const calendarDays = useMemo(
@@ -93,6 +96,7 @@ export function MonthView({
             key={`day-${getDateKey(d)}`}
             date={d}
             currentMonth={date}
+            today={today}
             events={eventsByDate.get(getDateKey(d)) ?? []}
             onCellClick={cellClick}
             onEventClick={onEventClick}

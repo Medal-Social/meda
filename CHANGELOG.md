@@ -1,5 +1,15 @@
 # @medalsocial/meda
 
+## 3.22.0
+
+### Minor Changes
+
+- [#377](https://github.com/Medal-Social/meda/pull/377) [`a57831e`](https://github.com/Medal-Social/meda/commit/a57831e1c1151a8f022a07293dd0d879c4153ef4) Thanks [@alioftech](https://github.com/alioftech)! - The package ships compiled with the React Compiler, so components skip work when their props have not changed. Nothing to configure, and no new dependency: the compiled code uses `react/compiler-runtime`, which is part of React 19.
+  
+  Functions passed to a component (`renderLink`, `PanelView.render`, `renderCard`, a `BookingFormat`, …) must follow React's rules: the same function with the same arguments is no longer called again on every render. If one reads something that changes, pass a new function when it does.
+  
+  `PanelViewsProvider` now updates an open panel as soon as its `views` change, also when nothing else in the shell renders.
+
 ## 3.21.0
 
 ### Minor Changes

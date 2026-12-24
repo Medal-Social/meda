@@ -43,6 +43,10 @@ jobs:
 
       - run: pnpm check:stories
 
+      # A function the React Compiler newly skips, or a clock / storage read it
+      # would cache for good, is silent in the build. This makes it fail.
+      - run: pnpm check:react-compiler
+
   test:
     runs-on: ubuntu-latest
     env:
@@ -70,7 +74,7 @@ jobs:
       # Pinned, not read from .nvmrc: this job checks out the PR head SHA, and older branches (e.g. prod back-merges) lack .nvmrc.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '26.15.0'
+          node-version: '26.15.1'
 
       - run: pnpm install --frozen-lockfile
 
@@ -81,6 +85,10 @@ jobs:
 
       - name: Run tests with coverage
         run: pnpm test:coverage
+
+      # The same unit tests against the compiled dist/ that ships.
+      - name: Run tests against the built package
+        run: pnpm test:dist
 
       # Upload lcov coverage to DeepSource so we can track it over time.
       # Requires the `DEEPSOURCE_DSN` repo secret and the Test Coverage

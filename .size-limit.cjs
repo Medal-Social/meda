@@ -64,6 +64,12 @@
 // Sub-entry split for shell (provider / desktop / mobile / palette) is
 // deferred to v1.x — decision pinned to real consumer adoption data, not
 // upfront speculation. See plan file Decision C history for context.
+//
+// Raised for the React Compiler (2026-12-25): dist/ ships compiled, and the
+// cache checks add code to every component. Accepted for fewer re-renders.
+// Measured, brotli: main barrel 193.44 kB, calendar 14.23, primitives 16.67,
+// booking 79.00, email-builder 61.73, panel 1.55, shell 143.10, timeline
+// 16.96. Limits are measured + ~5%.
 module.exports = [
   {
     name: 'main barrel',
@@ -80,13 +86,13 @@ module.exports = [
     // Drawer (+5.9 kB measured against origin/dev; the Base UI 1.10 bump on
     // its own is +0.2 kB). Base UI's Drawer carries swipe hand-off, snap points
     // and the virtual-keyboard handling vaul did not.
-    limit: '166 kB',
+    limit: '203 kB',
   },
   {
     name: 'calendar',
     path: 'dist/calendar/index.js',
     // Measured 11.05 kB brotli with deps; +20% headroom = ~13.3 kB.
-    limit: '13 kB',
+    limit: '15 kB',
   },
   {
     // Booking-ready primitives subpath (Button, Input, ToggleGroup, Avatar,
@@ -99,7 +105,7 @@ module.exports = [
     // ~15% headroom.
     name: 'primitives',
     path: 'dist/primitives/index.js',
-    limit: '15 kB',
+    limit: '17.5 kB',
   },
   {
     // Booking screens subpath (every screen: wizard steps, manage, login,
@@ -114,7 +120,7 @@ module.exports = [
     // Raised 48 kB → 49 kB for the layout-shift round: the details screen's
     // reserved error slots and a TimeScreenSkeleton that draws the step's own
     // soonest row, md columns and lg week grid. 47.97 → 48.58 kB.
-    limit: '49 kB',
+    limit: '83 kB',
   },
   {
     name: 'chat',
@@ -131,12 +137,12 @@ module.exports = [
     // 45 → 60 kB (2026-12-20): the mobile sheets moved from vaul to Base UI's
     // Drawer. Measured 36.55 → 53.9 kB: the email builder shared none of Base
     // UI's dialog/floating internals before, so it now pays for them in full.
-    limit: '60 kB',
+    limit: '65 kB',
   },
   {
     name: 'panel',
     path: 'dist/panel/index.js',
-    limit: '1.5 kB',
+    limit: '1.7 kB',
   },
   {
     name: 'shell',
@@ -147,12 +153,12 @@ module.exports = [
     // them; holding the lockfile back would only hide the cost.
     // 127 → 134 kB (2026-12-20): phone drawers moved from vaul to Base UI's
     // Drawer (+5.85 kB measured against origin/dev).
-    limit: '134 kB',
+    limit: '150 kB',
   },
   {
     name: 'timeline',
     path: 'dist/timeline/index.js',
-    limit: '16 kB',
+    limit: '18 kB',
   },
   {
     name: 'voice',

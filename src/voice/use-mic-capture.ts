@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { withCleanup } from '../lib/with-cleanup.js';
 import type { MicState, PcmFrame } from './types.js';
 
 export interface UseMicCaptureOptions {
@@ -61,6 +62,15 @@ class MicCapture extends AudioWorkletProcessor {
 registerProcessor('meda-mic-capture', MicCapture);
 `;
 
+async function addCaptureWorklet(ctx: AudioContext): Promise<void> {
+  const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  await withCleanup(
+    () => ctx.audioWorklet.addModule(url),
+    () => URL.revokeObjectURL(url)
+  );
+}
+
 export function useMicCapture(opts: UseMicCaptureOptions = {}): UseMicCaptureReturn {
   const [state, setState] = useState<MicState>('idle');
   const [level, setLevel] = useState(0);
@@ -69,7 +79,9 @@ export function useMicCapture(opts: UseMicCaptureOptions = {}): UseMicCaptureRet
   const streamRef = useRef<MediaStream | null>(null);
   const nodeRef = useRef<AudioWorkletNode | null>(null);
   const onFrameRef = useRef(opts.onFrame);
-  onFrameRef.current = opts.onFrame;
+  useLayoutEffect(() => {
+    onFrameRef.current = opts.onFrame;
+  }, [opts.onFrame]);
   // Generation token: incremented on every start/stop so an in-flight start()
   // can detect that a newer call has superseded it and bail out.
   const genRef = useRef(0);
@@ -147,13 +159,7 @@ export function useMicCapture(opts: UseMicCaptureOptions = {}): UseMicCaptureRet
       streamRef.current = acquiredStream;
       acquiredCtx = new AudioContext();
       ctxRef.current = acquiredCtx;
-      const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
-      const url = URL.createObjectURL(blob);
-      try {
-        await acquiredCtx.audioWorklet.addModule(url);
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      await addCaptureWorklet(acquiredCtx);
 
       // Check again after the async addModule call.
       if (genRef.current !== gen) {

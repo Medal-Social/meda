@@ -1,5 +1,6 @@
 'use client';
 
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import type { BookingFormat } from './format.js';
 import { labelParts, renderLabel } from './internal/label-parts.js';
@@ -115,6 +116,7 @@ export function BookingRecap({
   onSwap,
   classNames,
 }: BookingRecapProps) {
+  const now = useNow();
   const first = lines[0];
   if (!first) return null;
   const { clock } = format;
@@ -161,7 +163,7 @@ export function BookingRecap({
         <div className="min-w-0 flex-1 space-y-1">
           {/* Read in full by a screen reader; the leaf above is decoration. */}
           <p className="font-semibold tabular-nums">
-            <span className="sr-only">{clock.dayLabel(first.startTs)} </span>
+            <span className="sr-only">{clock.dayLabel(first.startTs, now)} </span>
             {renderLabel(labels['recap.time'], {
               start: clock.formatTime(first.startTs),
               end: clock.formatTime(last.endTs),

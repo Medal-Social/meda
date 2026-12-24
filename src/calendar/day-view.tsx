@@ -1,8 +1,16 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
-import { formatDate, formatHour, getDateKey, getHoursOfDay, isToday } from './internal/date.js';
+import {
+  formatDate,
+  formatHour,
+  getDateKey,
+  getHoursOfDay,
+  isToday,
+  startOfHour,
+} from './internal/date.js';
 import { TimeSlot } from './internal/time-slot.js';
 import { type CalendarEvent, type DayViewProps, DEFAULT_CALENDAR_LABELS } from './types.js';
 
@@ -16,9 +24,10 @@ export function DayView({
   className,
   renderEvent,
 }: DayViewProps) {
+  const currentHour = startOfHour(useNow());
   const labels = { ...DEFAULT_CALENDAR_LABELS, ...labelOverrides };
   const hours = useMemo(() => getHoursOfDay(), []);
-  const isTodayDate = isToday(date);
+  const isTodayDate = isToday(date, new Date(currentHour));
 
   const eventsByHour = useMemo(() => {
     const map = new Map<number, CalendarEvent[]>();
@@ -96,6 +105,7 @@ export function DayView({
             <TimeSlot
               date={date}
               hour={hour}
+              currentHour={currentHour}
               events={eventsByHour.get(hour) ?? []}
               onSlotClick={onSlotClick}
               onEventClick={onEventClick}

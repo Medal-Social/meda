@@ -65,8 +65,11 @@ const CSS_BUDGETS = {
 // also counts BookingPanel (the desktop «Din time» panel), Confirmation's hero
 // layout, ServiceScreen's search and WhoScreen's grown-ups stepper, all
 // opt-in but all on the same page. Measured 37.50 KB; ~9% headroom.
+//
+// js raised 41 KB → 70 KB (2026-12-25): dist/ ships compiled with the React
+// Compiler, accepted for fewer re-renders. Measured 66.72 KB; ~5% headroom.
 const BOOKING_BUDGETS = {
-  js: 41 * KB,
+  js: 70 * KB,
   bridge: 7 * KB,
 };
 const BOOKING_PAGE_SCREENS = [

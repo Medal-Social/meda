@@ -80,6 +80,11 @@ export function setHours(date: Date, hour: number): Date {
   return d;
 }
 
+/** The start of the hour `now` is in: what the grid's «current» marks depend on. */
+export function startOfHour(now: number): number {
+  return new Date(now).setMinutes(0, 0, 0);
+}
+
 export function getDateKey(input: Date | number): string {
   const d = input instanceof Date ? input : new Date(input);
   // YYYY-MM-DD in local time
@@ -110,8 +115,8 @@ export function getMonthCalendarDays(date: Date, weekStartsOn: ResolvedWeekStart
 }
 
 export function formatHour(hour: number, locale = 'en-US'): string {
-  const d = new Date();
-  d.setHours(hour, 0, 0, 0);
+  // Any fixed day will do: only the hour is shown.
+  const d = new Date(2000, 0, 1, hour);
   return new Intl.DateTimeFormat(locale, {
     hour: 'numeric',
     hour12: true,
