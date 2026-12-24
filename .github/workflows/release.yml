@@ -13,7 +13,7 @@ name: Release
 #                         has no pending changesets, so this is a pure
 #                         `changeset publish`: npm + provenance + git tags.
 #   3. workflow_dispatch with mode=snapshot -> publish a throwaway
-#                         `x.y.z-<tag>-<sha>` build from any branch under a
+#                         `x.y.z-<tag>-<timestamp>` build from any branch under a
 #                         non-`latest` dist-tag. Commits and pushes nothing.
 #
 # Why the version bump happens on `dev` and not on `prod`:
@@ -237,6 +237,8 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm
     permissions:
+      contents: read
+      pull-requests: read
       id-token: write
       attestations: write
     env:
@@ -286,20 +288,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # `--snapshot` rewrites package.json in the working tree only. Nothing is
-      # committed, so `--no-git-checks` below is about the dirty tree, not about
-      # skipping a safety rail.
+      # committed. The GitHub changelog generator looks up each changeset's PR
+      # and refuses to run without a token; this one can only read.
       - name: Version as a snapshot
         env:
           SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: pnpm exec changeset version --snapshot "$SNAPSHOT_TAG"
 
       - run: pnpm build
 
+      # `--no-git-tag`: a snapshot leaves no tag behind. Changesets already
+      # passes `--no-git-checks` to pnpm for the dirty tree, and rejects that
+      # flag when it is given to `changeset publish` itself.
       - name: Publish the snapshot
         env:
           SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
           NPM_CONFIG_PROVENANCE: 'true'
-        run: pnpm exec changeset publish --tag "$SNAPSHOT_TAG" --no-git-checks
+        run: pnpm exec changeset publish --tag "$SNAPSHOT_TAG" --no-git-tag
 
       - name: Summarise
         env:
