@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import {
   formatDayOfWeek,
@@ -9,6 +10,7 @@ import {
   getHoursOfDay,
   getWeekDays,
   isToday,
+  startOfHour,
 } from './internal/date.js';
 import { TimeSlot } from './internal/time-slot.js';
 import { type CalendarEvent, DEFAULT_CALENDAR_LABELS, type WeekViewProps } from './types.js';
@@ -25,6 +27,7 @@ export function WeekView({
   className,
   renderEvent,
 }: WeekViewProps) {
+  const currentHour = startOfHour(useNow());
   const labels = { ...DEFAULT_CALENDAR_LABELS, ...labelOverrides };
   const weekDays = useMemo(() => getWeekDays(date, weekStartsOn), [date, weekStartsOn]);
   const hours = useMemo(() => getHoursOfDay(), []);
@@ -59,7 +62,7 @@ export function WeekView({
       <div className="sticky top-0 z-10 grid grid-cols-[64px_repeat(7,minmax(0,1fr))] border-border border-b bg-muted/50">
         <div className="border-border border-r px-2 py-3" />
         {weekDays.map((d) => {
-          const isTodayDate = isToday(d);
+          const isTodayDate = isToday(d, new Date(currentHour));
           const isInteractive = typeof onDateClick === 'function';
           const dayLabel = formatDayOfWeek(d, locale, 'short');
           const node = (
@@ -117,6 +120,7 @@ export function WeekView({
                 key={`slot-${getDateKey(d)}-${hour}`}
                 date={d}
                 hour={hour}
+                currentHour={currentHour}
                 events={eventsByDateHour.get(`${getDateKey(d)}-${hour}`) ?? []}
                 onSlotClick={onSlotClick}
                 onEventClick={onEventClick}

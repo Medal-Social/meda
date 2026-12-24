@@ -1,6 +1,7 @@
 'use client';
 
 import { type ComponentType, useId, useOptimistic, useState, useTransition } from 'react';
+import { useNow } from '../../lib/use-now.js';
 import { cn } from '../../lib/utils.js';
 import { Field } from '../../primitives/field.js';
 import { Input } from '../../primitives/input.js';
@@ -341,13 +342,21 @@ function agePromptIndex(
 const SELECT_CLASS =
   'h-9 w-full rounded-md border border-input bg-transparent px-2.5 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
 
+function withoutKey(
+  statuses: Record<number, FamilyEditorRowStatus>,
+  key: number
+): Record<number, FamilyEditorRowStatus> {
+  const { [key]: _dropped, ...rest } = statuses;
+  return rest;
+}
+
 export function FamilyEditor({
   labels,
   format,
   family,
   nouns,
-  now = Date.now(),
-  currentYear = Number(format.clock.dayKey(now).slice(0, 4)),
+  now: nowProp,
+  currentYear: currentYearProp,
   personDetails = false,
   stylists = [],
   agePrompt,
@@ -358,6 +367,8 @@ export function FamilyEditor({
   classNames,
   components,
 }: FamilyEditorProps) {
+  const now = useNow(nowProp);
+  const currentYear = currentYearProp ?? Number(format.clock.dayKey(now).slice(0, 4));
   const FamilyMemberCard = components?.FamilyMemberCard ?? DefaultFamilyMemberCard;
   const id = useId();
   const [rows, setRows] = useState<FamilyEditorRow[]>(() =>
@@ -473,7 +484,7 @@ export function FamilyEditor({
 
   function patchRow(key: number, patch: FamilyEditorRowPatch) {
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...patch } : row)));
-    setStatuses(({ [key]: _dropped, ...rest }) => rest);
+    setStatuses((current) => withoutKey(current, key));
     setListStatus(null);
   }
 

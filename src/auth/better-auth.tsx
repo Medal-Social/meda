@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { withCleanup } from '../lib/with-cleanup.js';
 import { AuthProviderButton, type AuthProviderButtonProps } from './auth-provider-button.js';
 
 export interface BetterAuthSocialArgs {
@@ -60,15 +61,20 @@ export function BetterAuthProviderButton({
 
         setInternalPending(true);
         onPendingChange?.(true);
-        try {
-          const result = await social({ provider, callbackURL, errorCallbackURL });
-          onSuccess?.(result);
-        } catch (error) {
-          onError?.(error);
-        } finally {
-          setInternalPending(false);
-          onPendingChange?.(false);
-        }
+        await withCleanup(
+          async () => {
+            try {
+              const result = await social({ provider, callbackURL, errorCallbackURL });
+              onSuccess?.(result);
+            } catch (error) {
+              onError?.(error);
+            }
+          },
+          () => {
+            setInternalPending(false);
+            onPendingChange?.(false);
+          }
+        );
       }}
     />
   );

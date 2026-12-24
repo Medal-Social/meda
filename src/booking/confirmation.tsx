@@ -2,6 +2,7 @@
 
 import { CalendarPlus, MapPin } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import type { BookingFormat } from './format.js';
 import { joinLabelParts, renderLabel } from './internal/label-parts.js';
@@ -239,7 +240,7 @@ export function Confirmation({
   calendarNewTab = false,
   portalHref = null,
   onStartOver,
-  now = Date.now(),
+  now: nowProp,
   layout = 'card',
   directionsHref = null,
   freeChangeUntilTs = null,
@@ -248,6 +249,7 @@ export function Confirmation({
   classNames,
   components,
 }: ConfirmationProps) {
+  const now = useNow(nowProp);
   const { clock } = format;
   if (layout === 'hero') {
     return (

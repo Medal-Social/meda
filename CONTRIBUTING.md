@@ -13,6 +13,8 @@
 pnpm build          # Build dist/
 pnpm test           # Run unit tests
 pnpm typecheck      # TypeScript check
+pnpm test:dist      # Unit tests against the compiled dist/ (run pnpm build first)
+pnpm check:react-compiler   # New compiler skips and frozen reads
 ```
 
 ## Project Structure
@@ -22,8 +24,24 @@ src/
   index.ts          # Main entry point
   shell/            # Shell components
 scripts/
+  compile-react.mjs # React Compiler step, over the JavaScript tsc emitted
   build.mjs         # Post-compile build script
 ```
+
+## React Compiler
+
+`dist/` ships compiled with the React Compiler; `src/`, Storybook and `pnpm test` run
+uncompiled. A compiled component keeps a value for as long as the props and state it was
+made from stay the same, so:
+
+- Read the clock in render through `useNow()` (`src/lib/use-now.ts`), never with
+  `Date.now()` or `new Date()`. Read storage, the DOM and module state in an effect or
+  through `useSyncExternalStore`. `pnpm check:react-compiler` fails on a direct read.
+- A child renders again only when its props change. A child that depends on the time gets
+  it as a prop. The check cannot see this one: test it in
+  `test/unit/react-compiler/stale-reads.test.tsx`, which `pnpm test:dist` runs compiled.
+- A function the compiler cannot compile ships as written. `check:react-compiler` fails on
+  a new one; fix it, or add it to `scripts/react-compiler-baseline.json`.
 
 ## Pull Requests
 

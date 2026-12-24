@@ -89,31 +89,27 @@ export function Scene({
   }, [phase]);
 
   // Random offsets for the 7 oval blobs (seeded once at mount)
-  const offsets = React.useMemo(() => {
+  const [offsets] = React.useState(() => {
     const rng = splitmix32(Math.floor(Math.random() * 2 ** 32));
     return new Float32Array(Array.from({ length: 7 }, () => rng() * Math.PI * 2));
-  }, []);
+  });
 
-  // Build uniforms once — intentionally empty dep array; all values are mutated
-  // in useFrame each tick. Initial values come from props captured at mount.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: uniform object is mutated in useFrame; re-creating it would reset animation state
-  const uniforms = React.useMemo(
-    () => ({
-      uTime: { value: 0 },
-      uAnimation: { value: 0.1 },
-      uInputVolume: { value: 0 },
-      uOutputVolume: { value: 0 },
-      uColorA: new THREE.Uniform(new THREE.Color(colors[0])),
-      uColorB: new THREE.Uniform(new THREE.Color(colors[1])),
-      uPhaseT: { value: PHASE_TARGET[phase] },
-      uErrorFlash: { value: 0 },
-      uPressed: { value: 0 },
-      uOpacity: { value: 0 },
-      uOffsets: { value: offsets },
-      uVariant: { value: variant === 'aurora' ? 1 : 0 },
-    }),
-    [] // intentionally empty — uniforms are mutated in useFrame
-  );
+  // Built once, from the props at mount: useFrame mutates the values each tick,
+  // so building them again would reset the animation.
+  const [uniforms] = React.useState(() => ({
+    uTime: { value: 0 },
+    uAnimation: { value: 0.1 },
+    uInputVolume: { value: 0 },
+    uOutputVolume: { value: 0 },
+    uColorA: new THREE.Uniform(new THREE.Color(colors[0])),
+    uColorB: new THREE.Uniform(new THREE.Color(colors[1])),
+    uPhaseT: { value: PHASE_TARGET[phase] },
+    uErrorFlash: { value: 0 },
+    uPressed: { value: 0 },
+    uOpacity: { value: 0 },
+    uOffsets: { value: offsets },
+    uVariant: { value: variant === 'aurora' ? 1 : 0 },
+  }));
 
   useFrame((_, delta) => {
     const mat = meshRef.current?.material;

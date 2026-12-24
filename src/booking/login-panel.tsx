@@ -11,6 +11,7 @@ import {
   useState,
   useTransition,
 } from 'react';
+import { withCleanup } from '../lib/with-cleanup.js';
 import { Field } from '../primitives/field.js';
 import { Input } from '../primitives/input.js';
 import { renderLabel } from './internal/label-parts.js';
@@ -350,35 +351,38 @@ export function LoginPanel({
     verifying.current = true;
     setChecking(true);
     const vipps = mode === 'vipps';
-    startTransition(async () => {
-      try {
-        let outcome: LoginVerifyResult;
-        try {
-          outcome = await onVerify(value.trim(), {
-            mode: vipps ? 'vipps' : 'email',
-            email: sentTo,
-          });
-        } catch {
-          outcome = { ok: false, reason: 'unreachable' };
+    startTransition(() =>
+      withCleanup(
+        async () => {
+          let outcome: LoginVerifyResult;
+          try {
+            outcome = await onVerify(value.trim(), {
+              mode: vipps ? 'vipps' : 'email',
+              email: sentTo,
+            });
+          } catch {
+            outcome = { ok: false, reason: 'unreachable' };
+          }
+          if (outcome.ok) {
+            setNotice(null);
+            onSignedIn(outcome.guardian);
+            return;
+          }
+          const next = verifyNotice(outcome.reason, vipps);
+          setNotice(next);
+          if (next === 'invalid' || next === 'vippsInvalid') {
+            // Empty, and the caret back in it: the six digits on screen are
+            // known to be wrong, and retyping over them is slower than typing.
+            setCode('');
+            setFocusCode(true);
+          }
+        },
+        () => {
+          verifying.current = false;
+          setChecking(false);
         }
-        if (outcome.ok) {
-          setNotice(null);
-          onSignedIn(outcome.guardian);
-          return;
-        }
-        const next = verifyNotice(outcome.reason, vipps);
-        setNotice(next);
-        if (next === 'invalid' || next === 'vippsInvalid') {
-          // Empty, and the caret back in it: the six digits on screen are
-          // known to be wrong, and retyping over them is slower than typing.
-          setCode('');
-          setFocusCode(true);
-        }
-      } finally {
-        verifying.current = false;
-        setChecking(false);
-      }
-    });
+      )
+    );
   }
 
   function submitCode(event: FormEvent<HTMLFormElement>) {

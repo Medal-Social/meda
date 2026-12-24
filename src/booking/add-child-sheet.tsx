@@ -2,6 +2,7 @@
 
 import { Plus, XIcon } from 'lucide-react';
 import { type FormEvent, useId, useState, useTransition } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { Field } from '../primitives/field.js';
 import { Input } from '../primitives/input.js';
 import { Sheet } from '../primitives/sheet.js';
@@ -90,7 +91,8 @@ export function AddChildSheet({
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const newestYear = currentYear ?? Number(format.clock.dayKey(Date.now()).slice(0, 4));
+  const now = useNow();
+  const newestYear = currentYear ?? Number(format.clock.dayKey(now).slice(0, 4));
   const years = Array.from({ length: oldestYearsBack + 1 }, (_, index) => newestYear - index);
   const months = Array.from({ length: 12 }, (_, index) => index + 1);
 

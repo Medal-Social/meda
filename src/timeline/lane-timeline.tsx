@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useNow } from '../lib/use-now.js';
 import { cn } from '../lib/utils.js';
 import { LaneRow } from './lane.js';
 import {
@@ -43,7 +44,8 @@ export function LaneTimeline({
   const [internalDate, setInternalDate] = useState<Date>(() => now ?? new Date());
   const range = controlledRange ?? internalRange;
   const selectedDate = controlledDate ?? internalDate;
-  const referenceNow = now ?? new Date();
+  const renderedAt = useNow();
+  const referenceNow = now ?? new Date(renderedAt);
 
   const { windowStart, windowEnd } = useMemo(() => {
     const rangeMs = RANGE_MS[range];

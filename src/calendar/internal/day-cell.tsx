@@ -9,6 +9,8 @@ import { EventPill } from './event-pill.js';
 interface DayCellProps {
   date: Date;
   currentMonth: Date;
+  /** Start of today. From the view: a cell renders again only when a prop changes. */
+  today: number;
   events: CalendarEvent[];
   onCellClick?: (date: Date) => void;
   onEventClick?: (event: CalendarEvent) => void;
@@ -22,6 +24,7 @@ const MAX_VISIBLE_ITEMS = 3;
 function DayCellBase({
   date,
   currentMonth,
+  today,
   events,
   onCellClick,
   onEventClick,
@@ -30,8 +33,9 @@ function DayCellBase({
   renderEvent,
 }: DayCellProps) {
   const isCurrentMonth = isSameMonth(date, currentMonth);
-  const isTodayDate = isToday(date);
-  const isPastDate = isPast(date);
+  const now = new Date(today);
+  const isTodayDate = isToday(date, now);
+  const isPastDate = isPast(date, now);
   const dayNumber = date.getDate();
   const visibleEvents = events.slice(0, MAX_VISIBLE_ITEMS);
   const hiddenCount = events.length - MAX_VISIBLE_ITEMS;

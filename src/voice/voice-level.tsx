@@ -20,15 +20,13 @@ export function VoiceLevel({
   height = 48,
   className,
 }: VoiceLevelProps) {
-  const historyRef = React.useRef<number[]>(Array(BAR_COUNT).fill(0));
-  const [, force] = React.useState(0);
-  // Only the 'bars' variant reads historyRef, so gate history updates and the
-  // resulting forced rerender to that variant — avoids a superfluous render on
+  const [history, setHistory] = React.useState<number[]>(() => Array(BAR_COUNT).fill(0));
+  // Only the 'bars' variant reads the history, so gate its updates and the
+  // resulting rerender to that variant — avoids a superfluous render on
   // every level tick for 'ring' and 'wave'.
   React.useEffect(() => {
     if (variant !== 'bars') return;
-    historyRef.current = [...historyRef.current.slice(1), Math.min(1, Math.max(0, level))];
-    force((v) => v + 1);
+    setHistory((previous) => [...previous.slice(1), Math.min(1, Math.max(0, level))]);
   }, [level, variant]);
 
   if (variant === 'bars') {
@@ -38,7 +36,7 @@ export function VoiceLevel({
         className={cn('flex items-end gap-1', className)}
         style={{ width, height }}
       >
-        {historyRef.current.map((v, i) => (
+        {history.map((v, i) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length history
             key={i}
