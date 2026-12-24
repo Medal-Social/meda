@@ -294,7 +294,17 @@ jobs:
         env:
           SNAPSHOT_TAG: ${{ inputs.snapshot_tag }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: pnpm exec changeset version --snapshot "$SNAPSHOT_TAG"
+        # Without a pending changeset the version stays as it is, and the publish
+        # step below would ship the real `x.y.z` under the snapshot tag.
+        run: |
+          set -euo pipefail
+          before="$(node -p "require('./package.json').version")"
+          pnpm exec changeset version --snapshot "$SNAPSHOT_TAG"
+          after="$(node -p "require('./package.json').version")"
+          if [ "$before" = "$after" ]; then
+            echo "::error::No pending changeset on this ref, so there is nothing to snapshot."
+            exit 1
+          fi
 
       - run: pnpm build
 
