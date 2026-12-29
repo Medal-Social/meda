@@ -70,7 +70,7 @@ function LinkButton({ label, className }: { label: string; className?: string })
       disabled={pending}
       aria-busy={pending || undefined}
       className={cn(
-        'rounded-full bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/40',
+        'rounded-full bg-action text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)] focus-visible:ring-ring/40',
         className
       )}
     >

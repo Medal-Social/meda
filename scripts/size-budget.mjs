@@ -39,9 +39,13 @@ const JS_BUDGET = 25 * KB;
 // (bottom-sheet → centred-dialog layout, ::backdrop scrim, safe-area padding)
 // add their utilities to every lean consumer. Measured 4.17 KB (was 3.57 KB)
 // after reusing Input's focus/invalid classes; ~8% headroom.
+//
+// base raised 6 KB → 6.5 KB (color slots): base.css carries the default values of
+// the new status slots, and a button or a checkbox reads its slot with the older
+// one as fallback. Measured 6.15 KB (5.85 KB before); ~5% headroom.
 const CSS_BUDGETS = {
   bridge: 4.5 * KB,
-  base: 6 * KB,
+  base: 6.5 * KB,
 };
 // Booking lean consumer: a customer's booking PAGE — the wizard steps, the
 // summary bar, the confirmation, the pending skeleton and the login sheet
@@ -68,9 +72,13 @@ const CSS_BUDGETS = {
 //
 // js raised 41 KB → 70 KB (2026-12-25): dist/ ships compiled with the React
 // Compiler, accepted for fewer re-renders. Measured 66.72 KB; ~5% headroom.
+//
+// bridge raised 7 KB → 7.5 KB (color slots): the main button and the "on" controls
+// read a slot with the older one as fallback. Measured 7.09 KB (6.93 KB before);
+// ~5% headroom.
 const BOOKING_BUDGETS = {
   js: 70 * KB,
-  bridge: 7 * KB,
+  bridge: 7.5 * KB,
 };
 const BOOKING_PAGE_SCREENS = [
   'WhoScreen',

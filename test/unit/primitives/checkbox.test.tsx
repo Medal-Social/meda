@@ -11,7 +11,7 @@ describe('Checkbox', () => {
     expect(box.tagName).toBe('INPUT');
     expect(box).toHaveAttribute('type', 'checkbox');
     expect(box).toHaveAttribute('data-slot', 'checkbox');
-    expect(box).toHaveClass('size-4', 'rounded-[4px]', 'border-input', 'checked:bg-primary');
+    expect(box).toHaveClass('size-4', 'rounded-[4px]', 'border-input', 'checked:bg-fill');
     expect(box).not.toBeChecked();
   });
 

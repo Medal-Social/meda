@@ -10,7 +10,7 @@ export interface KanbanItem {
 export interface KanbanColumn {
   id: string;
   label: string;
-  /** Tailwind class string for the column accent — e.g. 'bg-success-500' or a token-driven class. */
+  /** Tailwind class string for the column accent — e.g. 'bg-success'. */
   accentClass?: string;
   /** Optional icon node rendered next to the column label. */
   icon?: ReactNode;

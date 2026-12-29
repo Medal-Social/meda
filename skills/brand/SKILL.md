@@ -23,7 +23,7 @@ description: Use when picking a CTA color, choosing brand-vs-semantic tokens, bu
 
 Most components reference semantic tokens. Primary CTAs and brand-identity surfaces pin to the brand ramp directly — see the rule below.
 
-CSS framework: **Tailwind v4**, CSS-first via `@theme inline` in `src/styles/theme.css`. **No `tailwind.config.js`**, no JS preset. Primitives are exposed as Tailwind theme keys (`--color-brand-*`, `--color-neutral-*`, `--color-chart-*`, etc.), so `bg-brand-500`, `text-success-600`, `bg-chart-3` work natively. Dark mode uses the Tailwind `dark:` variant on the `<html>` root.
+CSS framework: **Tailwind v4**, CSS-first via `@theme inline` in `src/styles/theme.css`. **No `tailwind.config.js`**, no JS preset. Primitives are exposed as Tailwind theme keys (`--color-brand-*`, `--color-neutral-*`, `--color-chart-*`, etc.), so `bg-brand-500`, `text-success-600`, `bg-chart-3` work natively. Dark mode is the `dark` class or `data-mode="dark"`, usually on `<html>`; `data-theme` is the name of a theme (`data-theme="dark"` alone still means dark mode).
 
 ## Brand ramp (constant across themes — purple, 11 stops)
 
@@ -131,6 +131,31 @@ Each ramp has 10 stops (50, 100–900).
 | `--warning` / `--warning-foreground` | `warning-600` / `neutral-950` | `warning-400` / `neutral-950` |
 | `--info` / `--info-foreground` | `info-600` / `neutral-50` | `info-400` / `neutral-950` |
 | `--danger` (alias for destructive) | `error-600` | `error-400` |
+
+| `--success-soft`, `--warning-soft`, `--info-soft`, `--destructive-soft` | the 100 step | 30 % of the 900 step |
+| `--success-text`, `--warning-text`, `--info-text`, `--destructive-text` | `700` (`warning-800`) | `400` |
+| `--success-solid` / `--destructive-solid` | `success-700` / `error-600` | the same |
+| `--solid-foreground` | white | white |
+
+Words take `-text`, on a card or on the matching `-soft`. The plain status color is for an icon, a dot or a line. A filled shape with a label takes `-solid` under `solid-foreground`.
+
+### Optional slots (unset until a theme sets them)
+
+| Slot | For | While unset |
+|---|---|---|
+| `--action`, `--action-foreground` | The main button and its label | `--primary`, `--primary-foreground` |
+| `--action-hover`, `--action-hover-foreground` | The same, pointed at. Set both together | 90 % of `--action`; the same label |
+| `--action-disabled` | A main button that cannot be used, under `--muted-foreground` | `--muted` |
+| `--fill`, `--fill-foreground`, `--fill-edge` | A control that is on | `--primary`, `--primary-foreground`, `--fill` |
+| `--selected`, `--selected-foreground` | A chosen place or option | The look the component had |
+| `--soft`, `--soft-foreground` | A quiet brand tint | 10 % `--primary`; `--primary` |
+| `--accent-ink` | The brand accent as text, icon or line | `--highlight-foreground` |
+| `--raised`, `--overlay-shadow` | A layer above a card; its edge and shadow in one value | `--popover`; a 1px edge and a small shadow |
+| `--input-edge`, `--input-fill` | The edge of a form control; the tint inside it | `--input` |
+
+Read them through the utility (`bg-action`) or with the fallback (`var(--action, var(--primary))`): a bare `var(--action)` is empty until a theme sets it. Never give an optional slot a default on `:root`; an alias there ignores a theme scoped to part of the page.
+
+**Inside meda, components paint with slots only.** `pnpm lint:tokens` rejects ramp steps (`bg-success-100`), `text-white` and rgb() literals; a color that must stay fixed carries `fixed-color-ok: <reason>`.
 
 ### Sidebar
 

@@ -233,7 +233,7 @@ export function MultiServiceCard({
         className={cn(
           'flex size-6 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] transition-colors',
           // The empty box needs 3:1 against the card to be seen at all.
-          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'
+          selected ? 'border-fill-edge bg-fill text-fill-foreground' : 'border-muted-foreground'
         )}
       >
         {selected && <Check className="size-4" />}

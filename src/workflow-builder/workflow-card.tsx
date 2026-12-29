@@ -7,8 +7,8 @@ import type { WorkflowCardProps, WorkflowStatus } from './types.js';
 
 const STATUS_CLASSES: Record<WorkflowStatus, string> = {
   draft: 'bg-muted text-muted-foreground',
-  active: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400',
-  paused: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
+  active: 'bg-success-soft text-success-text',
+  paused: 'bg-warning-soft text-warning-text',
 };
 
 function formatRelative(ts: number, now: number): string {

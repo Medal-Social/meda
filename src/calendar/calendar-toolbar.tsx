@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { SELECTED_SOLID } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { formatMonthYear } from './internal/date.js';
 import { type CalendarToolbarProps, type CalendarView, DEFAULT_CALENDAR_LABELS } from './types.js';
@@ -94,7 +95,7 @@ export function CalendarToolbar({
                   'inline-flex h-9 min-h-[44px] min-w-[44px] items-center justify-center px-3 font-medium text-xs',
                   'first:rounded-l-md last:rounded-r-md not-last:border-border not-last:border-r',
                   isActive
-                    ? 'bg-primary text-primary-foreground'
+                    ? SELECTED_SOLID
                     : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                 )}
               >

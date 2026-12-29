@@ -59,6 +59,9 @@ made from stay the same, so:
 
 - TypeScript strict mode, no `any`
 - Use `import type` for type-only imports
+- Paint components with color slots (`bg-success-soft`, `bg-action`), not ramp steps
+  (`bg-success-100`) or `text-white`, which no theme can change. `pnpm lint:tokens` checks
+  it. A color that must stay fixed gives its reason beside it: `fixed-color-ok: <reason>`
 
 ## Changesets
 

@@ -10,6 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../components/ui/tooltip.js';
+import { SELECTED_RING, SELECTED_SOLID } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { useShellViewport } from './use-shell-viewport.js';
 
@@ -66,7 +67,7 @@ function itemClass(isActive: boolean, labelVisibility: IconRailLabelVisibility) 
     'group relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors',
     '[@media(max-height:700px)]:h-9 [@media(max-height:700px)]:w-9',
     isActive
-      ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/60'
+      ? cn(SELECTED_SOLID, SELECTED_RING, 'shadow-sm ring-2')
       : 'text-muted-foreground hover:bg-accent hover:text-foreground'
   );
 }
@@ -76,7 +77,7 @@ function iconFrameClass(isActive: boolean) {
     'relative inline-flex h-11 w-11 items-center justify-center rounded-xl transition-colors',
     '[@media(max-height:850px)]:h-9 [@media(max-height:850px)]:w-9',
     isActive
-      ? 'bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/60'
+      ? cn(SELECTED_SOLID, SELECTED_RING, 'shadow-sm ring-2')
       : 'group-hover:bg-accent group-hover:text-foreground'
   );
 }

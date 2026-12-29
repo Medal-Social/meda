@@ -55,7 +55,7 @@ export function MarketingLeadMagnet({
             defaultOpen={defaultOpen}
             onOpenChange={(nextOpen) => onOpenChange?.(nextOpen)}
           >
-            <Dialog.Trigger className="mt-6 inline-flex min-h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
+            <Dialog.Trigger className="mt-6 inline-flex min-h-10 items-center justify-center rounded-md bg-action px-4 py-2 text-sm font-semibold text-action-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               {buttonText}
             </Dialog.Trigger>
             <Dialog.Portal>

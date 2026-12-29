@@ -19,6 +19,7 @@
 import { Maximize2, Minimize2, X } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { SELECTED_ACCENT } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { usePanelSwipe } from './internal/panel-swipe.js';
 import { useResolvedPanelViews } from './panel-views-provider.js';
@@ -283,7 +284,7 @@ export function RightPanel({
                   className: cn(
                     'inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors',
                     isActive
-                      ? 'bg-accent text-accent-foreground'
+                      ? SELECTED_ACCENT
                       : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                   ),
                   children,

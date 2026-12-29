@@ -96,7 +96,7 @@ export function VippsButton({ onVipps, next = null, label, labels, classNames }:
           className: slotClass(
             classNames,
             'button',
-            'w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/40'
+            'w-full rounded-full bg-action text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)] focus-visible:ring-ring/40'
           ),
         })}
       />

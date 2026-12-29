@@ -231,7 +231,9 @@ the lean entries with `styles.css` (it already contains all of them).
 `--muted`, `--muted-foreground`, `--accent`, `--border`, `--input`, `--ring`,
 `--destructive`, ...). A site that already defines those names can import
 `styles/bridge.css` instead of `styles/base.css`, and meda parts re-theme to the
-site's palette automatically. `bridge.css` does not map `--font-sans`, so the
+site's palette automatically. The newer color slots (`--action` for the main button,
+`--fill` for a control that is on, `--selected`, `--success-soft`, …) are optional:
+unset, each one takes the shadcn token meda used before it existed. `bridge.css` does not map `--font-sans`, so the
 site's own font stack is kept.
 
 ## Usage
@@ -396,6 +398,11 @@ const css = createMedaThemeCss(
   })
 );
 ```
+
+The dark block applies when the app root has the `dark` class or `data-mode="dark"`.
+`data-theme` is free for the name of a theme; `data-theme="dark"` still turns dark mode on
+where there is no `data-mode`. Every slot and its meaning is in Storybook under
+Foundations / Color slots.
 
 Lower-level `ShellStateProvider` and layout parts remain available from `@medalsocial/meda/shell/primitives` for apps that need to own more composition.
 

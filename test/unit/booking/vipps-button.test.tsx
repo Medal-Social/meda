@@ -38,8 +38,8 @@ describe('VippsButton', () => {
     expect(submitButton).toHaveAttribute('type', 'submit');
     // Bridge colours by default; a brand colour comes in through `classNames.button`.
     expect(submitButton).toHaveClass(
-      'bg-primary',
-      'text-primary-foreground',
+      'bg-action',
+      'text-action-foreground',
       'rounded-full',
       'w-full'
     );

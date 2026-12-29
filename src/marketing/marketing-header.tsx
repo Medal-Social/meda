@@ -17,7 +17,7 @@ function DefaultLoggedOut({ signInHref, signUpHref }: { signInHref: string; sign
       </a>
       <a
         href={signUpHref}
-        className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+        className="inline-flex items-center rounded-full bg-action px-4 py-1.5 text-sm font-medium text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)]"
       >
         Start free
       </a>
@@ -29,7 +29,7 @@ function DefaultLoggedIn({ appHref }: { appHref: string }) {
   return (
     <a
       href={appHref}
-      className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+      className="inline-flex items-center rounded-full bg-action px-4 py-1.5 text-sm font-medium text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)]"
     >
       Open dashboard
     </a>

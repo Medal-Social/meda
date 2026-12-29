@@ -3,6 +3,7 @@
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useRef } from 'react';
 import { formatDuration } from '../lib/format-time.js';
+import { SELECTED_SOLID } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { ScrubMark } from './types.js';
 
@@ -157,7 +158,7 @@ function TransportBtn({
       className={cn(
         'inline-flex size-6 items-center justify-center rounded',
         variant === 'primary'
-          ? 'bg-primary text-primary-foreground'
+          ? SELECTED_SOLID
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       )}
     >

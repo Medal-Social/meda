@@ -11,8 +11,8 @@ import {
 
 const STATUS_CLASSES: Record<WorkflowStatus, string> = {
   draft: 'bg-muted text-muted-foreground',
-  active: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400',
-  paused: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
+  active: 'bg-success-soft text-success-text',
+  paused: 'bg-warning-soft text-warning-text',
 };
 
 const STATUS_TEXT: Record<WorkflowStatus, string> = {
@@ -125,7 +125,7 @@ export function WorkflowHeader({
               type="button"
               onClick={onSave}
               disabled={isSaving}
-              className="inline-flex h-9 min-h-9 items-center gap-1.5 rounded-md bg-primary px-3 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
+              className="inline-flex h-9 min-h-9 items-center gap-1.5 rounded-md bg-action px-3 font-medium text-action-foreground text-sm transition-colors hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)] disabled:opacity-50"
             >
               <Save className="h-3.5 w-3.5" aria-hidden />
               {isSaving ? resolvedLabels.saving : resolvedLabels.saveAction}

@@ -32,7 +32,8 @@ const BUTTON_BASE =
   'group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-[3px] border border-transparent bg-clip-padding text-sm font-semibold transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4';
 
 const BUTTON_VARIANTS: Record<BookingButtonVariant, string> = {
-  default: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  default:
+    'bg-action text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)]',
   outline:
     'border-[1.5px] border-primary/35 bg-transparent text-primary hover:border-primary hover:bg-primary/5 aria-expanded:bg-primary/5 aria-expanded:text-primary',
   secondary:
@@ -109,7 +110,7 @@ export const BOOKING_TEXTAREA_CLASS =
 
 /** Override for meda `Checkbox` in booking forms. */
 export const BOOKING_CHECKBOX_CLASS =
-  'shadow-xs transition-shadow focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:bg-input/30';
+  'shadow-xs transition-shadow focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 dark:bg-input-fill/30';
 
 /** A native `<select>` sized like a booking input. */
 export const BOOKING_SELECT_CLASS =

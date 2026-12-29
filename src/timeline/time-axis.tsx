@@ -67,7 +67,7 @@ export function TimeAxis({
         {groupChip && <div className="text-muted-foreground text-xs">{groupChip}</div>}
         {typeof activeCount === 'number' && (
           <div className="text-muted-foreground text-xs">
-            <span className="mr-1 inline-block size-1.5 rounded-full bg-success-500" />
+            <span className="mr-1 inline-block size-1.5 rounded-full bg-success" />
             {labels.activeCount.replace('{n}', String(activeCount))}
           </div>
         )}

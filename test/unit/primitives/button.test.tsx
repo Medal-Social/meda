@@ -10,7 +10,7 @@ describe('Button', () => {
     expect(button).toHaveAttribute('type', 'button');
     expect(button).toHaveAttribute('data-variant', 'primary');
     expect(button).toHaveAttribute('data-size', 'md');
-    expect(button).toHaveClass('bg-primary', 'text-primary-foreground');
+    expect(button).toHaveClass('bg-action', 'text-action-foreground');
   });
 
   it.each([

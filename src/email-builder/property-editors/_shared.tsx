@@ -2,6 +2,7 @@
 
 import type { ChangeEvent, ReactElement, ReactNode } from 'react';
 import { cloneElement, isValidElement } from 'react';
+import { SELECTED_SOLID } from '../../lib/slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import type { Alignment, SpacingValue } from '../types.js';
 
@@ -206,9 +207,7 @@ export function AlignmentToggle({
           onClick={() => onChange(opt)}
           className={cn(
             'rounded px-3 py-1.5 text-xs capitalize',
-            value === opt
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:bg-accent'
+            value === opt ? SELECTED_SOLID : 'text-muted-foreground hover:bg-accent'
           )}
         >
           {opt}
