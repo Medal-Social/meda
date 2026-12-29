@@ -81,7 +81,15 @@ function renderBlock(selector: string, entries: ReadonlyArray<readonly [string, 
 export function createMedaThemeCss(theme: MedaThemeDefinition) {
   const lightEntries = entriesForMode(theme.light);
   const darkEntries = entriesForMode(theme.dark);
-  const darkSelector = `${theme.selector}.dark, ${theme.selector}[data-theme="dark"]`;
+  // `data-theme="dark"` is the signal from before `data-mode`; with `data-mode`
+  // there, `data-theme` is only a theme's name.
+  const darkSelector = [
+    '.dark',
+    '[data-mode="dark"]',
+    '[data-theme="dark"]:where(:not([data-mode]))',
+  ]
+    .map((signal) => `${theme.selector}${signal}`)
+    .join(', ');
 
   return [renderBlock(theme.selector, lightEntries), renderBlock(darkSelector, darkEntries)].join(
     '\n\n'

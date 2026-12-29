@@ -16,7 +16,11 @@
  * define, silently dropping the page to the UA serif. base.css maps them.
  */
 
-@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
+/* `data-theme="dark"` is the signal from before `data-mode`. With `data-mode`
+   present, `data-theme` is only the name of a theme. */
+@custom-variant dark (
+  &:is(.dark *, [data-mode="dark"] *, [data-theme="dark"]:where(:not([data-mode])) *)
+);
 
 @theme inline {
   /* Color primitives — exposed as Tailwind color scales */

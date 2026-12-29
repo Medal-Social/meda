@@ -34,7 +34,8 @@
   }
 
   .dark,
-  [data-theme="dark"] {
+  [data-mode="dark"],
+  [data-theme="dark"]:where(:not([data-mode])) {
     color-scheme: dark;
   }
 }

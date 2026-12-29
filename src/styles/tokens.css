@@ -161,9 +161,12 @@
   --highlight-foreground: var(--color-brand-500);
 }
 
-/* Dark mode overrides — class AND data-theme to support both runtime + Storybook */
+/* Dark mode overrides. Three signals turn it on: the `dark` class, `data-mode="dark"`,
+   and, from before `data-mode` existed, `data-theme="dark"`. Once `data-mode` is
+   there, `data-theme` is only the name of a theme. */
 .dark,
-[data-theme="dark"] {
+[data-mode="dark"],
+[data-theme="dark"]:where(:not([data-mode])) {
   /* shadcn shape */
   --background: var(--color-surface-bg);
   --foreground: var(--color-neutral-50);
@@ -253,7 +256,8 @@
 }
 
 .dark,
-[data-theme="dark"] {
+[data-mode="dark"],
+[data-theme="dark"]:where(:not([data-mode])) {
   --shell-header: var(--color-surface-card);
   --shell-rail: var(--color-surface-sidebar);
   --shell-context: var(--color-surface-sidebar);
