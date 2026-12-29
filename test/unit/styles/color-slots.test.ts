@@ -1,0 +1,159 @@
+import { describe, expect, it } from 'vitest';
+import { semanticTokens, shellTokens } from '../../../src/__stories__/foundations/tokens-registry';
+import releasedNames from '../../fixtures/token-names-3.22.0.json';
+import {
+  bridgeColors,
+  contrast,
+  defaultSlots,
+  evaluate,
+  type Mode,
+  over,
+  type Slots,
+  utilityColor,
+} from '../../helpers/color-slots';
+
+const MODES: Mode[] = ['light', 'dark'];
+
+/** Slots a host may leave unset, with the slot each one then takes. */
+const FALLBACKS: [slot: string, fallback: string][] = [
+  ['raised', 'popover'],
+  ['fill', 'primary'],
+  ['fill-foreground', 'primary-foreground'],
+  ['fill-edge', 'primary'],
+  ['accent-ink', 'highlight-foreground'],
+  ['selected', 'accent'],
+  ['selected-foreground', 'accent-foreground'],
+  ['action', 'primary'],
+  ['action-foreground', 'primary-foreground'],
+  ['action-hover-foreground', 'primary-foreground'],
+  ['action-disabled', 'muted'],
+  ['input-fill', 'input'],
+];
+
+describe('colour slots', () => {
+  it('keeps every token name 3.22.0 shipped', () => {
+    const now = defaultSlots('dark');
+    expect(releasedNames.filter((name) => !(name in now))).toEqual([]);
+  });
+
+  it.each(FALLBACKS)('--%s falls back to --%s, and follows it inside a scope', (slot, fallback) => {
+    for (const mode of MODES) {
+      // Not declared on :root: an alias there would resolve once, at the root,
+      // and a theme scoped to a subtree would never reach it.
+      expect(defaultSlots(mode)).not.toHaveProperty(`--${slot}`);
+      const scoped = { ...defaultSlots(mode), [`--${fallback}`]: '#123456' };
+      expect(utilityColor(slot, scoped)).toEqual({ r: 0x12, g: 0x34, b: 0x56, a: 1 });
+    }
+  });
+
+  it.each([...FALLBACKS.map(([slot]) => slot), 'action-hover', 'soft', 'soft-foreground'])(
+    '--%s wins over its fallback once a theme sets it',
+    (slot) => {
+      const themed = { ...defaultSlots('light'), [`--${slot}`]: '#123456' };
+      expect(utilityColor(slot, themed)).toEqual({ r: 0x12, g: 0x34, b: 0x56, a: 1 });
+    }
+  );
+
+  it('hovers the main button as before: 90 % of its own fill', () => {
+    const slots = defaultSlots('light');
+    expect(utilityColor('action-hover', slots)).toEqual({
+      ...utilityColor('primary', slots),
+      a: 0.9,
+    });
+  });
+
+  it('draws a control edge from --input-edge when set, from --input otherwise', () => {
+    const slots = defaultSlots('light');
+    expect(utilityColor('input', slots)).toEqual(evaluate('var(--input)', slots));
+    expect(utilityColor('input', { ...slots, '--input-edge': '#123456' }).g).toBe(0x34);
+  });
+
+  it.each(['success', 'warning', 'info', 'destructive'])(
+    'a site with only --%s still gets a soft tint and readable ink',
+    (status) => {
+      const site: Slots = { [`--${status}`]: '#0a6758' };
+      expect(utilityColor(`${status}-text`, site).g).toBe(0x67);
+      expect(utilityColor(`${status}-soft`, site).a).toBeLessThan(0.2);
+    }
+  );
+
+  it('documents every colour utility the bridge maps', () => {
+    const documented = new Set(
+      [...semanticTokens, ...shellTokens].map((token) => token.name as string)
+    );
+    expect(Object.keys(bridgeColors()).filter((name) => !documented.has(name))).toEqual([]);
+  });
+});
+
+/** [ink, surface it sits on, minimum]. 4.5 is text; 3 is an icon, an edge or a filled shape. */
+const PAIRS: [ink: string, surface: string, min: number][] = [
+  ...['background', 'card', 'popover', 'raised', 'muted', 'accent', 'selected'].map(
+    (surface): [string, string, number] => ['foreground', surface, 7]
+  ),
+  ...['background', 'card', 'popover', 'muted'].map((surface): [string, string, number] => [
+    'muted-foreground',
+    surface,
+    4.5,
+  ]),
+  ['card-foreground', 'card', 7],
+  ['popover-foreground', 'popover', 7],
+  ['accent-foreground', 'accent', 4.5],
+  ['selected-foreground', 'selected', 4.5],
+  ['soft-foreground', 'soft', 4.5],
+  ['secondary-foreground', 'secondary', 4.5],
+  ['primary', 'card', 4.5],
+  ['primary-foreground', 'primary', 4.5],
+  ['fill-foreground', 'fill', 4.5],
+  ['fill-edge', 'card', 3],
+  ['accent-ink', 'card', 4.5],
+  ['action-foreground', 'action', 4.5],
+  ['action-hover-foreground', 'action-hover', 4.5],
+  ['muted-foreground', 'action-disabled', 4.5],
+  ['action', 'card', 3],
+  ['ring', 'card', 3],
+  ['sidebar-foreground', 'sidebar', 7],
+  ['sidebar-accent-foreground', 'sidebar-accent', 4.5],
+  ['sidebar-primary-foreground', 'sidebar-primary', 4.5],
+  ...['shell-header', 'shell-rail', 'shell-context', 'shell-main', 'shell-panel'].flatMap(
+    (surface): [string, string, number][] => [
+      ['foreground', surface, 7],
+      ['muted-foreground', surface, 4.5],
+    ]
+  ),
+  ...['success', 'warning', 'info', 'destructive'].flatMap((status): [string, string, number][] => [
+    [`${status}-text`, `${status}-soft`, 4.5],
+    [`${status}-text`, 'card', 4.5],
+    [`${status}-foreground`, status, 4.5],
+    [status, 'card', 3],
+  ]),
+  ['solid-foreground', 'success-solid', 4.5],
+  ['solid-foreground', 'destructive-solid', 4.5],
+  ['success-solid', 'card', 3],
+  ['destructive-solid', 'card', 3],
+];
+
+describe('slot registry', () => {
+  it('states the fallback bridge.css has for every optional slot', () => {
+    const slots = defaultSlots('light');
+    const optional = semanticTokens.filter((token) => !(`--${token.name}` in slots));
+    expect(optional).toHaveLength(16);
+    for (const { name, fallback = '' } of optional) {
+      const utility = name === 'input-edge' ? 'input' : name;
+      expect(bridgeColors()[utility], name).toBe(`var(--${name}, ${fallback})`);
+    }
+  });
+});
+
+describe.each(MODES)('default contrast, %s', (mode) => {
+  const slots = defaultSlots(mode);
+  // A translucent surface shows whatever is under it: check it on both.
+  const under = ['background', 'card'].map((name) => utilityColor(name, slots));
+
+  it.each(PAIRS)('%s on %s is at least %d:1', (ink, surface, min) => {
+    for (const base of under) {
+      const back = over(utilityColor(surface, slots), base);
+      const front = over(utilityColor(ink, slots), back);
+      expect(contrast(front, back)).toBeGreaterThanOrEqual(min);
+    }
+  });
+});

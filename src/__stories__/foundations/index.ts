@@ -1,4 +1,5 @@
 export { ColorScale } from './ColorScale';
+export { ColorSlots } from './ColorSlots';
 export { IconCatalog } from './IconCatalog';
 export { MotionScale } from './MotionScale';
 export { RadiusScale } from './RadiusScale';

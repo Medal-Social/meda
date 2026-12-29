@@ -16,23 +16,49 @@ The token contract has three layers, defined in `src/styles/tokens.css`:
 
 ## Switching themes
 
-Add the `dark` class or `data-theme="dark"` to a parent element:
+Dark mode and the theme's name are two signals:
+
+| Signal | Says | Values |
+|---|---|---|
+| `class="dark"` or `data-mode="dark"` | Which mode | `dark`, `light` |
+| `data-theme` | Which theme, if your app has more than one | Any name you choose |
 
 ```html
-<html class="dark">
+<html data-mode="dark" data-theme="forest">
   ...
 </html>
 ```
 
-Storybook uses `data-theme`, while host apps can use either selector.
+`data-theme="dark"` on its own still turns dark mode on, as it did before `data-mode` existed. Once an element has `data-mode`, its `data-theme` is only a name.
+
+## Writing a theme
+
+A theme is a set of slot values, one block per mode. Set it after meda's stylesheet:
+
+```css
+:root[data-theme="forest"] {
+  --action: #14532d;
+  --action-foreground: #ffffff;
+  --selected: #e3e8e4;
+  --selected-foreground: #15201a;
+}
+
+:root[data-theme="forest"]:is(.dark, [data-mode="dark"]) {
+  --action: #dcfce7;
+  --action-foreground: #14532d;
+  --selected: #2c3a31;
+  --selected-foreground: #f0fdf4;
+}
+```
+
+- **Pairs go together.** Set a surface and the ink on it in the same block: `--selected` with `--selected-foreground`, `--action-hover` with `--action-hover-foreground`.
+- **Status inks are slots too.** With meda's tokens loaded, a theme that sets `--success` or `--success-soft` also sets `--success-text`. The same goes for warning, info and destructive.
+- **Unset slots keep the look meda had without them.** `--action` takes `--primary`, for example. [Foundations / Color](?path=/docs/foundations-color--docs) lists what each one takes.
+- **Read a slot through its utility** (`bg-action`) or with its fallback (`var(--action, var(--primary))`). A bare `var(--action)` is empty until a theme sets it.
 
 ## Tailwind dark utilities
 
-Meda's Tailwind v4 theme bridge registers a dark variant for both selectors:
-
-```css
-@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
-```
+Meda's Tailwind v4 theme bridge registers a dark variant for every dark signal above.
 
 Use `dark:bg-card`, `dark:text-foreground`, and related utilities without extra configuration.
 
