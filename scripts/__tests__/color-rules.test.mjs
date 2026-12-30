@@ -11,6 +11,12 @@ describe('findFixedColors', () => {
     ["'border-l-amber-500'", ['border-l-amber-500']],
     ["'text-white'", ['text-white']],
     ["'bg-[var(--color-brand-600)]'", ['var(--color-brand-600']],
+    // After a comma, but of color-mix(), not as another variable's fallback.
+    [
+      "'bg-[color-mix(in_oklab,var(--color-brand-500)_20%,transparent)]'",
+      ['var(--color-brand-500'],
+    ],
+    ["'color-mix(in oklab, var(--color-brand-500) 20%, transparent)'", ['var(--color-brand-500']],
     ["'shadow-[0_0_8px_rgba(56,189,248,0.35)]'", ['rgba(56,189,248,0.35']],
   ])('rejects %s', (line, matches) => {
     expect(found(line)).toEqual(matches);
@@ -21,6 +27,8 @@ describe('findFixedColors', () => {
     "'text-sm shadow-lg text-balance border-2'",
     // A slot with a fixed fallback follows the theme that sets the slot.
     "'bg-[var(--fill,var(--color-brand-600))]'",
+    "'border-[color-mix(in_oklab,var(--accent-ink,var(--color-brand-400))_26%,transparent)]'",
+    "'var(--fill, var(--color-brand-600))'",
     "'bg-black/40 shadow-[0_4px_12px_rgba(0,0,0,0.15)]'",
     '// success-700, not text-success-700',
     ' * for example bg-success-500',

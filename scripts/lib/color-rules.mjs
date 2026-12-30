@@ -21,7 +21,7 @@ const RULES = [
   ),
   // As the fallback of another variable (`var(--fill,var(--color-brand-600))`) it
   // only shows while no theme sets that slot.
-  new RegExp(`(?<!,\\s*)var\\(--color-(?:${PALETTE})-[\\w-]+`, 'g'),
+  new RegExp(`(?<!var\\(--[\\w-]+,[\\s_]*)var\\(--color-(?:${PALETTE})-[\\w-]+`, 'g'),
   /rgba?\(\s*(?!0[,\s_]+0[,\s_]+0\b)\d[^)]*/g,
 ];
 const SCRIM = /^bg-black\/\d+$/;
