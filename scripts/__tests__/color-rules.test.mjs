@@ -18,6 +18,9 @@ describe('findFixedColors', () => {
     ],
     ["'color-mix(in oklab, var(--color-brand-500) 20%, transparent)'", ['var(--color-brand-500']],
     ["'shadow-[0_0_8px_rgba(56,189,248,0.35)]'", ['rgba(56,189,248,0.35']],
+    ["'bg-[#10b981]'", ['#10b981']],
+    ["'dark:text-[oklch(0.6_0.1_160)]'", ['oklch(0.6_0.1_160']],
+    ["style={{ color: 'hsl(160, 84%, 39%)' }}", ['hsl(160, 84%, 39%']],
   ])('rejects %s', (line, matches) => {
     expect(found(line)).toEqual(matches);
   });
@@ -29,6 +32,8 @@ describe('findFixedColors', () => {
     "'bg-[var(--fill,var(--color-brand-600))]'",
     "'border-[color-mix(in_oklab,var(--accent-ink,var(--color-brand-400))_26%,transparent)]'",
     "'var(--fill, var(--color-brand-600))'",
+    "'bg-[color-mix(in_oklab,var(--soft)_45%,transparent)]'",
+    'href="#pricing"',
     "'bg-black/40 shadow-[0_4px_12px_rgba(0,0,0,0.15)]'",
     '// success-700, not text-success-700',
     ' * for example bg-success-500',
@@ -40,6 +45,17 @@ describe('findFixedColors', () => {
     expect(found("'text-white' // fixed-color-ok: on a photo")).toEqual([]);
     expect(found("// fixed-color-ok: on a photo\n'text-white'\n'text-white'")).toHaveLength(1);
     expect(found("'text-white' // fixed-color-ok")).toHaveLength(1);
+  });
+
+  it('does not stretch a reason at the end of a line to the next one', () => {
+    const map = "a: 'text-white', // fixed-color-ok: on a photo\nb: 'bg-success-100',";
+    expect(found(map)).toEqual(['bg-success-100']);
+  });
+
+  it('allows color values, not classes, where the color is data', () => {
+    const file = 'src/email-builder/block-registry.ts';
+    expect(found("backgroundColor: '#4F46E5'", file)).toEqual([]);
+    expect(found("'bg-success-100'", file)).toEqual(['bg-success-100']);
   });
 
   it('leaves the social network previews alone: they copy each network’s own colours', () => {

@@ -231,7 +231,8 @@ the lean entries with `styles.css` (it already contains all of them).
 `--muted`, `--muted-foreground`, `--accent`, `--border`, `--input`, `--ring`,
 `--destructive`, ...). A site that already defines those names can import
 `styles/bridge.css` instead of `styles/base.css`, and meda parts re-theme to the
-site's palette automatically. The newer color slots (`--action` for the main button,
+site's palette automatically. Each value has to be a complete color (`#341456`,
+`oklch(…)`), not bare channels such as `222 47% 11%`. The newer color slots (`--action` for the main button,
 `--fill` for a control that is on, `--selected`, `--success-soft`, …) are optional:
 unset, each one takes the shadcn token meda used before it existed. `bridge.css` does not map `--font-sans`, so the
 site's own font stack is kept.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { semanticTokens, shellTokens } from '../../../src/__stories__/foundations/tokens-registry';
-import { ACTION, RAISED } from '../../../src/lib/slot-classes';
+import { ACTION, RAISED, RAISED_SHADOW } from '../../../src/lib/slot-classes';
 import { NODE_KIND_STYLES } from '../../../src/workflow-builder/internal/trigger-sentence';
 import type { WorkflowNodeKind } from '../../../src/workflow-builder/types';
 import releasedNames from '../../fixtures/token-names-3.22.0.json';
@@ -201,9 +201,17 @@ const PAIRS: [ink: string, surface: string, min: number][] = [
 ];
 
 describe('slot registry', () => {
+  it('states the shadow a menu has while --overlay-shadow is unset', () => {
+    const token = semanticTokens.find(({ name }) => name === 'overlay-shadow');
+    const spelled = token?.fallback?.replace(/, /g, ',').replace(/ /g, '_');
+    expect(RAISED_SHADOW).toBe(`shadow-[shadow:var(--overlay-shadow,${spelled})]`);
+  });
+
   it('states the fallback bridge.css has for every optional slot', () => {
     const slots = defaultSlots('light');
-    const optional = semanticTokens.filter((token) => !(`--${token.name}` in slots));
+    const optional = semanticTokens.filter(
+      (token) => !token.shadow && !(`--${token.name}` in slots)
+    );
     expect(optional).toHaveLength(15);
     for (const { name, fallback = '' } of optional) {
       const utility = name === 'input-edge' ? 'input' : name;

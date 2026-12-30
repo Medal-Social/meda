@@ -148,7 +148,7 @@ Words take `-text`, on a card or on the matching `-soft`. The plain status color
 | `--selected`, `--selected-foreground` | A chosen place or option | The look the component had |
 | `--soft`, `--soft-foreground` | A quiet brand tint: a chosen card, an icon tile. Ordinary text on it stays `--foreground`; `--soft-foreground` is the brand ink | 5 or 10 % `--primary`; `--primary` |
 | `--accent-ink` | The brand accent as text, icon or line | `--highlight-foreground` |
-| `--raised`, `--overlay-shadow` | A menu, a layer above a card; its edge and shadow in one value | `--popover`; a 1px edge and a small shadow |
+| `--raised`, `--overlay-shadow` | A menu, a layer above a card; its edge and shadow in one value, so include the edge | `--popover`; a 1px edge and a small shadow |
 | `--input-edge`, `--input-fill` | The edge of a form control; the tint inside it | `--input` |
 
 Read them through the utility (`bg-action`) or with the fallback (`var(--action, var(--primary))`): a bare `var(--action)` is empty until a theme sets it. Never give an optional slot a default on `:root`; an alias there ignores a theme scoped to part of the page.

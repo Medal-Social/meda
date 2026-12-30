@@ -33,6 +33,8 @@ export type SemanticToken = {
   description: string;
   /** What an optional slot paints while nothing sets it, as bridge.css has it. */
   fallback?: string;
+  /** A `box-shadow` value, not a color. */
+  shadow?: true;
 };
 
 export const semanticTokens: SemanticToken[] = [
@@ -47,6 +49,15 @@ export const semanticTokens: SemanticToken[] = [
     group: 'shape',
     description: 'A menu, a layer above a card. Unset: popover.',
     fallback: 'var(--popover)',
+  },
+  {
+    name: 'overlay-shadow',
+    group: 'shape',
+    shadow: true,
+    description:
+      'Edge and shadow of a menu, in one box-shadow value. It replaces both, so include the edge (0 0 0 1px …). Unset: a 1px edge and a small shadow.',
+    fallback:
+      '0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 4px 6px -1px rgb(0 0 0/0.1), 0 2px 4px -2px rgb(0 0 0/0.1)',
   },
   {
     name: 'selected',

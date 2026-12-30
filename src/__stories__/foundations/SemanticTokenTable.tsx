@@ -27,9 +27,10 @@ export function SemanticTokenTable({ group }: SemanticTokenTableProps) {
             </td>
             <td className="py-2 pr-4">
               <span
-                className="inline-block h-6 w-12 rounded-sm border border-[var(--border)]"
+                className={`inline-block h-6 w-12 rounded-sm ${token.shadow ? '' : 'border border-[var(--border)]'}`}
                 style={{
-                  background: `var(--${token.name}${token.fallback ? `, ${token.fallback}` : ''})`,
+                  [token.shadow ? 'boxShadow' : 'background']:
+                    `var(--${token.name}${token.fallback ? `, ${token.fallback}` : ''})`,
                 }}
               />
             </td>

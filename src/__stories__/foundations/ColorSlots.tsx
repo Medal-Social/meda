@@ -61,7 +61,7 @@ function Samples() {
       <Slot names={['input-edge', 'input-fill']}>
         <div className={cn(tile, 'border border-input bg-input-fill/30')}>Field</div>
       </Slot>
-      <Slot names={['raised']}>
+      <Slot names={['raised', 'overlay-shadow']}>
         <div className={cn(tile, 'bg-raised', RAISED_SHADOW)}>Menu</div>
       </Slot>
       {STATUSES.map(([label, dot, soft, name]) => (
