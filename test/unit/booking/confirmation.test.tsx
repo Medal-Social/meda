@@ -382,6 +382,32 @@ describe('Confirmation — text nodes', () => {
   });
 });
 
+describe('Confirmation — afterActions', () => {
+  const APP = <a href="/app">Get the app</a>;
+  const order = () => screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+
+  it('is drawn right under the calendar links, before the other ways on', () => {
+    setup({ afterActions: APP });
+    expect(order()).toEqual([expect.stringMatching(/^data:/), '/app', '/account']);
+  });
+
+  it('with the hero layout, comes under both calendar links and before the manage link', () => {
+    setup({
+      layout: 'hero',
+      afterActions: APP,
+      calendarAlt: { href: '/visit.ics', label: 'Calendar file' },
+      lines: [line(JONAS, { manageHref: '/manage' })],
+    });
+    expect(order()).toEqual([
+      expect.stringMatching(/^data:/),
+      '/visit.ics',
+      '/app',
+      '/manage',
+      '/account',
+    ]);
+  });
+});
+
 describe('Confirmation — layout="hero"', () => {
   const hero = (props: Partial<ConfirmationProps> = {}) =>
     setup({
