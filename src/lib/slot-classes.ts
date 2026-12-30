@@ -5,8 +5,9 @@
  * The `color:` and `shadow:` hints tell `cn` what the value is; without them it
  * takes a ring color for a ring width and drops one of the two.
  *
- * They spell out `var()` instead of a `bg-selected` utility because the shell is
- * also used by hosts with their own Tailwind theme, which do not load bridge.css.
+ * They spell out `var()` instead of a `bg-selected` utility because the shell
+ * and the primitives are also used by hosts with their own Tailwind theme, which do
+ * not load bridge.css.
  */
 
 /**
@@ -16,7 +17,7 @@
  * and a consumer's own text color stays, which a `hover:text-*` class would beat.
  */
 export const ACTION =
-  'bg-action text-[color:var(--meda-action-label,var(--action-foreground,var(--primary-foreground)))] hover:bg-action-hover hover:[--meda-action-label:var(--action-hover-foreground)]';
+  'bg-[var(--action,var(--primary))] text-[color:var(--meda-action-label,var(--action-foreground,var(--primary-foreground)))] hover:bg-[var(--action-hover,color-mix(in_oklab,var(--action,var(--primary))_90%,transparent))] hover:[--meda-action-label:var(--action-hover-foreground)]';
 
 const SELECTED_INK = 'text-[var(--selected-foreground,var(--primary))]';
 
@@ -37,7 +38,11 @@ export const SELECTED_TINT_STRONG = `bg-[var(--selected,color-mix(in_oklab,var(-
 export const SELECTED_ACCENT =
   'bg-[var(--selected,var(--accent))] text-[var(--selected-foreground,var(--accent-foreground))]';
 
-/** A chosen card, on a lighter tint than `bg-soft` while no theme sets `--soft`. */
+/**
+ * A chosen card, on a lighter tint than `bg-soft` while no theme sets `--soft`.
+ * Its text stays `--foreground` and `--muted-foreground`, so a theme keeps both
+ * readable on `--soft`. `--soft-foreground` is brand ink, not the card's text.
+ */
 export const CHOSEN_CARD = 'bg-[var(--soft,color-mix(in_oklab,var(--primary)_5%,transparent))]';
 
 /** Surface of a menu. */

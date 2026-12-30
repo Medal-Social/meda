@@ -19,11 +19,11 @@ export type Slots = Record<string, string>;
 export type Rgba = { r: number; g: number; b: number; a: number };
 
 /** All component code, without stories, tests or comments. */
-export function componentSource(): string {
+export function componentSource(only = /./): string {
   const root = path.join(__dirname, '../../src');
   return fs
     .readdirSync(root, { recursive: true })
-    .filter((file) => /\.tsx?$/.test(file) && !/stories|\.test\./.test(file))
+    .filter((file) => only.test(file) && /\.tsx?$/.test(file) && !/stories|\.test\./.test(file))
     .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
     .join('\n')
     .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');

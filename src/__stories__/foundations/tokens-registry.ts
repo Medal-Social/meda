@@ -63,13 +63,15 @@ export const semanticTokens: SemanticToken[] = [
   {
     name: 'soft',
     group: 'shape',
-    description: 'A quiet brand tint: a chosen card, an icon tile. Unset: 5 or 10 % primary.',
+    description:
+      'A quiet brand tint: a chosen card, an icon tile. Keep ordinary text readable on it. Unset: 5 or 10 % primary.',
     fallback: 'color-mix(in oklab, var(--primary) 10%, transparent)',
   },
   {
     name: 'soft-foreground',
     group: 'shape',
-    description: 'Text on soft. Unset: primary.',
+    description:
+      'Brand ink on soft, as in an icon tile. Ordinary text there stays foreground. Unset: primary.',
     fallback: 'var(--primary)',
   },
   { name: 'primary', group: 'shape', description: 'Primary action and brand emphasis.' },

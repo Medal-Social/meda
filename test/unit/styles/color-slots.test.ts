@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { semanticTokens, shellTokens } from '../../../src/__stories__/foundations/tokens-registry';
 import { ACTION, RAISED } from '../../../src/lib/slot-classes';
+import { NODE_KIND_STYLES } from '../../../src/workflow-builder/internal/trigger-sentence';
+import type { WorkflowNodeKind } from '../../../src/workflow-builder/types';
 import releasedNames from '../../fixtures/token-names-3.22.0.json';
 import {
   bridgeColors,
@@ -114,6 +116,34 @@ describe('colour slots', () => {
     expect(unused.map(({ name }) => name)).toEqual([]);
   });
 
+  // `/primitives` is also used by hosts with their own Tailwind theme and no
+  // bridge.css: a utility of a new slot would generate nothing there.
+  it('paints the primitives without a utility that only bridge.css has', () => {
+    const added = semanticTokens
+      .map(({ name }) => name)
+      .filter((name) => !releasedNames.includes(`--${name}`));
+    const utility = new RegExp(
+      `(?<![\\w-])(?:bg|text|border|ring)-(?:${added.join('|')})(?![\\w-])`,
+      'g'
+    );
+    const source = componentSource(/^(?:primitives|components\/ui)\/|^lib\/slot-classes/);
+    expect(source).toContain('--fill');
+    expect(source.match(utility)).toBeNull();
+  });
+
+  it('gives a workflow step the soft tint bridge.css would', () => {
+    const slots: [WorkflowNodeKind, string][] = [
+      ['trigger', 'info-soft'],
+      ['action', 'success-soft'],
+      ['delay', 'warning-soft'],
+      ['condition', 'soft'],
+    ];
+    for (const [kind, slot] of slots) {
+      const spelled = bridgeColors()[slot].replace(/, /g, ',').replace(/ /g, '_');
+      expect(NODE_KIND_STYLES[kind].bg).toContain(`color-mix(in_oklab,${spelled}_45%,transparent)`);
+    }
+  });
+
   it('documents every colour utility the bridge maps', () => {
     const documented = new Set(
       [...semanticTokens, ...shellTokens].map((token) => token.name as string)
@@ -137,6 +167,8 @@ const PAIRS: [ink: string, surface: string, min: number][] = [
   ['accent-foreground', 'accent', 4.5],
   ['selected-foreground', 'selected', 4.5],
   ['soft-foreground', 'soft', 4.5],
+  ['foreground', 'soft', 7],
+  ['muted-foreground', 'soft', 4.5],
   ['secondary-foreground', 'secondary', 4.5],
   ['primary', 'card', 4.5],
   ['primary-foreground', 'primary', 4.5],

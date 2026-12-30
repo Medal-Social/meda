@@ -34,12 +34,12 @@ export const NODE_KIND_STYLES: Record<
   { bg: string; border: string; icon: string }
 > = {
   trigger: {
-    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--info-soft,transparent)_45%,transparent)]`,
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--info-soft,color-mix(in_oklab,var(--info)_15%,transparent))_45%,transparent)]`,
     border: 'border-info/50',
     icon: 'text-info',
   },
   action: {
-    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--success-soft,transparent)_45%,transparent)]`,
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--success-soft,color-mix(in_oklab,var(--success)_15%,transparent))_45%,transparent)]`,
     border: 'border-success/50',
     icon: 'text-success',
   },
@@ -49,7 +49,7 @@ export const NODE_KIND_STYLES: Record<
     icon: 'text-accent-ink',
   },
   delay: {
-    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--warning-soft,transparent)_45%,transparent)]`,
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--warning-soft,color-mix(in_oklab,var(--warning)_15%,transparent))_45%,transparent)]`,
     border: 'border-warning/50',
     icon: 'text-warning',
   },

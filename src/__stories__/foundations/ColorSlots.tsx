@@ -50,7 +50,10 @@ function Samples() {
         <div className={cn(tile, 'bg-selected font-semibold text-selected-foreground')}>Chosen</div>
       </Slot>
       <Slot names={['soft', 'soft-foreground']}>
-        <div className={cn(tile, 'bg-soft text-soft-foreground')}>Chosen card</div>
+        <div className="grid gap-1">
+          <div className={cn(tile, 'bg-soft text-foreground')}>Chosen card</div>
+          <div className={cn(tile, 'bg-soft text-soft-foreground')}>Icon tile</div>
+        </div>
       </Slot>
       <Slot names={['accent-ink']}>
         <div className={cn(tile, 'text-accent-ink')}>Accent</div>
