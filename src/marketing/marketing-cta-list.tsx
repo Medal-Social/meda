@@ -1,5 +1,6 @@
 'use client';
 
+import { ACTION } from '../lib/slot-classes.js';
 import type { MarketingCtaListProps } from './types.js';
 import { cx } from './utils.js';
 
@@ -7,7 +8,7 @@ const baseCtaClass =
   'inline-flex min-h-10 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 const ctaVariantClass = {
-  primary: 'bg-action text-action-foreground hover:opacity-90',
+  primary: ACTION,
   secondary:
     'border border-border bg-transparent text-foreground hover:bg-surface-highlight hover:text-foreground',
 };

@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react';
 import { type ComponentType, type ReactNode, useState } from 'react';
+import { CHOSEN_CARD } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { BookingFormat } from './format.js';
 import { renderLabel } from './internal/label-parts.js';
@@ -619,7 +620,7 @@ function SingleServiceScreen({
                 className={cn(
                   'rounded-full',
                   marked
-                    ? 'font-bold ring-2 ring-primary bg-primary/10 border-primary text-foreground'
+                    ? 'font-bold ring-2 ring-primary bg-soft border-primary text-foreground'
                     : 'font-normal',
                   classNames?.pill,
                   marked && classNames?.pillSelected
@@ -1035,7 +1036,7 @@ function SameAsLast({
         className={cn(
           'flex min-h-14 w-full items-baseline justify-between gap-4 rounded-lg border px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           selected
-            ? 'border-primary bg-primary/5 ring-2 ring-primary'
+            ? ['border-primary ring-2 ring-primary', CHOSEN_CARD]
             : 'border-primary/60 bg-card hover:border-primary',
           classNames?.card,
           selected && classNames?.cardSelected
@@ -1155,7 +1156,7 @@ export function DefaultServiceCard({
         className={cn(
           'flex min-h-12 w-full items-baseline justify-between gap-4 rounded-lg border px-4 py-3 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
           selected
-            ? 'border-primary bg-primary/5 font-semibold ring-2 ring-primary'
+            ? ['border-primary font-semibold ring-2 ring-primary', CHOSEN_CARD]
             : 'border-border bg-card hover:border-primary',
           className,
           selected && selectedClassName

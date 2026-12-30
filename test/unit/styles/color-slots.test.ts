@@ -4,6 +4,7 @@ import { ACTION, RAISED } from '../../../src/lib/slot-classes';
 import releasedNames from '../../fixtures/token-names-3.22.0.json';
 import {
   bridgeColors,
+  componentSource,
   contrast,
   defaultSlots,
   evaluate,
@@ -96,7 +97,7 @@ describe('colour slots', () => {
     expect(utilityColor('input', { ...slots, '--input-edge': '#123456' }).g).toBe(0x34);
   });
 
-  it.each(['success', 'warning', 'info', 'destructive'])(
+  it.each(['success', 'warning', 'info'])(
     'a site with only --%s still gets a soft tint and readable ink',
     (status) => {
       const site: Slots = { [`--${status}`]: '#0a6758' };
@@ -104,6 +105,14 @@ describe('colour slots', () => {
       expect(utilityColor(`${status}-soft`, site).a).toBeLessThan(0.2);
     }
   );
+
+  it('has a component behind every new slot, so setting one always does something', () => {
+    const source = componentSource();
+    const unused = semanticTokens
+      .filter(({ name }) => !releasedNames.includes(`--${name}`))
+      .filter(({ name }) => !new RegExp(`-${name}(?![\\w-])`).test(source));
+    expect(unused.map(({ name }) => name)).toEqual([]);
+  });
 
   it('documents every colour utility the bridge maps', () => {
     const documented = new Set(
@@ -147,16 +156,16 @@ const PAIRS: [ink: string, surface: string, min: number][] = [
       ['muted-foreground', surface, 4.5],
     ]
   ),
-  ...['success', 'warning', 'info', 'destructive'].flatMap((status): [string, string, number][] => [
+  ...['success', 'warning', 'info'].flatMap((status): [string, string, number][] => [
     [`${status}-text`, `${status}-soft`, 4.5],
     [`${status}-text`, 'card', 4.5],
+  ]),
+  ...['success', 'warning', 'info', 'destructive'].flatMap((status): [string, string, number][] => [
     [`${status}-foreground`, status, 4.5],
     [status, 'card', 3],
   ]),
   ['solid-foreground', 'success-solid', 4.5],
-  ['solid-foreground', 'destructive-solid', 4.5],
   ['success-solid', 'card', 3],
-  ['destructive-solid', 'card', 3],
 ];
 
 describe('slot registry', () => {

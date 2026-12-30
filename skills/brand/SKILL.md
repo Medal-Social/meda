@@ -131,13 +131,12 @@ Each ramp has 10 stops (50, 100–900).
 | `--warning` / `--warning-foreground` | `warning-600` / `neutral-950` | `warning-400` / `neutral-950` |
 | `--info` / `--info-foreground` | `info-600` / `neutral-50` | `info-400` / `neutral-950` |
 | `--danger` (alias for destructive) | `error-600` | `error-400` |
-
-| `--success-soft`, `--warning-soft`, `--info-soft`, `--destructive-soft` | the 100 step | 30 % of the 900 step |
-| `--success-text`, `--warning-text`, `--info-text`, `--destructive-text` | `700` (`warning-800`) | `400` |
-| `--success-solid` / `--destructive-solid` | `success-700` / `error-600` | the same |
+| `--success-soft`, `--warning-soft`, `--info-soft` | the 100 step | 30 % of the 900 step |
+| `--success-text`, `--warning-text`, `--info-text` | `700` (`warning-800`) | `400` |
+| `--success-solid` | `success-700` | the same |
 | `--solid-foreground` | white | white |
 
-Words take `-text`, on a card or on the matching `-soft`. The plain status color is for an icon, a dot or a line. A filled shape with a label takes `-solid` under `solid-foreground`.
+Words take `-text`, on a card or on the matching `-soft`. The plain status color is for an icon, a dot or a line. A filled success shape with a label takes `--success-solid` under `solid-foreground`.
 
 ### Optional slots (unset until a theme sets them)
 
@@ -147,7 +146,7 @@ Words take `-text`, on a card or on the matching `-soft`. The plain status color
 | `--action-hover`, `--action-hover-foreground` | The same, pointed at. Set both together | 90 % of `--action`; the same label |
 | `--fill`, `--fill-foreground`, `--fill-edge` | A control that is on | `--primary`, `--primary-foreground`, `--fill` |
 | `--selected`, `--selected-foreground` | A chosen place or option | The look the component had |
-| `--soft`, `--soft-foreground` | A quiet brand tint | 10 % `--primary`; `--primary` |
+| `--soft`, `--soft-foreground` | A quiet brand tint: a chosen card, an icon tile | 5 or 10 % `--primary`; `--primary` |
 | `--accent-ink` | The brand accent as text, icon or line | `--highlight-foreground` |
 | `--raised`, `--overlay-shadow` | A menu, a layer above a card; its edge and shadow in one value | `--popover`; a 1px edge and a small shadow |
 | `--input-edge`, `--input-fill` | The edge of a form control; the tint inside it | `--input` |

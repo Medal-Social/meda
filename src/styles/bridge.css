@@ -161,12 +161,6 @@
   --color-warning-text: var(--warning-text, var(--warning));
   --color-info-soft: var(--info-soft, color-mix(in oklab, var(--info) 15%, transparent));
   --color-info-text: var(--info-text, var(--info));
-  --color-destructive-soft: var(
-    --destructive-soft,
-    color-mix(in oklab, var(--destructive) 15%, transparent)
-  );
-  --color-destructive-text: var(--destructive-text, var(--destructive));
-  --color-destructive-solid: var(--destructive-solid, var(--destructive));
   --color-solid-foreground: var(--solid-foreground, #ffffff);
 
   /* Sidebar */

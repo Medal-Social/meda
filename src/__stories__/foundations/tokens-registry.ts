@@ -63,7 +63,7 @@ export const semanticTokens: SemanticToken[] = [
   {
     name: 'soft',
     group: 'shape',
-    description: 'A quiet brand tint, for a chosen card. Unset: 10 % primary.',
+    description: 'A quiet brand tint: a chosen card, an icon tile. Unset: 5 or 10 % primary.',
     fallback: 'color-mix(in oklab, var(--primary) 10%, transparent)',
   },
   {
@@ -161,13 +161,6 @@ export const semanticTokens: SemanticToken[] = [
   { name: 'info-soft', group: 'status', description: 'Info tint behind info-text.' },
   { name: 'info-text', group: 'status', description: 'Info as text, on a card or on info-soft.' },
   { name: 'danger', group: 'status', description: 'Older name of destructive.' },
-  { name: 'destructive-soft', group: 'status', description: 'Error tint behind destructive-text.' },
-  {
-    name: 'destructive-text',
-    group: 'status',
-    description: 'Error as text, on a card or on destructive-soft.',
-  },
-  { name: 'destructive-solid', group: 'status', description: 'Error fill under solid-foreground.' },
   { name: 'solid-foreground', group: 'status', description: 'Label on the solid fills. White.' },
   { name: 'sidebar', group: 'sidebar', description: 'Sidebar background.' },
   { name: 'sidebar-foreground', group: 'sidebar', description: 'Sidebar default text.' },

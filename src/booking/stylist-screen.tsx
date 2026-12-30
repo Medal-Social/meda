@@ -615,7 +615,7 @@ function ModeCard({
       className={cn(
         'flex min-h-16 flex-1 flex-col justify-center rounded-lg border px-5 py-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
         selected
-          ? 'border-primary bg-primary/10 font-semibold ring-2 ring-primary'
+          ? 'border-primary bg-soft font-semibold ring-2 ring-primary'
           : 'border-border bg-card hover:border-primary',
         classNames?.modeCard,
         selected && classNames?.modeCardSelected
@@ -679,7 +679,7 @@ export function DefaultStylistCard({
         md('md:w-full md:shrink md:flex-row md:gap-4 md:border md:px-5 md:py-4 md:text-left'),
         row ? 'h-32' : OPTION_HEIGHT,
         selected
-          ? cn('font-semibold', md('md:border-primary md:bg-primary/10 md:ring-2 md:ring-primary'))
+          ? cn('font-semibold', md('md:border-primary md:bg-soft md:ring-2 md:ring-primary'))
           : md('md:border-border md:bg-card md:hover:border-primary'),
         className,
         selected && selectedClassName

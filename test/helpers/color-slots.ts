@@ -4,7 +4,10 @@
 declare const require: (id: string) => unknown;
 declare const __dirname: string;
 
-const fs = require('node:fs') as { readFileSync(p: string, enc: string): string };
+const fs = require('node:fs') as {
+  readFileSync(p: string, enc: string): string;
+  readdirSync(p: string, options: { recursive: true }): string[];
+};
 const path = require('node:path') as { join(...parts: string[]): string };
 const read = (file: string) =>
   fs
@@ -14,6 +17,17 @@ const read = (file: string) =>
 export type Mode = 'light' | 'dark';
 export type Slots = Record<string, string>;
 export type Rgba = { r: number; g: number; b: number; a: number };
+
+/** All component code, without stories, tests or comments. */
+export function componentSource(): string {
+  const root = path.join(__dirname, '../../src');
+  return fs
+    .readdirSync(root, { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file) && !/stories|\.test\./.test(file))
+    .map((file) => fs.readFileSync(path.join(root, file), 'utf8'))
+    .join('\n')
+    .replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+}
 
 function declarations(body: string): Slots {
   const out: Slots = {};

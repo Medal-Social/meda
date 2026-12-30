@@ -122,9 +122,6 @@
   --destructive: var(--color-error-600);
   --destructive-foreground: var(--color-neutral-50);
   --destructive-bg: var(--color-error-50);
-  --destructive-soft: var(--color-error-100);
-  --destructive-text: var(--color-error-700);
-  --destructive-solid: var(--color-error-600);
   --danger: var(--color-error-600);
   --border: var(--color-neutral-200);
   --input: var(--color-neutral-200);
@@ -202,8 +199,6 @@
   --destructive: var(--color-error-400);
   --destructive-foreground: var(--color-neutral-950);
   --destructive-bg: var(--color-error-900);
-  --destructive-soft: color-mix(in oklab, var(--color-error-900) 30%, transparent);
-  --destructive-text: var(--color-error-400);
   --danger: var(--color-error-400);
   --border: var(--color-surface-border);
   --input: var(--color-surface-muted);

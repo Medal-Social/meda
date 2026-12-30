@@ -52,7 +52,7 @@ A theme is a set of slot values, one block per mode. Set it after meda's stylesh
 ```
 
 - **Pairs go together.** Set a surface and the ink on it in the same block: `--selected` with `--selected-foreground`, `--action-hover` with `--action-hover-foreground`.
-- **Status inks are slots too.** With meda's tokens loaded, a theme that sets `--success` or `--success-soft` also sets `--success-text`. The same goes for warning, info and destructive.
+- **Status inks are slots too.** With meda's tokens loaded, a theme that sets `--success` or `--success-soft` also sets `--success-text`. The same goes for warning and info.
 - **Unset slots keep the look meda had without them.** `--action` takes `--primary`, for example. [Foundations / Color](?path=/docs/foundations-color--docs) lists what each one takes.
 - **Read a slot through its utility** (`bg-action`) or with its fallback (`var(--action, var(--primary))`). A bare `var(--action)` is empty until a theme sets it.
 

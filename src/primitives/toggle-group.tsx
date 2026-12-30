@@ -257,7 +257,7 @@ function ToggleGroupItem({
       className={cn(
         'inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
         isOn
-          ? ['border-[var(--input-edge,var(--primary))]', SELECTED_SOLID]
+          ? ['border-[var(--input-edge,var(--selected,var(--primary)))]', SELECTED_SOLID]
           : 'border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground',
         SIZE_CLASSES[group.size],
         className

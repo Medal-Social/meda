@@ -30,7 +30,6 @@ const STATUSES = [
   ['Success', 'bg-success', 'bg-success-soft text-success-text', 'success'],
   ['Warning', 'bg-warning', 'bg-warning-soft text-warning-text', 'warning'],
   ['Info', 'bg-info', 'bg-info-soft text-info-text', 'info'],
-  ['Error', 'bg-destructive', 'bg-destructive-soft text-destructive-text', 'destructive'],
 ] as const;
 
 function Samples() {
@@ -70,10 +69,9 @@ function Samples() {
           </div>
         </Slot>
       ))}
-      <Slot names={['success-solid', 'destructive-solid', 'solid-foreground']}>
+      <Slot names={['success-solid', 'solid-foreground']}>
         <div className="grid gap-1">
           <div className={cn(tile, 'bg-success-solid text-solid-foreground')}>Approve</div>
-          <div className={cn(tile, 'bg-destructive-solid text-solid-foreground')}>Delete</div>
         </div>
       </Slot>
     </div>

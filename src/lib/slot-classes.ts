@@ -37,6 +37,9 @@ export const SELECTED_TINT_STRONG = `bg-[var(--selected,color-mix(in_oklab,var(-
 export const SELECTED_ACCENT =
   'bg-[var(--selected,var(--accent))] text-[var(--selected-foreground,var(--accent-foreground))]';
 
+/** A chosen card, on a lighter tint than `bg-soft` while no theme sets `--soft`. */
+export const CHOSEN_CARD = 'bg-[var(--soft,color-mix(in_oklab,var(--primary)_5%,transparent))]';
+
 /** Surface of a menu. */
 export const RAISED = 'bg-[var(--raised,var(--popover))]';
 

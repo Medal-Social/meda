@@ -44,7 +44,7 @@ export const NODE_KIND_STYLES: Record<
     icon: 'text-success',
   },
   condition: {
-    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--soft,transparent)_45%,transparent)]`,
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--soft,color-mix(in_oklab,var(--primary)_10%,transparent))_45%,transparent)]`,
     border: 'border-accent-ink/40',
     icon: 'text-accent-ink',
   },

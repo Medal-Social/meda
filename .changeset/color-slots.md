@@ -2,7 +2,7 @@
 '@medalsocial/meda': minor
 ---
 
-A theme can now change every color in meda's components. New slots cover the main button (`--action`, its label and its hover form), a control that is on (`--fill`), a chosen place or option (`--selected`), quiet brand tints (`--soft`), menus (`--raised`, `--overlay-shadow`), the edge and tint of form controls (`--input-edge`, `--input-fill`), the brand accent (`--accent-ink`) and three more forms of each status color (`-soft`, `-text`, `-solid`). Each one has a Tailwind utility, such as `bg-action`.
+A theme can now change every color in meda's components. New slots cover the main button (`--action`, its label and its hover form), a control that is on (`--fill`), a chosen place or option (`--selected`), quiet brand tints such as a chosen card (`--soft`), menus (`--raised`, `--overlay-shadow`), the edge and tint of form controls (`--input-edge`, `--input-fill`), the brand accent (`--accent-ink`) and more forms of the success, warning and info colors (`-soft`, `-text`, and `--success-solid`). Each one has a Tailwind utility, such as `bg-action`.
 
 Nothing to change in your app. Every existing token keeps its name, and an unset slot keeps the color meda used before. If your app already defines a variable with one of these names, meda's components now read it.
 
