@@ -26,7 +26,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '../../components/ui/drawer.js';
-import { SELECTED_TINT_SOFT } from '../../lib/slot-classes.js';
+import { SELECTED_TINT_SOFT } from '../../lib/shell-slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import { useMedaShell } from '../shell-provider.js';
 import { useTheme } from '../theme.js';

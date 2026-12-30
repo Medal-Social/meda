@@ -2,7 +2,7 @@
 
 import { Search } from 'lucide-react';
 import { type ComponentType, type ReactNode, useState } from 'react';
-import { CHOSEN_CARD } from '../lib/slot-classes.js';
+import { CHOSEN_CARD } from '../lib/booking-slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { BookingFormat } from './format.js';
 import { renderLabel } from './internal/label-parts.js';

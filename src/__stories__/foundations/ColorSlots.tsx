@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { RAISED_SHADOW } from '../../lib/slot-classes';
+import { RAISED_SHADOW } from '../../lib/shell-slot-classes';
 import { cn } from '../../lib/utils';
 import { semanticTokens } from './tokens-registry';
 

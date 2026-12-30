@@ -1,6 +1,6 @@
 'use client';
 
-import { ACTION } from '../lib/slot-classes.js';
+import { ACTION } from './internal/action.js';
 import type { MarketingCtaListProps } from './types.js';
 import { cx } from './utils.js';
 

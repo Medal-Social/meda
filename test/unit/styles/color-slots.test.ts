@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { semanticTokens, shellTokens } from '../../../src/__stories__/foundations/tokens-registry';
-import { ACTION, RAISED, RAISED_SHADOW } from '../../../src/lib/slot-classes';
+import { RAISED, RAISED_SHADOW } from '../../../src/lib/shell-slot-classes';
+import { ACTION } from '../../../src/lib/slot-classes';
 import { NODE_KIND_STYLES } from '../../../src/workflow-builder/internal/trigger-sentence';
 import type { WorkflowNodeKind } from '../../../src/workflow-builder/types';
 import releasedNames from '../../fixtures/token-names-3.22.0.json';
@@ -126,7 +127,9 @@ describe('colour slots', () => {
       `(?<![\\w-])(?:bg|text|border|ring)-(?:${added.join('|')})(?![\\w-])`,
       'g'
     );
-    const source = componentSource(/^(?:primitives|components\/ui)\/|^lib\/slot-classes/);
+    const source = componentSource(
+      /^(?:primitives|components\/ui)\/|^lib\/(?:shell-)?slot-classes/
+    );
     expect(source).toContain('--fill');
     expect(source.match(utility)).toBeNull();
   });
