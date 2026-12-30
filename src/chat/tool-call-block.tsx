@@ -21,12 +21,12 @@ export function ToolCallBlock({ call, className }: ToolCallBlockProps) {
   return (
     <div
       className={[
-        'mt-3 rounded-md border border-border border-l-2 border-l-amber-500 bg-card p-3 font-mono text-xs',
+        'mt-3 rounded-md border border-border border-l-2 border-l-warning bg-card p-3 font-mono text-xs',
         className ?? '',
       ].join(' ')}
     >
       <div className="mb-1.5 flex items-center gap-2 text-[11px]">
-        <Zap className="size-3 text-amber-500" />
+        <Zap className="size-3 text-warning" />
         <strong className="font-semibold text-foreground">{call.name}</strong>
         {call.latencyMs != null && (
           <span className="ml-auto tabular-nums text-muted-foreground">{call.latencyMs}ms</span>
@@ -38,10 +38,8 @@ export function ToolCallBlock({ call, className }: ToolCallBlockProps) {
             <span key={k}>
               {i > 0 && ', '}
               <span className="text-primary">{k}</span>: {''}
-              {/* emerald-700 instead of -500 so the 12px arg value passes
-                  WCAG AA (4.5:1) on bg-card. The -500 shade was chosen to
-                  echo the badge accent but failed contrast at this size. */}
-              <span className="text-emerald-700">{safeStringify(v)}</span>
+              {/* The `-text` ink, not `text-success`: 12px needs WCAG AA (4.5:1). */}
+              <span className="text-success-text">{safeStringify(v)}</span>
             </span>
           )
         )}

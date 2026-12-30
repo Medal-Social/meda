@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { cn } from '../../../src/lib/utils.js';
 import { resolveWorkflowIcon } from '../../../src/workflow-builder/internal/trigger-icons.js';
 import {
   getDefaultNodeSentence,
@@ -68,6 +69,12 @@ describe('NODE_KIND_STYLES', () => {
       expect(NODE_KIND_STYLES[kind]).toHaveProperty('icon');
     }
   });
+});
+
+it('fills every step with an opaque card, so nothing shows through a translucent tint', () => {
+  for (const { bg } of Object.values(NODE_KIND_STYLES)) {
+    expect(cn(bg).split(' ')).toContain('bg-card');
+  }
 });
 
 describe('NODE_WIDTH / NODE_HEIGHT', () => {

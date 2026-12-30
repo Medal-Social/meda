@@ -2,6 +2,7 @@
 
 import { Check, Minus, Plus } from 'lucide-react';
 import { type ComponentType, type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
+import { CHOSEN_CARD } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import {
   ADD_CHILD_SHEET_LABEL_KEYS,
@@ -788,7 +789,7 @@ function GuestChips({
             className={cn(
               'flex h-12 items-center justify-center rounded-full border text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
               pressed
-                ? 'border-primary bg-primary/10 font-bold ring-2 ring-primary'
+                ? 'border-primary bg-soft font-bold ring-2 ring-primary'
                 : 'border-border bg-card font-medium hover:border-primary',
               classNames?.chip,
               pressed && classNames?.chipSelected
@@ -808,7 +809,7 @@ function CheckCircle({ checked }: { checked: boolean }) {
       aria-hidden="true"
       className={cn(
         'flex size-6 shrink-0 items-center justify-center rounded-full border',
-        checked ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'
+        checked ? 'border-fill-edge bg-fill text-fill-foreground' : 'border-muted-foreground'
       )}
     >
       {checked && <Check className="size-4" />}
@@ -882,7 +883,7 @@ function CheckRow({
     <label
       className={cn(
         'flex w-full cursor-pointer items-center rounded-lg border text-left transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary',
-        checked ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary',
+        checked ? ['border-primary', CHOSEN_CARD] : 'border-border bg-card hover:border-primary',
         disabled && 'cursor-not-allowed opacity-50 hover:border-border',
         className,
         checked && selectedClassName

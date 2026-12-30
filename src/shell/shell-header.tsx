@@ -16,6 +16,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../components/ui/tooltip.js';
+import { SELECTED_TINT_STRONG } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { IconRailLabelVisibility } from './icon-rail.js';
 import { useMedaShell } from './shell-provider.js';
@@ -448,7 +449,7 @@ export function PanelToggle({ panelViews = [] }: PanelToggleProps = {}) {
               <span
                 className={cn(
                   'grid h-[26px] w-[26px] shrink-0 place-items-center rounded-[7px] transition-colors',
-                  active ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
+                  active ? SELECTED_TINT_STRONG : 'bg-muted text-muted-foreground'
                 )}
               >
                 {Icon != null ? <Icon size={16} aria-hidden="true" /> : null}

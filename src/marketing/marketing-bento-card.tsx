@@ -49,7 +49,7 @@ export function MarketingBentoCard({
       )}
     >
       {icon && (
-        <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="mb-4 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-soft text-soft-foreground">
           {icon}
         </div>
       )}

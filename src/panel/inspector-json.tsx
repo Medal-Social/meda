@@ -73,9 +73,9 @@ function tokenize(
 const KIND_CLASS: Record<Token['kind'], string> = {
   punct: 'text-muted-foreground',
   key: 'text-primary',
-  string: 'text-emerald-700',
-  number: 'text-amber-700',
-  literal: 'text-amber-700',
+  string: 'text-success-text',
+  number: 'text-warning-text',
+  literal: 'text-warning-text',
 };
 
 export function InspectorJSON({ data, indent = 2, className }: InspectorJSONProps) {

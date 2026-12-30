@@ -7,6 +7,7 @@ import {
   type VippsStartAction,
   type VippsStartState,
 } from '../../../src/booking/vipps-button.js';
+import { ACTION } from '../../../src/lib/slot-classes.js';
 
 /**
  * On success a real start action never answers — it navigates — so the only
@@ -37,12 +38,7 @@ describe('VippsButton', () => {
     const submitButton = button();
     expect(submitButton).toHaveAttribute('type', 'submit');
     // Bridge colours by default; a brand colour comes in through `classNames.button`.
-    expect(submitButton).toHaveClass(
-      'bg-primary',
-      'text-primary-foreground',
-      'rounded-full',
-      'w-full'
-    );
+    expect(submitButton).toHaveClass(...ACTION.split(' '), 'rounded-full', 'w-full');
     expect(submitButton.closest('form')).not.toBeNull();
     expect(screen.queryByText(labels['vipps.unavailable'])).not.toBeInTheDocument();
     expect(screen.queryByText(labels['vipps.throttled'])).not.toBeInTheDocument();

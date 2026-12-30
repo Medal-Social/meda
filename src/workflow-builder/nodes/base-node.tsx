@@ -20,7 +20,7 @@ export interface BaseWorkflowNodeProps {
 }
 
 const HANDLE_CLASS =
-  '!w-[11px] !h-[11px] !bg-neutral-400 dark:!bg-neutral-500 !border-2 !border-background !rounded-full';
+  '!w-[11px] !h-[11px] !bg-muted-foreground !border-2 !border-background !rounded-full';
 
 export function BaseWorkflowNode({
   kind,
@@ -61,7 +61,7 @@ export function BaseWorkflowNode({
             <p className="mt-0.5 truncate text-muted-foreground text-xs">{description}</p>
           ) : null}
           {warning ? (
-            <p className="mt-1 inline-flex max-w-full rounded-full bg-warning-100 px-2 py-0.5 font-medium text-[10px] text-warning-800 dark:bg-warning-900/30 dark:text-warning-300">
+            <p className="mt-1 inline-flex max-w-full rounded-full bg-warning-soft px-2 py-0.5 font-medium text-[10px] text-warning-text">
               {warning}
             </p>
           ) : null}

@@ -157,7 +157,7 @@ function TransportBtn({
       className={cn(
         'inline-flex size-6 items-center justify-center rounded',
         variant === 'primary'
-          ? 'bg-primary text-primary-foreground'
+          ? 'bg-action text-action-foreground'
           : 'text-muted-foreground hover:bg-muted hover:text-foreground'
       )}
     >

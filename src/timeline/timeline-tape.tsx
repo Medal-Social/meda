@@ -28,9 +28,10 @@ const DEFAULT_FUTURE_PAD_SEC = 300;
 const DEFAULT_PAST_SPAN_SEC = 6 * 60 * 60;
 
 function getSegmentColorClass(event: TimelineEvent): string {
-  if (event.isLive) return 'bg-success-600 shadow-[0_0_12px_rgba(16,185,129,0.5)]';
+  if (event.isLive)
+    return 'bg-success shadow-[0_0_12px_color-mix(in_oklab,var(--success)_50%,transparent)]';
   if (event.kind === 'error') return 'bg-destructive';
-  return 'bg-info-500 shadow-[0_0_8px_rgba(56,189,248,0.35)]';
+  return 'bg-info shadow-[0_0_8px_color-mix(in_oklab,var(--info)_35%,transparent)]';
 }
 
 /** Convert a unix-ms instant to canvas y (px). y=0 at canvas top. */

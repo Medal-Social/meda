@@ -1,6 +1,7 @@
 'use client';
 
 import { Monitor, Smartphone } from 'lucide-react';
+import { SELECTED_SOLID } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { DevicePreview } from './types.js';
 
@@ -34,9 +35,7 @@ export function ViewControls({
         onClick={() => onDeviceChange('desktop')}
         className={cn(
           'inline-flex h-9 w-10 items-center justify-center rounded',
-          device === 'desktop'
-            ? 'bg-primary text-primary-foreground'
-            : 'text-muted-foreground hover:bg-accent'
+          device === 'desktop' ? SELECTED_SOLID : 'text-muted-foreground hover:bg-accent'
         )}
       >
         <Monitor className="size-4" aria-hidden />
@@ -50,9 +49,7 @@ export function ViewControls({
         onClick={() => onDeviceChange('mobile')}
         className={cn(
           'inline-flex h-9 w-10 items-center justify-center rounded',
-          device === 'mobile'
-            ? 'bg-primary text-primary-foreground'
-            : 'text-muted-foreground hover:bg-accent'
+          device === 'mobile' ? SELECTED_SOLID : 'text-muted-foreground hover:bg-accent'
         )}
       >
         <Smartphone className="size-4" aria-hidden />

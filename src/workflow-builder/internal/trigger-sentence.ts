@@ -22,35 +22,41 @@ export function getDefaultNodeSentence(kind: WorkflowNodeKind, label?: string): 
   }
 }
 
-/** Tailwind class tokens per kind. Mapped to the meda token system. */
+const TINTED_CARD = 'bg-card bg-[image:linear-gradient(var(--step-tint),var(--step-tint))]';
+
+/**
+ * Tailwind class tokens per kind. The fill is the kind's soft tint at 45 %
+ * over a solid card. Two layers, not one mixed color: a soft tint can be
+ * translucent (it is in dark mode), and a step has to hide what is under it.
+ */
 export const NODE_KIND_STYLES: Record<
   WorkflowNodeKind,
   { bg: string; border: string; icon: string }
 > = {
   trigger: {
-    bg: 'bg-info-50 dark:bg-info-950/40',
-    border: 'border-info-300 dark:border-info-700',
-    icon: 'text-info-600 dark:text-info-400',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--info-soft,color-mix(in_oklab,var(--info)_15%,transparent))_45%,transparent)]`,
+    border: 'border-info/50',
+    icon: 'text-info',
   },
   action: {
-    bg: 'bg-success-50 dark:bg-success-950/40',
-    border: 'border-success-300 dark:border-success-700',
-    icon: 'text-success-600 dark:text-success-400',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--success-soft,color-mix(in_oklab,var(--success)_15%,transparent))_45%,transparent)]`,
+    border: 'border-success/50',
+    icon: 'text-success',
   },
   condition: {
-    bg: 'bg-brand-50 dark:bg-brand-950/40',
-    border: 'border-brand-300 dark:border-brand-700',
-    icon: 'text-brand-600 dark:text-brand-400',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--soft,color-mix(in_oklab,var(--primary)_10%,transparent))_45%,transparent)]`,
+    border: 'border-accent-ink/40',
+    icon: 'text-accent-ink',
   },
   delay: {
-    bg: 'bg-warning-50 dark:bg-warning-950/40',
-    border: 'border-warning-300 dark:border-warning-700',
-    icon: 'text-warning-600 dark:text-warning-400',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--warning-soft,color-mix(in_oklab,var(--warning)_15%,transparent))_45%,transparent)]`,
+    border: 'border-warning/50',
+    icon: 'text-warning',
   },
   end: {
-    bg: 'bg-neutral-50 dark:bg-neutral-900/40',
-    border: 'border-neutral-300 dark:border-neutral-600',
-    icon: 'text-neutral-600 dark:text-neutral-400',
+    bg: 'bg-card',
+    border: 'border-muted-foreground/40',
+    icon: 'text-muted-foreground',
   },
 };
 

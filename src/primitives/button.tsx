@@ -3,6 +3,7 @@
 import { LoaderCircle } from 'lucide-react';
 import type { ButtonHTMLAttributes, ComponentProps, MouseEvent, ReactNode } from 'react';
 import { type RenderElement, renderElement } from '../lib/render-element.js';
+import { ACTION } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'outline';
@@ -26,9 +27,11 @@ export interface ButtonProps extends ComponentProps<'button'> {
 }
 
 // Semantic tokens only, so a consumer's own `--primary` / `--secondary` /
-// `--accent` re-theme the button without touching meda.
+// `--accent` re-theme the button without touching meda. The main button reads
+// `--action`, which is `--primary` until a theme sets it. See ACTION for its
+// hover label.
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  primary: ACTION,
   secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
   ghost: 'text-foreground hover:bg-accent hover:text-accent-foreground',
   outline:

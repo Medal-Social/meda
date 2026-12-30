@@ -16,7 +16,11 @@
  * define, silently dropping the page to the UA serif. base.css maps them.
  */
 
-@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
+/* `data-theme="dark"` is the signal from before `data-mode`. With `data-mode`
+   present, `data-theme` is only the name of a theme. */
+@custom-variant dark (
+  &:is(.dark *, [data-mode="dark"] *, [data-theme="dark"]:where(:not([data-mode])) *)
+);
 
 @theme inline {
   /* Color primitives — exposed as Tailwind color scales */
@@ -113,8 +117,32 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
-  --color-input: var(--input);
+  --color-input: var(--input-edge, var(--input));
+  --color-input-fill: var(--input-fill, var(--input));
   --color-ring: var(--ring);
+
+  /* Slots a theme may leave unset: each falls back to the slot meda used before
+     it existed, where it is used, so a scoped theme is followed too. */
+  --color-raised: var(--raised, var(--popover));
+  --color-fill: var(--fill, var(--primary));
+  --color-fill-foreground: var(--fill-foreground, var(--primary-foreground));
+  --color-fill-edge: var(--fill-edge, var(--fill, var(--primary)));
+  --color-accent-ink: var(--accent-ink, var(--highlight-foreground, var(--primary)));
+  --color-highlight-foreground: var(--highlight-foreground, var(--primary));
+  --color-soft: var(--soft, color-mix(in oklab, var(--primary) 10%, transparent));
+  --color-soft-foreground: var(--soft-foreground, var(--primary));
+  --color-selected: var(--selected, var(--accent));
+  --color-selected-foreground: var(--selected-foreground, var(--accent-foreground));
+  --color-action: var(--action, var(--primary));
+  --color-action-foreground: var(--action-foreground, var(--primary-foreground));
+  --color-action-hover: var(
+    --action-hover,
+    color-mix(in oklab, var(--action, var(--primary)) 90%, transparent)
+  );
+  --color-action-hover-foreground: var(
+    --action-hover-foreground,
+    var(--action-foreground, var(--primary-foreground))
+  );
 
   /* Status semantic */
   --color-success: var(--success);
@@ -124,6 +152,16 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-danger: var(--danger);
+
+  /* Status, soft / ink on it / solid */
+  --color-success-soft: var(--success-soft, color-mix(in oklab, var(--success) 15%, transparent));
+  --color-success-text: var(--success-text, var(--success));
+  --color-success-solid: var(--success-solid, var(--success));
+  --color-warning-soft: var(--warning-soft, color-mix(in oklab, var(--warning) 15%, transparent));
+  --color-warning-text: var(--warning-text, var(--warning));
+  --color-info-soft: var(--info-soft, color-mix(in oklab, var(--info) 15%, transparent));
+  --color-info-text: var(--info-text, var(--info));
+  --color-solid-foreground: var(--solid-foreground, #ffffff);
 
   /* Sidebar */
   --color-sidebar: var(--sidebar);

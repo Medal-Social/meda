@@ -112,10 +112,10 @@ export function TimelineRail({
       {/* Status row */}
       <div className="flex items-center gap-2 border-b border-border px-3.5 pb-2.5 text-[11px] tabular-nums text-muted-foreground">
         {liveCount > 0 && (
-          // text-success-700 for the 11px label so it clears WCAG AA on
-          // the white card; the dot keeps the lighter -600 accent.
-          <span className="inline-flex items-center gap-1.5 font-semibold text-success-700">
-            <span className="size-1.5 animate-pulse rounded-full bg-success shadow-[0_0_0_3px_rgba(16,185,129,0.18)]" />
+          // The `-text` ink so the 11px label clears WCAG AA on a card; the
+          // dot keeps the plain status color.
+          <span className="inline-flex items-center gap-1.5 font-semibold text-success-text">
+            <span className="size-1.5 animate-pulse rounded-full bg-success shadow-[0_0_0_3px_color-mix(in_oklab,var(--success)_18%,transparent)]" />
             {liveCount} live
           </span>
         )}
@@ -145,9 +145,9 @@ export function TimelineRail({
         <button
           type="button"
           onClick={jumpToLive}
-          // bg-success-700/-800 (vs. -600/-700) so 11px white text clears
-          // WCAG AA on hover and at rest.
-          className="absolute right-3 top-32 z-20 inline-flex items-center gap-1.5 rounded-full bg-success-700 px-3 py-1 text-[11px] font-semibold text-white shadow-md hover:bg-success-800"
+          // The solid fill, darker on hover, so the 11px label clears WCAG AA
+          // in both states.
+          className="absolute right-3 top-32 z-20 inline-flex items-center gap-1.5 rounded-full bg-success-solid px-3 py-1 text-[11px] font-semibold text-solid-foreground shadow-md hover:bg-[color-mix(in_oklab,var(--success-solid,var(--success))_85%,black)]"
         >
           Jump to live
         </button>
@@ -190,7 +190,7 @@ function ZoomTrack({ value, min, max }: { value: number; min: number; max: numbe
       className="relative h-1 flex-1 rounded-sm bg-muted"
     >
       <span
-        className="absolute -top-[3px] size-2.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_0_4px_rgba(137,117,255,0.18)]"
+        className="absolute -top-[3px] size-2.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_0_4px_color-mix(in_oklab,var(--primary)_18%,transparent)]"
         style={{ left: `${pct}%` }}
       />
     </div>

@@ -174,7 +174,12 @@ describe('MobileDock', () => {
     // …and the brand disc is kept, ringed rather than recoloured.
     const disc = container.querySelector(BRAND_DISC);
     expect(disc?.className).toContain('ring-2');
-    expect(disc?.className).toContain('bg-[var(--color-brand-600)]');
+    // The class hosts match on, and the slot that paints over it.
+    expect(disc).toHaveClass(
+      'bg-[var(--color-brand-600)]',
+      '[&]:bg-[var(--fill,var(--color-brand-600))]'
+    );
+    expect(disc).toHaveAttribute('data-slot', 'mobile-dock-brand');
     unmount();
 
     // An inactive brand slot keeps the muted label and an unringed disc.

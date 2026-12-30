@@ -18,6 +18,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { AnchorHTMLAttributes, ReactNode, PointerEvent as ReactPointerEvent } from 'react';
 import { Fragment, useId, useRef, useState } from 'react';
+import { SELECTED_TINT } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { useMedaShell } from './shell-provider.js';
 import type {
@@ -150,8 +151,8 @@ function ContextRailSeam({ railId, currentWidth, onResize, onCommit }: ContextRa
         className={cn(
           'pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 transition-[background-color,box-shadow] duration-150',
           collapsed ? 'bg-shell-border' : 'bg-transparent',
-          'group-hover/seam:bg-[var(--color-brand-400)] group-hover/seam:shadow-[0_0_14px_-1px_var(--color-brand-400)]',
-          'group-focus-visible/seam:bg-[var(--color-brand-400)] group-focus-visible/seam:shadow-[0_0_14px_-1px_var(--color-brand-400)]'
+          'group-hover/seam:bg-[var(--accent-ink,var(--color-brand-400))] group-hover/seam:shadow-[0_0_14px_-1px_var(--accent-ink,var(--color-brand-400))]',
+          'group-focus-visible/seam:bg-[var(--accent-ink,var(--color-brand-400))] group-focus-visible/seam:shadow-[0_0_14px_-1px_var(--accent-ink,var(--color-brand-400))]'
         )}
       />
       {/* grip pill — collapse/expand; stops propagation so grabbing it never starts a resize drag */}
@@ -164,13 +165,13 @@ function ContextRailSeam({ railId, currentWidth, onResize, onCommit }: ContextRa
         aria-controls={railId}
         data-testid="context-rail-toggle"
         className={cn(
-          'absolute top-1/2 left-1/2 grid h-12 w-[21px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-card text-[var(--color-brand-400)]',
-          'border-[color-mix(in_oklab,var(--color-brand-400)_26%,transparent)]',
+          'absolute top-1/2 left-1/2 grid h-12 w-[21px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border bg-card text-[var(--accent-ink,var(--color-brand-400))]',
+          'border-[color-mix(in_oklab,var(--accent-ink,var(--color-brand-400))_26%,transparent)]',
           'transition-[opacity,transform,box-shadow,border-color] duration-150',
           collapsed ? 'scale-90' : 'scale-[.82]',
           reveal,
-          'group-hover/seam:scale-100 group-hover/seam:border-[var(--color-brand-400)] group-hover/seam:opacity-100 group-hover/seam:shadow-[0_6px_18px_-4px_color-mix(in_oklab,var(--color-brand-400)_65%,transparent)]',
-          'focus-visible:scale-100 focus-visible:border-[var(--color-brand-400)] focus-visible:opacity-100 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-brand-400)_35%,transparent)]'
+          'group-hover/seam:scale-100 group-hover/seam:border-[var(--accent-ink,var(--color-brand-400))] group-hover/seam:opacity-100 group-hover/seam:shadow-[0_6px_18px_-4px_color-mix(in_oklab,var(--accent-ink,var(--color-brand-400))_65%,transparent)]',
+          'focus-visible:scale-100 focus-visible:border-[var(--accent-ink,var(--color-brand-400))] focus-visible:opacity-100 focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-ink,var(--color-brand-400))_35%,transparent)]'
         )}
       >
         <Icon size={14} aria-hidden />
@@ -294,7 +295,7 @@ export function ContextRail({
                 const klass = cn(
                   'flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors',
                   isActive
-                    ? 'bg-primary/10 text-primary'
+                    ? SELECTED_TINT
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 );
                 const IconComp = item.icon;

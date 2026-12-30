@@ -10,7 +10,8 @@ Meda's color system has three layers. Layer 0 primitives are constant; Layer 1 s
 ## When to use which
 
 - Use semantic tokens such as `bg-card`, `text-foreground`, and `border-border` for product UI.
-- Use primitive ramps only when the exact stop matters, such as brand moments or chart series.
+- Inside meda, paint with a slot, never a ramp stop: no theme can change `bg-success-100` or `text-white`. `pnpm lint:tokens` rejects them. Where a fixed color is right, give the reason beside it: `fixed-color-ok: <reason>`.
+- In your own app, use primitive ramps only when the exact stop matters, such as brand moments or chart series.
 - Avoid raw hex values in component code.
 
 ## Layer 0: Primitives
@@ -32,7 +33,17 @@ The brand ramp is the spine of the system. Every ramp uses the same stop convent
   <SemanticTokenTable group="shape" />
 </div>
 
+## Layer 1: Main button and "on" controls
+
+A slot with "Unset" in its description has no value of its own until a theme sets it. See them together under [Foundations / Color slots](?path=/story/foundations-color-slots--overview).
+
+<div style={{ marginTop: '24px' }}>
+  <SemanticTokenTable group="action" />
+</div>
+
 ## Layer 1: Status
+
+Success, warning and info have three forms: the plain color for an icon, dot or line; `-text` for words; and `-soft` for the tint behind them. Success also has `-solid`, a fill under a `solid-foreground` label. Destructive has the plain color only.
 
 <div style={{ marginTop: '24px' }}>
   <SemanticTokenTable group="status" />

@@ -29,8 +29,12 @@ export const colorPrimitives = {
 
 export type SemanticToken = {
   name: string;
-  group: 'shape' | 'status' | 'sidebar' | 'chart' | 'text';
+  group: 'shape' | 'action' | 'status' | 'sidebar' | 'chart' | 'text';
   description: string;
+  /** What an optional slot paints while nothing sets it, as bridge.css has it. */
+  fallback?: string;
+  /** A `box-shadow` value, not a color. */
+  shadow?: true;
 };
 
 export const semanticTokens: SemanticToken[] = [
@@ -40,6 +44,47 @@ export const semanticTokens: SemanticToken[] = [
   { name: 'card-foreground', group: 'shape', description: 'Text on card surfaces.' },
   { name: 'popover', group: 'shape', description: 'Floating menu surface.' },
   { name: 'popover-foreground', group: 'shape', description: 'Text on popovers.' },
+  {
+    name: 'raised',
+    group: 'shape',
+    description: 'A menu, a layer above a card. Unset: popover.',
+    fallback: 'var(--popover)',
+  },
+  {
+    name: 'overlay-shadow',
+    group: 'shape',
+    shadow: true,
+    description:
+      'Edge and shadow of a menu, in one box-shadow value. It replaces both, so include the edge (0 0 0 1px …). Unset: a 1px edge and a small shadow.',
+    fallback:
+      '0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 4px 6px -1px rgb(0 0 0/0.1), 0 2px 4px -2px rgb(0 0 0/0.1)',
+  },
+  {
+    name: 'selected',
+    group: 'shape',
+    description: 'A chosen place or option, neutral. Unset: accent, or the look the component had.',
+    fallback: 'var(--accent)',
+  },
+  {
+    name: 'selected-foreground',
+    group: 'shape',
+    description: 'Text on selected.',
+    fallback: 'var(--accent-foreground)',
+  },
+  {
+    name: 'soft',
+    group: 'shape',
+    description:
+      'A quiet brand tint: a chosen card, an icon tile. Keep ordinary text readable on it. Unset: 5 or 10 % primary.',
+    fallback: 'color-mix(in oklab, var(--primary) 10%, transparent)',
+  },
+  {
+    name: 'soft-foreground',
+    group: 'shape',
+    description:
+      'Brand ink on soft, as in an icon tile. Ordinary text there stays foreground. Unset: primary.',
+    fallback: 'var(--primary)',
+  },
   { name: 'primary', group: 'shape', description: 'Primary action and brand emphasis.' },
   { name: 'primary-foreground', group: 'shape', description: 'Text on primary surfaces.' },
   { name: 'secondary', group: 'shape', description: 'Secondary action surface.' },
@@ -52,15 +97,90 @@ export const semanticTokens: SemanticToken[] = [
   { name: 'destructive-foreground', group: 'shape', description: 'Text on destructive surfaces.' },
   { name: 'border', group: 'shape', description: 'Default border for cards and inputs.' },
   { name: 'input', group: 'shape', description: 'Input field border.' },
+  {
+    name: 'input-edge',
+    group: 'shape',
+    description: 'The edge of a form control. A theme should give it 3:1. Unset: input.',
+    fallback: 'var(--input)',
+  },
+  {
+    name: 'input-fill',
+    group: 'shape',
+    description: 'The tint inside a form control. Unset: input.',
+    fallback: 'var(--input)',
+  },
   { name: 'ring', group: 'shape', description: 'Focus-visible ring color.' },
-  { name: 'success', group: 'status', description: 'Success state surface.' },
-  { name: 'warning', group: 'status', description: 'Warning state surface.' },
-  { name: 'info', group: 'status', description: 'Info state surface.' },
-  { name: 'danger', group: 'status', description: 'Danger state surface.' },
+  {
+    name: 'fill',
+    group: 'action',
+    description: 'A control that is on: a ticked box, a switch. Unset: primary.',
+    fallback: 'var(--primary)',
+  },
+  {
+    name: 'fill-foreground',
+    group: 'action',
+    description: 'The mark on fill. Unset: primary-foreground.',
+    fallback: 'var(--primary-foreground)',
+  },
+  {
+    name: 'fill-edge',
+    group: 'action',
+    description: 'The edge of fill, lighter where fill is under 3:1. Unset: fill.',
+    fallback: 'var(--fill, var(--primary))',
+  },
+  {
+    name: 'action',
+    group: 'action',
+    description: 'The main button. Unset: primary.',
+    fallback: 'var(--primary)',
+  },
+  {
+    name: 'action-foreground',
+    group: 'action',
+    description: 'Label of the main button. Unset: primary-foreground.',
+    fallback: 'var(--primary-foreground)',
+  },
+  {
+    name: 'action-hover',
+    group: 'action',
+    description: 'The main button, pointed at. Unset: 90 % action.',
+    fallback: 'color-mix(in oklab, var(--action, var(--primary)) 90%, transparent)',
+  },
+  {
+    name: 'action-hover-foreground',
+    group: 'action',
+    description: 'Its label then. Set it together with action-hover.',
+    fallback: 'var(--action-foreground, var(--primary-foreground))',
+  },
+  { name: 'success', group: 'status', description: 'Success as an icon, dot or line.' },
+  { name: 'success-foreground', group: 'status', description: 'Text on success.' },
+  { name: 'success-soft', group: 'status', description: 'Success tint behind success-text.' },
+  {
+    name: 'success-text',
+    group: 'status',
+    description: 'Success as text, on a card or on success-soft.',
+  },
+  { name: 'success-solid', group: 'status', description: 'Success fill under solid-foreground.' },
+  { name: 'warning', group: 'status', description: 'Warning as an icon, dot or line.' },
+  { name: 'warning-foreground', group: 'status', description: 'Text on warning.' },
+  { name: 'warning-soft', group: 'status', description: 'Warning tint behind warning-text.' },
+  {
+    name: 'warning-text',
+    group: 'status',
+    description: 'Warning as text, on a card or on warning-soft.',
+  },
+  { name: 'info', group: 'status', description: 'Info as an icon, dot or line.' },
+  { name: 'info-foreground', group: 'status', description: 'Text on info.' },
+  { name: 'info-soft', group: 'status', description: 'Info tint behind info-text.' },
+  { name: 'info-text', group: 'status', description: 'Info as text, on a card or on info-soft.' },
+  { name: 'danger', group: 'status', description: 'Older name of destructive.' },
+  { name: 'solid-foreground', group: 'status', description: 'Label on the solid fills. White.' },
   { name: 'sidebar', group: 'sidebar', description: 'Sidebar background.' },
   { name: 'sidebar-foreground', group: 'sidebar', description: 'Sidebar default text.' },
   { name: 'sidebar-primary', group: 'sidebar', description: 'Active sidebar item.' },
+  { name: 'sidebar-primary-foreground', group: 'sidebar', description: 'Text on sidebar-primary.' },
   { name: 'sidebar-accent', group: 'sidebar', description: 'Sidebar hover accent.' },
+  { name: 'sidebar-accent-foreground', group: 'sidebar', description: 'Text on sidebar-accent.' },
   { name: 'sidebar-border', group: 'sidebar', description: 'Sidebar divider.' },
   { name: 'sidebar-ring', group: 'sidebar', description: 'Sidebar focus ring.' },
   { name: 'chart-1', group: 'chart', description: 'Chart series 1.' },
@@ -73,6 +193,12 @@ export const semanticTokens: SemanticToken[] = [
   { name: 'text-muted', group: 'text', description: 'Muted metadata text.' },
   { name: 'text-link', group: 'text', description: 'Link text color.' },
   { name: 'highlight-foreground', group: 'text', description: 'Highlighted text.' },
+  {
+    name: 'accent-ink',
+    group: 'text',
+    description: 'The brand accent as text, icon or line. Unset: highlight-foreground.',
+    fallback: 'var(--highlight-foreground, var(--primary))',
+  },
 ];
 
 export type ShellToken = { name: string; description: string };

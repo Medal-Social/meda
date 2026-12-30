@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Pause, Play, Save } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { ACTION } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import {
   defaultWorkflowBuilderLabels,
@@ -11,8 +12,8 @@ import {
 
 const STATUS_CLASSES: Record<WorkflowStatus, string> = {
   draft: 'bg-muted text-muted-foreground',
-  active: 'bg-success-100 text-success-700 dark:bg-success-900/30 dark:text-success-400',
-  paused: 'bg-warning-100 text-warning-700 dark:bg-warning-900/30 dark:text-warning-400',
+  active: 'bg-success-soft text-success-text',
+  paused: 'bg-warning-soft text-warning-text',
 };
 
 const STATUS_TEXT: Record<WorkflowStatus, string> = {
@@ -125,7 +126,10 @@ export function WorkflowHeader({
               type="button"
               onClick={onSave}
               disabled={isSaving}
-              className="inline-flex h-9 min-h-9 items-center gap-1.5 rounded-md bg-primary px-3 font-medium text-primary-foreground text-sm transition-colors hover:bg-primary/90 disabled:opacity-50"
+              className={cn(
+                'inline-flex h-9 min-h-9 items-center gap-1.5 rounded-md px-3 font-medium text-sm transition-colors disabled:opacity-50',
+                ACTION
+              )}
             >
               <Save className="h-3.5 w-3.5" aria-hidden />
               {isSaving ? resolvedLabels.saving : resolvedLabels.saveAction}

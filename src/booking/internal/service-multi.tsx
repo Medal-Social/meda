@@ -2,6 +2,7 @@
 
 import { Check } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { CHOSEN_CARD } from '../../lib/slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import type { BookingFormat } from '../format.js';
 import { labelText } from '../labels.js';
@@ -98,7 +99,7 @@ export function PersonTabs({
             className={cn(
               'inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
               selected
-                ? 'border-primary bg-primary/10 font-bold text-foreground ring-2 ring-primary'
+                ? 'border-primary bg-soft font-bold text-foreground ring-2 ring-primary'
                 : 'border-primary/35 font-normal text-primary hover:border-primary hover:bg-primary/5',
               classNames?.tab,
               selected && classNames?.tabSelected
@@ -210,7 +211,7 @@ export function MultiServiceCard({
     <label
       className={cn(
         'flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-lg border px-5 py-4 text-left transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary',
-        selected ? 'border-primary bg-primary/5' : 'border-border bg-card hover:border-primary',
+        selected ? ['border-primary', CHOSEN_CARD] : 'border-border bg-card hover:border-primary',
         className,
         selected && selectedClassName
       )}
@@ -233,7 +234,7 @@ export function MultiServiceCard({
         className={cn(
           'flex size-6 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] transition-colors',
           // The empty box needs 3:1 against the card to be seen at all.
-          selected ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground'
+          selected ? 'border-fill-edge bg-fill text-fill-foreground' : 'border-muted-foreground'
         )}
       >
         {selected && <Check className="size-4" />}

@@ -23,13 +23,12 @@ export function TurnCard({ turn, startedAtRef, tz, onPlay, className }: TurnCard
   const label = turn.speakerLabel ?? SPEAKER_LABEL[turn.speaker];
   const offset = turn.startedAt - startedAtRef;
 
-  // amber-700 (not -500) for the 11px system speaker label so it clears
-  // WCAG AA (4.5:1) against the card background.
+  // The `-text` ink for the 11px system label, so it clears WCAG AA on a card.
   let speakerColor: string;
   if (turn.speaker === 'assistant') {
     speakerColor = 'text-primary';
   } else if (turn.speaker === 'system') {
-    speakerColor = 'text-amber-700';
+    speakerColor = 'text-warning-text';
   } else {
     speakerColor = 'text-foreground';
   }
