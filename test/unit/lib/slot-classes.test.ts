@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHOSEN_CARD } from '../../../src/booking/internal/chosen-card';
+import { CHOSEN_CARD } from '../../../src/lib/booking-slot-classes';
 import * as shellSlotClasses from '../../../src/lib/shell-slot-classes';
 import * as slotClasses from '../../../src/lib/slot-classes';
 import { cn } from '../../../src/lib/utils';

@@ -101,7 +101,11 @@ describe('lean stylesheet entry points', () => {
   });
 
   it('booking.css scans only the booking screens output', () => {
-    expect(sourcesOf('booking.css')).toEqual(['../booking/**/*.js', SLOT_CLASSES]);
+    expect(sourcesOf('booking.css')).toEqual([
+      '../booking/**/*.js',
+      SLOT_CLASSES,
+      '../lib/booking-slot-classes.js',
+    ]);
     expect(code('booking.css')).not.toContain('@import');
     expect(exportTarget('./booking/styles.css')).toBe('./dist/styles/booking.css');
   });
