@@ -57,7 +57,7 @@ export function Checkbox({
         }}
         className={cn(
           // Same focus / invalid treatment as Input, so the two sit together.
-          'peer size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-input bg-background transition-colors outline-none checked:border-primary checked:bg-primary focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 disabled:cursor-not-allowed disabled:opacity-50',
+          'peer size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-input bg-background transition-colors outline-none checked:border-[color:var(--fill-edge,var(--fill,var(--primary)))] checked:bg-[var(--fill,var(--primary))] focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/30 disabled:cursor-not-allowed disabled:opacity-50',
           className
         )}
         {...props}
@@ -65,7 +65,7 @@ export function Checkbox({
       <Check
         aria-hidden="true"
         data-slot="checkbox-indicator"
-        className="pointer-events-none absolute inset-0 m-auto size-3.5 text-primary-foreground opacity-0 peer-checked:opacity-100"
+        className="pointer-events-none absolute inset-0 m-auto size-3.5 text-[color:var(--fill-foreground,var(--primary-foreground))] opacity-0 peer-checked:opacity-100"
       />
     </span>
   );

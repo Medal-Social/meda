@@ -71,7 +71,7 @@ const preview: Preview = {
     withThemeByDataAttribute({
       themes: { light: 'light', dark: 'dark' },
       defaultTheme: 'light',
-      attributeName: 'data-theme',
+      attributeName: 'data-mode',
     }),
   ],
 };

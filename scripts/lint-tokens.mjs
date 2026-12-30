@@ -1,8 +1,9 @@
 /**
  * lint-tokens.mjs
  *
- * Scans src/shell and src/booking source files (excluding tests and stories)
- * for token-architecture violations:
+ * Scans src (excluding tests and stories) for colors no theme can change
+ * (rules and exceptions: lib/color-rules.mjs), and src/shell and src/booking for
+ * more token-architecture violations:
  *
  *   1. Hard-coded hex literals  (#rgb / #rrggbb / #rrggbbaa)
  *   2. Legacy --meda-* custom property references  (var(--meda-…))
@@ -19,6 +20,7 @@
 import { glob, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { findFixedColors } from './lib/color-rules.mjs';
 
 const HEX_REGEX = /#[0-9a-fA-F]{3,8}\b/g;
 const MEDA_VAR_REGEX = /var\(--meda-[a-zA-Z0-9-]+\)/g;
@@ -58,6 +60,13 @@ files.sort();
 
 /** @type {{ file: string; line: number; col: number; kind: string; match: string }[]} */
 const violations = [];
+
+for await (const entry of glob('src/**/*.{ts,tsx}', { cwd: packageRoot })) {
+  if (/\.(test|stories)\.(ts|tsx)$/.test(entry) || entry.includes('__stories__')) continue;
+  // The booking rules below already cover the palette there, without exceptions.
+  if (entry.startsWith('src/booking/')) continue;
+  violations.push(...findFixedColors(entry, await readFile(resolve(packageRoot, entry), 'utf-8')));
+}
 
 for (const filePath of files) {
   const src = await readFile(filePath, 'utf-8');
@@ -121,7 +130,11 @@ for (const v of violations) {
   console.error(`  ${v.file}:${v.line}:${v.col}  [${v.kind}]  ${v.match}`);
 }
 console.error(
-  '\nFix: replace hex literals with semantic token variables (e.g. var(--color-brand-500)).'
+  '\nFix: paint with a slot (bg-success-soft, text-success-text, bg-fill, …; src/styles/bridge.css),'
+);
+console.error('     or give the reason beside a color that must stay: fixed-color-ok: <reason>.');
+console.error(
+  '     Replace hex literals with semantic token variables (e.g. var(--color-brand-500)).'
 );
 console.error('     Replace var(--meda-*) with canonical var(--color-*) / var(--radius-*) / etc.');
 console.error(

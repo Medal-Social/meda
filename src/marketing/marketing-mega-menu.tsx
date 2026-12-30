@@ -28,7 +28,7 @@ export function MarketingMegaMenu({
             <li key={f.id}>
               <a href={f.href} className="flex items-start gap-3 rounded-xl p-3 hover:bg-muted/40">
                 {f.icon && (
-                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <span className="mt-0.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-soft text-soft-foreground">
                     {f.icon}
                   </span>
                 )}

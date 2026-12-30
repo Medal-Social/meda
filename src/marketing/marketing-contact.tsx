@@ -14,7 +14,7 @@ interface InfoRowProps {
 function InfoRow({ icon: Icon, label, children }: InfoRowProps) {
   return (
     <div className="flex items-start gap-3">
-      <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
+      <span className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-soft text-soft-foreground">
         <Icon className="size-4" aria-hidden />
       </span>
       <div className="min-w-0">

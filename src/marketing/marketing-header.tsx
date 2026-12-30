@@ -1,6 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
+import { ACTION } from '../lib/slot-classes.js';
 import { MarketingNavItem } from './marketing-nav-item.js';
 import type { MarketingHeaderProps } from './types.js';
 import { cx } from './utils.js';
@@ -9,16 +10,15 @@ const DEFAULT_SIGN_IN = '/sign-in';
 const DEFAULT_SIGN_UP = '/sign-up';
 const DEFAULT_APP = '/app';
 
+const CTA = `inline-flex items-center rounded-full px-4 py-1.5 text-sm font-medium ${ACTION}`;
+
 function DefaultLoggedOut({ signInHref, signUpHref }: { signInHref: string; signUpHref: string }) {
   return (
     <>
       <a href={signInHref} className="text-sm text-foreground/80 hover:text-foreground">
         Sign in
       </a>
-      <a
-        href={signUpHref}
-        className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-      >
+      <a href={signUpHref} className={CTA}>
         Start free
       </a>
     </>
@@ -27,10 +27,7 @@ function DefaultLoggedOut({ signInHref, signUpHref }: { signInHref: string; sign
 
 function DefaultLoggedIn({ appHref }: { appHref: string }) {
   return (
-    <a
-      href={appHref}
-      className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-    >
+    <a href={appHref} className={CTA}>
       Open dashboard
     </a>
   );

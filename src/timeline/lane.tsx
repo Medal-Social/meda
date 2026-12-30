@@ -51,7 +51,7 @@ export function LaneRow({
           const isSelectable = !!onSelectBar;
 
           const barClassName = cn(
-            'absolute top-0 flex h-full items-center overflow-hidden rounded-md px-2 text-left text-xs text-white',
+            'absolute top-0 flex h-full items-center overflow-hidden rounded-md px-2 text-left text-xs text-solid-foreground',
             bar.fillClass,
             bar.accentClass,
             isSelectable && [

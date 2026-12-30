@@ -111,7 +111,7 @@ import { StatusPill } from '@medalsocial/meda';
 - `size`: `'sm'` (default, 11px text) or `'md'` (12px text)
 - `dot`: `true` (default) to show a leading dot
 
-**Why solid backgrounds (not tinted):** the 11px small size needs ≥4.5:1 contrast to pass WCAG AA. Tinted backgrounds (`bg-info/15 text-info`) fail axe gates at this size. Solid `bg-info text-info-foreground` etc. always passes via the theme tokens. If you need a tinted variant, use it at `size="md"` or larger only, and verify with `vitest-axe`.
+**Why solid backgrounds (not tinted):** the 11px small size needs ≥4.5:1 contrast to pass WCAG AA. Tinted backgrounds (`bg-info/15 text-info`) fail axe gates at this size. Solid `bg-info text-info-foreground` etc. always passes via the theme tokens. If you need a tinted variant, use the pair made for it, `bg-info-soft text-info-text`, which passes at every size.
 
 ## Form + sheet primitives — native elements, exported
 

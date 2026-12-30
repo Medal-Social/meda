@@ -26,13 +26,13 @@ export function LatencyBreakdown({
         data-chromatic="ignore"
         className="flex h-1.5 gap-0.5 overflow-hidden rounded-sm bg-muted"
       >
-        <span data-segment="stt" className="block bg-sky-400" style={{ width: `${sttPct}%` }} />
+        <span data-segment="stt" className="block bg-info" style={{ width: `${sttPct}%` }} />
         <span
           data-segment="claude"
           className="block bg-primary"
           style={{ width: `${claudePct}%` }}
         />
-        <span data-segment="tts" className="block bg-emerald-500" style={{ width: `${ttsPct}%` }} />
+        <span data-segment="tts" className="block bg-success" style={{ width: `${ttsPct}%` }} />
       </div>
       {showLegend && (
         <div className="mt-1.5 flex flex-wrap gap-3 text-[11px] tabular-nums text-muted-foreground">

@@ -6,6 +6,14 @@ import { useMedaShell } from '../shell-provider.js';
 import type { MobileDockItem, MobileNavLinkArgs } from '../types.js';
 import { useShellViewport } from '../use-shell-viewport.js';
 
+/**
+ * The brand slot's disc: the theme's `--fill`, or meda's brand purple while that
+ * is unset. Each disc also spells out the plain brand-600 class, which this one
+ * covers: hosts restyle the disc by matching it. `data-slot` is the hook to use.
+ */
+const BRAND_DISC =
+  '[&]:bg-[var(--fill,var(--color-brand-600))] text-[var(--fill-foreground,white)]';
+
 /** The key the workspace sheet listens on (reuses the single mobile-drawer state). */
 export const WORKSPACE_SHEET_KEY = 'workspace-sheet';
 
@@ -81,8 +89,11 @@ export function MobileDock({
         // An active brand slot keeps its brand disc and gains a ring — the
         // disc's own fill cannot also carry the selected state.
         <span
+          data-slot="mobile-dock-brand"
           className={cn(
-            'flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-600)] text-white',
+            // fixed-color-ok: the class hosts match on, covered by BRAND_DISC
+            'flex size-8 items-center justify-center rounded-full bg-[var(--color-brand-600)]',
+            BRAND_DISC,
             isActive && 'ring-2 ring-primary ring-offset-2 ring-offset-card'
           )}
         >
@@ -187,7 +198,7 @@ export function MobileDock({
       const className = cn(
         'relative flex items-center justify-center rounded-full p-1 transition-colors',
         // A brand slot is rendered inside a filled brand disc that already
-        // sets `text-white`; a colour class here would override it and paint
+        // sets the ink; a colour class here would override it and paint
         // the glyph muted-grey on purple. Inherit instead, and let the disc
         // itself carry the active ring (see the brandItems map below).
         item.emphasis === 'brand' && 'text-inherit',
@@ -257,6 +268,7 @@ export function MobileDock({
     >
       <nav
         aria-label="Dock"
+        // fixed-color-ok: a neutral drop shadow
         className="pointer-events-auto flex items-center gap-[18px] rounded-full border border-border bg-card px-4 py-2.5 shadow-[0_6px_20px_rgba(20,18,60,0.14)]"
       >
         {pillItems.map((item) => (
@@ -268,8 +280,11 @@ export function MobileDock({
       {brandItems.map((item) => (
         <span
           key={item.id}
+          data-slot="mobile-dock-brand"
           className={cn(
-            'pointer-events-auto flex size-11 items-center justify-center rounded-full bg-[var(--color-brand-600)] text-white shadow-[0_6px_20px_rgba(91,45,140,0.35)]',
+            // fixed-color-ok: the class hosts match on, covered by BRAND_DISC
+            'pointer-events-auto flex size-11 items-center justify-center rounded-full bg-[var(--color-brand-600)] shadow-[0_6px_20px_color-mix(in_oklab,var(--fill,var(--color-brand-600))_35%,transparent)]',
+            BRAND_DISC,
             isItemActive(item) && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
           )}
         >

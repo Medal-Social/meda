@@ -7,9 +7,9 @@ export interface LaneBar {
   start: Date;
   end: Date;
   label: string;
-  /** Tailwind class for the bar fill, e.g. 'bg-success-500/80'. */
+  /** Tailwind class for the bar fill, e.g. 'bg-success-solid'. */
   fillClass: string;
-  /** Optional left-edge accent class, e.g. 'border-l-4 border-l-success-700'. */
+  /** Optional left-edge accent class, e.g. 'border-l-4 border-l-success'. */
   accentClass?: string;
 }
 
@@ -18,7 +18,7 @@ export interface Lane {
   label: string;
   /** Optional secondary line under label (e.g. "3 sessions" or "offline"). */
   sublabel?: string;
-  /** Tailwind class for the leading status dot (e.g. 'bg-success-500'). */
+  /** Tailwind class for the leading status dot (e.g. 'bg-success'). */
   statusDotClass?: string;
   bars: LaneBar[];
   /** Render lane label muted; bars still render. */

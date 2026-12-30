@@ -1,12 +1,9 @@
 /* ============================================================
-   Meda design tokens — canonical from 00-design-system.lib.pen
-   Source: /Users/ali/Library/CloudStorage/GoogleDrive-ali@medalsocial.com/
-           Delte disker/03 Product/Pencil Design/00-design-system.lib.pen
-   Retrieved via mcp__pencil__get_variables 2026-04-27.
+   Meda design tokens.
 
-   NOTE: 00-design-system.pen and 050-meda-ui.pen are illustrative
-   companion boards — not normative. This file is derived from the
-   .lib.pen (library file) which is the sole canonical contract.
+   The color ramps and the first set of semantic values come from the design
+   library export of 2026-04-27. What each slot is for:
+   src/__stories__/foundations/tokens-registry.ts.
    ============================================================ */
 
 /* ============================================================
@@ -22,7 +19,7 @@
   --color-brand-500: #7e3fac;
   --color-brand-600: #6a2e96;
   --color-brand-700: #482070;
-  --color-brand-800: #2f1552;
+  --color-brand-800: #341456;
   --color-brand-900: #1c0e38;
   --color-brand-950: #120a24;
 
@@ -98,6 +95,12 @@
 /* ============================================================
    Layer 1 — shadcn semantic + status + sidebar + chart + text
    Light mode (default on :root)
+
+   Some slots have no value here on purpose: --raised, --fill, --selected,
+   --action, --soft, --accent-ink, --input-edge, --input-fill, --overlay-shadow
+   and the names built on them. Unset, each one takes another slot where it is
+   used (see bridge.css), so it also follows a theme set on part of a page. An
+   alias on :root would resolve once, at the root.
    ============================================================ */
 :root {
   /* shadcn shape */
@@ -133,6 +136,16 @@
   --warning-text: var(--color-warning-800);
   --info: var(--color-info-600);
   --info-foreground: var(--color-neutral-50);
+  --info-text: var(--color-info-700);
+
+  /* Status, soft: the tint a `-text` ink sits on */
+  --success-soft: var(--color-success-100);
+  --warning-soft: var(--color-warning-100);
+  --info-soft: var(--color-info-100);
+
+  /* Status, solid: a fill under a `--solid-foreground` label, the same in both modes */
+  --success-solid: var(--color-success-700);
+  --solid-foreground: #ffffff;
 
   /* Sidebar */
   --sidebar: var(--color-neutral-100);
@@ -161,9 +174,12 @@
   --highlight-foreground: var(--color-brand-500);
 }
 
-/* Dark mode overrides — class AND data-theme to support both runtime + Storybook */
+/* Dark mode overrides. Three signals turn it on: the `dark` class, `data-mode="dark"`,
+   and, from before `data-mode` existed, `data-theme="dark"`. Once `data-mode` is
+   there, `data-theme` is only the name of a theme. */
 .dark,
-[data-theme="dark"] {
+[data-mode="dark"],
+[data-theme="dark"]:where(:not([data-mode])) {
   /* shadcn shape */
   --background: var(--color-surface-bg);
   --foreground: var(--color-neutral-50);
@@ -197,6 +213,12 @@
   --warning-text: var(--color-warning-400);
   --info: var(--color-info-400);
   --info-foreground: var(--color-neutral-950);
+  --info-text: var(--color-info-400);
+
+  /* Status, soft */
+  --success-soft: color-mix(in oklab, var(--color-success-900) 30%, transparent);
+  --warning-soft: color-mix(in oklab, var(--color-warning-900) 30%, transparent);
+  --info-soft: color-mix(in oklab, var(--color-info-900) 30%, transparent);
 
   /* Sidebar */
   --sidebar: var(--color-surface-sidebar);
@@ -253,7 +275,8 @@
 }
 
 .dark,
-[data-theme="dark"] {
+[data-mode="dark"],
+[data-theme="dark"]:where(:not([data-mode])) {
   --shell-header: var(--color-surface-card);
   --shell-rail: var(--color-surface-sidebar);
   --shell-context: var(--color-surface-sidebar);

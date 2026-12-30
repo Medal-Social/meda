@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Inbox, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SELECTED_RING, SELECTED_SOLID } from '../../../src/lib/slot-classes.js';
 import type { IconRailItem } from '../../../src/shell/icon-rail.js';
 import { IconRail } from '../../../src/shell/icon-rail.js';
 import { MedaShellProvider } from '../../../src/shell/shell-provider.js';
@@ -173,7 +174,7 @@ describe('IconRail', () => {
     expect(screen.getByRole('tooltip')).toHaveTextContent('Inbox');
   });
 
-  it('active item has solid bg-primary, primary-foreground text and ring', () => {
+  it('active item reads --selected, on solid primary with a ring while that is unset', () => {
     render(
       <Wrapper>
         <IconRail
@@ -184,12 +185,10 @@ describe('IconRail', () => {
     );
 
     const trigger = screen.getByTestId('icon-rail-trigger-inbox');
-    expect(trigger.className).toContain('bg-primary');
-    expect(trigger.className).toContain('text-primary-foreground');
-    expect(trigger.className).toContain('ring-2');
+    expect(trigger).toHaveClass('ring-2', SELECTED_RING, ...SELECTED_SOLID.split(' '));
   });
 
-  it('inactive item does NOT have bg-primary', () => {
+  it('inactive item does NOT read --selected', () => {
     render(
       <Wrapper>
         <IconRail mainItems={mainItems} activeId="inbox" />
@@ -197,7 +196,7 @@ describe('IconRail', () => {
     );
 
     const settingsTrigger = screen.getByTestId('icon-rail-trigger-settings');
-    expect(settingsTrigger.className).not.toContain('bg-primary');
+    expect(settingsTrigger.className).not.toContain('--selected');
   });
 
   it('renderLink prop wraps each item', () => {

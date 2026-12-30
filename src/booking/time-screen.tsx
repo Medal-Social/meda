@@ -872,7 +872,7 @@ export function TimeScreen({
               'rounded-full',
               // A column of days: full-width rows, not pills.
               adaptive && DAY_CHIP_ADAPTIVE_CLASS,
-              selected ? 'border-primary bg-primary/10 font-bold ring-2 ring-primary' : '',
+              selected ? 'border-primary bg-soft font-bold ring-2 ring-primary' : '',
               classNames?.dayChip,
               selected ? classNames?.dayChipSelected : undefined
             )}
@@ -1906,7 +1906,7 @@ function MonthCalendar({
                   className={cn(
                     'flex h-10 items-center justify-center rounded-md border text-sm font-bold tabular-nums transition-colors',
                     selected
-                      ? 'border-primary bg-primary/10 ring-2 ring-primary'
+                      ? 'border-primary bg-soft ring-2 ring-primary'
                       : 'border-border hover:bg-muted',
                     classNames?.monthCell,
                     selected ? classNames?.monthCellSelected : undefined

@@ -33,7 +33,7 @@ describe('Meda theme bridge', () => {
         --primary: var(--hb-brand-500);
       }
 
-      [data-meda-app="auto"].dark, [data-meda-app="auto"][data-theme="dark"] {
+      [data-meda-app="auto"].dark, [data-meda-app="auto"][data-mode="dark"], [data-meda-app="auto"][data-theme="dark"]:where(:not([data-mode])) {
         --background: var(--hb-base-900);
         --font-body: var(--font-body);
         --foreground: var(--hb-base-50);

@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useId, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
+import { ACTION } from '../../lib/slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import { BookingButton } from '../internal/ui.js';
 import { type BookingLabel, labelText } from '../labels.js';
@@ -69,10 +70,7 @@ function LinkButton({ label, className }: { label: string; className?: string })
       size="sm"
       disabled={pending}
       aria-busy={pending || undefined}
-      className={cn(
-        'rounded-full bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring/40',
-        className
-      )}
+      className={cn('rounded-full focus-visible:ring-ring/40', ACTION, className)}
     >
       {label}
     </BookingButton>

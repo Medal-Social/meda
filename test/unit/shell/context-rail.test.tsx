@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Inbox } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SELECTED_TINT } from '../../../src/lib/slot-classes.js';
 import { ContextRail } from '../../../src/shell/context-rail.js';
 import { MedaShellProvider } from '../../../src/shell/shell-provider.js';
 import type {
@@ -330,7 +331,7 @@ describe('ContextRail — module items rendering', () => {
     expect(links).toHaveLength(3);
   });
 
-  it('active item has bg-primary/10 and text-primary classes', () => {
+  it('active item reads --selected, on a primary tint while that is unset', () => {
     render(
       <Wrapper>
         <ContextRail appId="mail" module={MODULE} activeItemId="inbox" />
@@ -338,8 +339,7 @@ describe('ContextRail — module items rendering', () => {
     );
 
     const inboxLink = screen.getByRole('link', { name: /inbox/i });
-    expect(inboxLink.className).toContain('bg-primary/10');
-    expect(inboxLink.className).toContain('text-primary');
+    expect(inboxLink).toHaveClass(...SELECTED_TINT.split(' '));
   });
 
   it('active item has aria-current="page"', () => {
@@ -353,7 +353,7 @@ describe('ContextRail — module items rendering', () => {
     expect(inboxLink).toHaveAttribute('aria-current', 'page');
   });
 
-  it('inactive items do not have bg-primary/10', () => {
+  it('inactive items do not read --selected', () => {
     render(
       <Wrapper>
         <ContextRail appId="mail" module={MODULE} activeItemId="inbox" />
@@ -361,8 +361,7 @@ describe('ContextRail — module items rendering', () => {
     );
 
     const sentLink = screen.getByRole('link', { name: /sent/i });
-    expect(sentLink.className).not.toContain('bg-primary/10');
-    expect(sentLink.className).not.toContain('text-primary');
+    expect(sentLink.className).not.toContain('--selected');
   });
 
   it('renderLink prop wraps each item in custom element', () => {

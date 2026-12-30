@@ -59,6 +59,9 @@ made from stay the same, so:
 
 - TypeScript strict mode, no `any`
 - Use `import type` for type-only imports
+- Paint components with color slots (`bg-success-soft`, `bg-action`), not ramp steps
+  (`bg-success-100`) or `text-white`, which no theme can change. `pnpm lint:tokens` checks
+  it. A color that must stay fixed gives its reason beside it: `fixed-color-ok: <reason>`
 
 ## Changesets
 
@@ -143,8 +146,9 @@ issue.
 
 To hand a consumer a build before it is released, run the **Release** workflow manually
 with `mode: snapshot` (and optionally a `snapshot_tag`, default `snapshot`). It publishes
-`x.y.z-<tag>-<sha>` under that dist-tag from whatever ref you dispatched, commits nothing,
-pushes nothing, and never touches `latest`. Pin the exact version it prints in the job
+`x.y.z-<tag>-<timestamp>` under that dist-tag, commits nothing, pushes nothing, and never
+touches `latest`. The ref needs a pending changeset, and the `npm` environment must allow it
+to deploy (by default only `prod` is allowed). Pin the exact version it prints in the job
 summary:
 
 ```json

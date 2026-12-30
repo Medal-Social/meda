@@ -26,6 +26,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '../../components/ui/drawer.js';
+import { SELECTED_TINT_SOFT } from '../../lib/slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import { useMedaShell } from '../shell-provider.js';
 import { useTheme } from '../theme.js';
@@ -253,7 +254,7 @@ export function MobileWorkspaceSheet({
                     cn(
                       'rounded-full px-3 py-1.5 text-[12px] transition-colors',
                       viewActive
-                        ? 'bg-primary/12 text-primary'
+                        ? SELECTED_TINT_SOFT
                         : 'border border-border text-muted-foreground hover:text-foreground'
                     ),
                     view.label,
