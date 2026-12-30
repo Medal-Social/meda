@@ -33,6 +33,20 @@ export function toRelative(file) {
 }
 
 /**
+ * Folders that ship as written. Public booking pages load all of both, and the
+ * cache checks added two thirds to the booking code (+47 KB gzip together) for
+ * screens that are mostly markup and render on a tap. check-react-compiler.mjs
+ * still covers them.
+ */
+const UNCOMPILED = ['src/booking/', 'src/primitives/'];
+
+/** Whether the build ships this source file compiled. */
+export function isCompiled(file) {
+  const path = toRelative(file);
+  return !UNCOMPILED.some((folder) => path.startsWith(folder));
+}
+
+/**
  * Print `"…\\"…"` as `'…"…'`. The compiler's printer always uses double quotes,
  * and Tailwind reads class names from the shipped files as plain text: with the
  * backslashes, `[&_svg:not([class*="size-"])]:size-4` is no longer a class it

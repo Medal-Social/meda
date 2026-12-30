@@ -4,11 +4,18 @@
 //
 // The compiler has to see the source before any other transform (it reads
 // JSX), so this starts from src/, not from dist/. `tsc` still emits every
-// `.d.ts` and the JavaScript of each file with nothing to compile.
+// `.d.ts` and the JavaScript of each file with nothing to compile, or in a
+// folder that ships as written (`isCompiled`).
 import { readFile, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import ts from 'typescript';
-import { buildSourceFiles, compileSource, packageRoot, sourceRoot } from './lib/react-compiler.mjs';
+import {
+  buildSourceFiles,
+  compileSource,
+  isCompiled,
+  packageRoot,
+  sourceRoot,
+} from './lib/react-compiler.mjs';
 
 const distRoot = resolve(packageRoot, 'dist');
 
@@ -45,7 +52,7 @@ function moduleShape(file, code) {
 
 let functions = 0;
 let files = 0;
-for (const file of buildSourceFiles()) {
+for (const file of buildSourceFiles().filter(isCompiled)) {
   const { code, compiled } = compileSource(file, await readFile(file, 'utf8'), 'automatic');
   if (compiled.length === 0) continue;
   const target = resolve(distRoot, relative(sourceRoot, file).replace(/\.tsx?$/, '.js'));
