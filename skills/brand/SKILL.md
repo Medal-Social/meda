@@ -37,7 +37,7 @@ CSS framework: **Tailwind v4**, CSS-first via `@theme inline` in `src/styles/the
 | brand-500 | `#7E3FAC` |
 | brand-600 | `#6A2E96` |
 | brand-700 | `#482070` |
-| brand-800 | `#2F1552` |
+| brand-800 | `#341456` |
 | brand-900 | `#1C0E38` |
 | brand-950 | `#120A24` |
 
