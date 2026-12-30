@@ -1,6 +1,7 @@
 'use client';
 
 import type { ComponentProps } from 'react';
+import { ACTION } from '../../lib/slot-classes.js';
 import { cn } from '../../lib/utils.js';
 
 /**
@@ -32,8 +33,7 @@ const BUTTON_BASE =
   'group/button inline-flex shrink-0 select-none items-center justify-center whitespace-nowrap rounded-[3px] border border-transparent bg-clip-padding text-sm font-semibold transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-[3px] aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4';
 
 const BUTTON_VARIANTS: Record<BookingButtonVariant, string> = {
-  default:
-    'bg-action text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)]',
+  default: ACTION,
   outline:
     'border-[1.5px] border-primary/35 bg-transparent text-primary hover:border-primary hover:bg-primary/5 aria-expanded:bg-primary/5 aria-expanded:text-primary',
   secondary:

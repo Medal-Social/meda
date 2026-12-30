@@ -45,7 +45,7 @@ export const semanticTokens: SemanticToken[] = [
   {
     name: 'raised',
     group: 'shape',
-    description: 'A layer above a card: menus, hints. Unset: popover.',
+    description: 'A menu, a layer above a card. Unset: popover.',
     fallback: 'var(--popover)',
   },
   {
@@ -138,12 +138,6 @@ export const semanticTokens: SemanticToken[] = [
     group: 'action',
     description: 'Its label then. Set it together with action-hover.',
     fallback: 'var(--action-foreground, var(--primary-foreground))',
-  },
-  {
-    name: 'action-disabled',
-    group: 'action',
-    description: 'A main button that cannot be used, under muted-foreground. Unset: muted.',
-    fallback: 'var(--muted)',
   },
   { name: 'success', group: 'status', description: 'Success as an icon, dot or line.' },
   { name: 'success-foreground', group: 'status', description: 'Text on success.' },

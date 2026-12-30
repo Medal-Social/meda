@@ -2,6 +2,7 @@
 
 import { useActionState, useId } from 'react';
 import { useFormStatus } from 'react-dom';
+import { ACTION } from '../lib/slot-classes.js';
 import { bookingButtonClass } from './internal/ui.js';
 import { type BookingLabel, labelText } from './labels.js';
 import { type SlotClassNames, slotClass } from './slots.js';
@@ -96,7 +97,7 @@ export function VippsButton({ onVipps, next = null, label, labels, classNames }:
           className: slotClass(
             classNames,
             'button',
-            'w-full rounded-full bg-action text-action-foreground hover:bg-action-hover hover:[--action-foreground:var(--action-hover-foreground)] focus-visible:ring-ring/40'
+            `w-full rounded-full ${ACTION} focus-visible:ring-ring/40`
           ),
         })}
       />

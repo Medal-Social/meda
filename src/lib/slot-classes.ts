@@ -9,6 +9,15 @@
  * also used by hosts with their own Tailwind theme, which do not load bridge.css.
  */
 
+/**
+ * The main button. On hover its label reads `--action-hover-foreground` through a
+ * private variable, so it keeps `--action-foreground` when a theme sets no hover
+ * label (pointing that slot at an unset one would drop to `--primary-foreground`),
+ * and a consumer's own text color stays, which a `hover:text-*` class would beat.
+ */
+export const ACTION =
+  'bg-action text-[color:var(--meda-action-label,var(--action-foreground,var(--primary-foreground)))] hover:bg-action-hover hover:[--meda-action-label:var(--action-hover-foreground)]';
+
 const SELECTED_INK = 'text-[var(--selected-foreground,var(--primary))]';
 
 /** A chosen option drawn as a filled tile or segment. */
@@ -27,6 +36,9 @@ export const SELECTED_TINT_STRONG = `bg-[var(--selected,color-mix(in_oklab,var(-
 /** A chosen tab, on the neutral accent. */
 export const SELECTED_ACCENT =
   'bg-[var(--selected,var(--accent))] text-[var(--selected-foreground,var(--accent-foreground))]';
+
+/** Surface of a menu. */
+export const RAISED = 'bg-[var(--raised,var(--popover))]';
 
 /** Edge and shadow of a menu. The edge is part of `--overlay-shadow`, so no ring beside it. */
 export const RAISED_SHADOW =

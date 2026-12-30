@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { semanticTokens, shellTokens } from '../../../src/__stories__/foundations/tokens-registry';
+import { ACTION, RAISED } from '../../../src/lib/slot-classes';
 import releasedNames from '../../fixtures/token-names-3.22.0.json';
 import {
   bridgeColors,
@@ -26,7 +27,6 @@ const FALLBACKS: [slot: string, fallback: string][] = [
   ['action', 'primary'],
   ['action-foreground', 'primary-foreground'],
   ['action-hover-foreground', 'primary-foreground'],
-  ['action-disabled', 'muted'],
   ['input-fill', 'input'],
 ];
 
@@ -60,6 +60,34 @@ describe('colour slots', () => {
       ...utilityColor('primary', slots),
       a: 0.9,
     });
+  });
+
+  describe('main button label', () => {
+    const ink = /text-\[color:(\S+)\]/.exec(ACTION)?.[1] ?? '';
+    const [, name = '', hovered = ''] = /hover:\[(--[\w-]+):(\S+)\]/.exec(ACTION) ?? [];
+    const label = (theme: Slots, hover: boolean) => {
+      const slots = { ...defaultSlots('light'), ...theme };
+      return evaluate(ink, hover ? { ...slots, [name]: hovered } : slots)?.g;
+    };
+
+    it('stays the same on hover while the theme sets no hover label', () => {
+      const theme = { '--action-foreground': '#123456' };
+      expect(label(theme, false)).toBe(0x34);
+      expect(label(theme, true)).toBe(0x34);
+    });
+
+    it('takes the hover label once the theme sets one', () => {
+      const theme = { '--action-foreground': '#123456', '--action-hover-foreground': '#654321' };
+      expect(label(theme, false)).toBe(0x34);
+      expect(label(theme, true)).toBe(0x43);
+    });
+  });
+
+  it('paints a menu with --raised, and with --popover while it is unset', () => {
+    const surface = /bg-\[(\S+)\]/.exec(RAISED)?.[1] ?? '';
+    const slots = defaultSlots('light');
+    expect(evaluate(surface, slots)).toEqual(utilityColor('popover', slots));
+    expect(evaluate(surface, { ...slots, '--raised': '#123456' })?.g).toBe(0x34);
   });
 
   it('draws a control edge from --input-edge when set, from --input otherwise', () => {
@@ -108,7 +136,6 @@ const PAIRS: [ink: string, surface: string, min: number][] = [
   ['accent-ink', 'card', 4.5],
   ['action-foreground', 'action', 4.5],
   ['action-hover-foreground', 'action-hover', 4.5],
-  ['muted-foreground', 'action-disabled', 4.5],
   ['action', 'card', 3],
   ['ring', 'card', 3],
   ['sidebar-foreground', 'sidebar', 7],
@@ -136,7 +163,7 @@ describe('slot registry', () => {
   it('states the fallback bridge.css has for every optional slot', () => {
     const slots = defaultSlots('light');
     const optional = semanticTokens.filter((token) => !(`--${token.name}` in slots));
-    expect(optional).toHaveLength(16);
+    expect(optional).toHaveLength(15);
     for (const { name, fallback = '' } of optional) {
       const utility = name === 'input-edge' ? 'input' : name;
       expect(bridgeColors()[utility], name).toBe(`var(--${name}, ${fallback})`);

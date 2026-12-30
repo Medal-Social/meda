@@ -22,31 +22,34 @@ export function getDefaultNodeSentence(kind: WorkflowNodeKind, label?: string): 
   }
 }
 
+const TINTED_CARD = 'bg-card bg-[image:linear-gradient(var(--step-tint),var(--step-tint))]';
+
 /**
- * Tailwind class tokens per kind. The fill is the kind's soft tint, half mixed
- * into the card, so a step reads as a card and hides what is under it.
+ * Tailwind class tokens per kind. The fill is the kind's soft tint at 45 %
+ * over a solid card. Two layers, not one mixed color: a soft tint can be
+ * translucent (it is in dark mode), and a step has to hide what is under it.
  */
 export const NODE_KIND_STYLES: Record<
   WorkflowNodeKind,
   { bg: string; border: string; icon: string }
 > = {
   trigger: {
-    bg: 'bg-[color-mix(in_oklab,var(--info-soft,var(--card)),var(--card)_55%)]',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--info-soft,transparent)_45%,transparent)]`,
     border: 'border-info/50',
     icon: 'text-info',
   },
   action: {
-    bg: 'bg-[color-mix(in_oklab,var(--success-soft,var(--card)),var(--card)_55%)]',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--success-soft,transparent)_45%,transparent)]`,
     border: 'border-success/50',
     icon: 'text-success',
   },
   condition: {
-    bg: 'bg-[color-mix(in_oklab,var(--soft,var(--card)),var(--card)_55%)]',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--soft,transparent)_45%,transparent)]`,
     border: 'border-accent-ink/40',
     icon: 'text-accent-ink',
   },
   delay: {
-    bg: 'bg-[color-mix(in_oklab,var(--warning-soft,var(--card)),var(--card)_55%)]',
+    bg: `${TINTED_CARD} [--step-tint:color-mix(in_oklab,var(--warning-soft,transparent)_45%,transparent)]`,
     border: 'border-warning/50',
     icon: 'text-warning',
   },

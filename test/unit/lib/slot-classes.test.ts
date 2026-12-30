@@ -13,6 +13,12 @@ describe('slot classes', () => {
     expect(cn(SELECTED_RING, 'ring-2')).toBe(`${SELECTED_RING} ring-2`);
   });
 
+  it('lets a consumer keep its own label color on the main button', () => {
+    const classes = cn(slotClasses.ACTION, 'text-foreground').split(' ');
+    expect(classes).toContain('text-foreground');
+    expect(classes.filter((name) => name.startsWith('text-'))).toHaveLength(1);
+  });
+
   it('gives way to a class the consumer passes', () => {
     expect(cn(RAISED_SHADOW, 'shadow-none')).toBe('shadow-none');
     expect(cn(RAISED_SHADOW, RAISED_SHADOW_LARGE)).toBe(RAISED_SHADOW_LARGE);

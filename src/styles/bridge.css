@@ -143,7 +143,6 @@
     --action-hover-foreground,
     var(--action-foreground, var(--primary-foreground))
   );
-  --color-action-disabled: var(--action-disabled, var(--muted));
 
   /* Status semantic */
   --color-success: var(--success);

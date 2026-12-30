@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import { ACTION } from '../../../src/lib/slot-classes.js';
 import { Button } from '../../../src/primitives/button.js';
 
 describe('Button', () => {
@@ -10,7 +11,7 @@ describe('Button', () => {
     expect(button).toHaveAttribute('type', 'button');
     expect(button).toHaveAttribute('data-variant', 'primary');
     expect(button).toHaveAttribute('data-size', 'md');
-    expect(button).toHaveClass('bg-action', 'text-action-foreground');
+    expect(button).toHaveClass(...ACTION.split(' '));
   });
 
   it.each([

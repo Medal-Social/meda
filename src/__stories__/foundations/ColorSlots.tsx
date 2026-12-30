@@ -42,9 +42,6 @@ function Samples() {
       <Slot names={['action-hover', 'action-hover-foreground']}>
         <div className={cn(tile, 'bg-action-hover text-action-hover-foreground')}>Pointed at</div>
       </Slot>
-      <Slot names={['action-disabled']}>
-        <div className={cn(tile, 'bg-action-disabled text-muted-foreground')}>Disabled</div>
-      </Slot>
       <Slot names={['fill', 'fill-foreground', 'fill-edge']}>
         <div className="flex size-6 items-center justify-center rounded border border-fill-edge bg-fill text-fill-foreground">
           <Check className="size-4" aria-hidden="true" />
