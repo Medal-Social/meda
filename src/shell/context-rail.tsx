@@ -18,7 +18,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { AnchorHTMLAttributes, ReactNode, PointerEvent as ReactPointerEvent } from 'react';
 import { Fragment, useId, useRef, useState } from 'react';
-import { SELECTED_TINT } from '../lib/slot-classes.js';
+import { SELECTED_TINT } from '../lib/shell-slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { useMedaShell } from './shell-provider.js';
 import type {

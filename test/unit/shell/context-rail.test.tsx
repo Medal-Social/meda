@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { Inbox } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SELECTED_TINT } from '../../../src/lib/slot-classes.js';
+import { SELECTED_TINT } from '../../../src/lib/shell-slot-classes.js';
 import { ContextRail } from '../../../src/shell/context-rail.js';
 import { MedaShellProvider } from '../../../src/shell/shell-provider.js';
 import type {

@@ -4,7 +4,7 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import type * as React from 'react';
 
-import { RAISED, RAISED_SHADOW, RAISED_SHADOW_LARGE } from '../../lib/slot-classes.js';
+import { RAISED, RAISED_SHADOW, RAISED_SHADOW_LARGE } from '../../lib/shell-slot-classes.js';
 import { cn } from '../../lib/utils.js';
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {

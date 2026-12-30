@@ -7,6 +7,7 @@ declare const __dirname: string;
 const fs = require('node:fs') as {
   readFileSync(p: string, enc: string): string;
   existsSync(p: string): boolean;
+  readdirSync(p: string, opts: { recursive: true }): string[];
 };
 const path = require('node:path') as { join(...parts: string[]): string };
 
@@ -26,7 +27,52 @@ const exportTarget = (key: string) => {
   return typeof entry === 'string' ? entry : entry?.default;
 };
 
+const sourcesOf = (file: string) =>
+  [...code(file).matchAll(/@source\s+(not\s+)?["']([^"']+)["']/g)]
+    .filter((m) => !m[1])
+    .map((m) => m[2]);
+/** The `lib/` modules a folder imports that hold Tailwind classes. */
+function libModulesWithClasses(folder: string) {
+  const dir = path.join(root, 'src', folder);
+  const imported = new Set(
+    fs
+      .readdirSync(dir, { recursive: true })
+      .filter((name) => /\.tsx?$/.test(name) && !name.includes('.test.'))
+      .flatMap((name) => [
+        ...fs
+          .readFileSync(path.join(dir, name), 'utf8')
+          .matchAll(/from '(?:\.\.\/)+lib\/([\w-]+)/g),
+      ])
+      .map((m) => m[1])
+  );
+  return [...imported].filter((name) => {
+    const file = ['ts', 'tsx']
+      .map((ext) => path.join(root, `src/lib/${name}.${ext}`))
+      .find((candidate) => fs.existsSync(candidate));
+    return (
+      file && /['"`\s](?:bg|text|border|ring|shadow)-[[\w]/.test(fs.readFileSync(file, 'utf8'))
+    );
+  });
+}
+const SLOT_CLASSES = '../lib/slot-classes.js';
+
 describe('lean stylesheet entry points', () => {
+  // Tailwind only generates the classes it finds in a scanned file: a component
+  // that takes its classes from `lib/` loses them on a site that loads the lean
+  // sheet, while theme.css (and Storybook) scans everything and looks right.
+  it.each([
+    ['primitives.css', 'primitives'],
+    ['booking.css', 'booking'],
+    ['calendar.css', 'calendar'],
+    ['workflow-builder.css', 'workflow-builder'],
+  ])('%s scans every lib module that holds classes for its components', (file, folder) => {
+    const withClasses = libModulesWithClasses(folder);
+    expect(withClasses).toContain('slot-classes');
+    expect(sourcesOf(file)).toEqual(
+      expect.arrayContaining(withClasses.map((name) => `../lib/${name}.js`))
+    );
+  });
+
   it('base.css = tokens + bridge + base layer, without scanning components or xyflow', () => {
     const base = code('base.css');
     expect(base).toMatch(/@import\s+["']\.\/tokens\.css["']/);
@@ -46,14 +92,20 @@ describe('lean stylesheet entry points', () => {
     expect(bridge).not.toContain('--font-sans');
   });
 
+  it('keeps the classes of the marketing sections in their folder, which sites scan themselves', () => {
+    expect(libModulesWithClasses('marketing')).toEqual([]);
+  });
+
   it('calendar.css scans only the calendar output', () => {
-    const sources = [...code('calendar.css').matchAll(/@source\s+(not\s+)?["']([^"']+)["']/g)];
-    expect(sources.map((m) => m[2])).toEqual(['../calendar/**/*.js']);
+    expect(sourcesOf('calendar.css')).toEqual(['../calendar/**/*.js', SLOT_CLASSES]);
   });
 
   it('booking.css scans only the booking screens output', () => {
-    const sources = [...code('booking.css').matchAll(/@source\s+(not\s+)?["']([^"']+)["']/g)];
-    expect(sources.map((m) => m[2])).toEqual(['../booking/**/*.js']);
+    expect(sourcesOf('booking.css')).toEqual([
+      '../booking/**/*.js',
+      SLOT_CLASSES,
+      '../lib/booking-slot-classes.js',
+    ]);
     expect(code('booking.css')).not.toContain('@import');
     expect(exportTarget('./booking/styles.css')).toBe('./dist/styles/booking.css');
   });
@@ -68,8 +120,10 @@ describe('lean stylesheet entry points', () => {
   it('workflow-builder.css owns the xyflow stylesheet and scans only workflow output', () => {
     const css = code('workflow-builder.css');
     expect(css).toMatch(/@import\s+["']@xyflow\/react\/dist\/style\.css["']/);
-    const sources = [...css.matchAll(/@source\s+(not\s+)?["']([^"']+)["']/g)].map((m) => m[2]);
-    expect(sources).toEqual(['../workflow-builder/**/*.js']);
+    expect(sourcesOf('workflow-builder.css')).toEqual([
+      '../workflow-builder/**/*.js',
+      SLOT_CLASSES,
+    ]);
   });
 
   it('keeps xyflow CSS out of every lean entry except workflow-builder.css', () => {

@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { CHOSEN_CARD } from '../../lib/slot-classes.js';
+import { CHOSEN_CARD } from '../../lib/booking-slot-classes.js';
 import { cn } from '../../lib/utils.js';
 import type { BookingFormat } from '../format.js';
 import { labelText } from '../labels.js';

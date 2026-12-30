@@ -10,7 +10,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../components/ui/tooltip.js';
-import { SELECTED_RING, SELECTED_SOLID } from '../lib/slot-classes.js';
+import { SELECTED_RING } from '../lib/shell-slot-classes.js';
+import { SELECTED_SOLID } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { useShellViewport } from './use-shell-viewport.js';
 
