@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.23.1
+
+### Patch Changes
+
+- [#385](https://github.com/Medal-Social/meda/pull/385) [`dadceeb`](https://github.com/Medal-Social/meda/commit/dadceeb67ff12b9db9d741235981a80d24f4e644) Thanks [@alioftech](https://github.com/alioftech)! - The stylesheets for one part of meda (`primitives/styles.css`, `booking/styles.css`, `calendar/styles.css`, `workflow-builder/styles.css`) include the color slot classes again, so the main button and chosen options keep their fill on a site that does not load `styles.css`. The marketing sections hold their own button classes, for a site that scans only `dist/marketing`.
+
 ## 3.23.0
 
 ### Minor Changes
