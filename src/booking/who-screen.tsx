@@ -2,7 +2,6 @@
 
 import { Check, Minus, Plus } from 'lucide-react';
 import { type ComponentType, type KeyboardEvent, type ReactNode, useEffect, useRef } from 'react';
-import { CHOSEN_CARD } from '../lib/slot-classes.js';
 import { cn } from '../lib/utils.js';
 import {
   ADD_CHILD_SHEET_LABEL_KEYS,
@@ -10,6 +9,7 @@ import {
   type AddChildSheetLabels,
 } from './add-child-sheet.js';
 import type { BookingFormat } from './format.js';
+import { CHOSEN_CARD } from './internal/chosen-card.js';
 import { renderLabel } from './internal/label-parts.js';
 import { type BookingLabel, fillLabel, labelText } from './labels.js';
 import { type SlotClassNames, slotClass } from './slots.js';

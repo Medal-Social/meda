@@ -8,3 +8,5 @@
  * Paths resolve relative to dist/styles/.
  */
 @source "../booking/**/*.js";
+/* The classes that read the color slots; the components share them. */
+@source "../lib/slot-classes.js";

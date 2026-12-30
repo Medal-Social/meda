@@ -19,7 +19,7 @@
 import { Maximize2, Minimize2, X } from 'lucide-react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { SELECTED_ACCENT } from '../lib/slot-classes.js';
+import { SELECTED_ACCENT } from '../lib/shell-slot-classes.js';
 import { cn } from '../lib/utils.js';
 import { usePanelSwipe } from './internal/panel-swipe.js';
 import { useResolvedPanelViews } from './panel-views-provider.js';

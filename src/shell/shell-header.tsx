@@ -16,7 +16,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '../components/ui/tooltip.js';
-import { SELECTED_TINT_STRONG } from '../lib/slot-classes.js';
+import { SELECTED_TINT_STRONG } from '../lib/shell-slot-classes.js';
 import { cn } from '../lib/utils.js';
 import type { IconRailLabelVisibility } from './icon-rail.js';
 import { useMedaShell } from './shell-provider.js';

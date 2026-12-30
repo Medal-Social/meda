@@ -15,3 +15,5 @@
 @import "@xyflow/react/dist/style.css";
 
 @source "../workflow-builder/**/*.js";
+/* The classes that read the color slots; the components share them. */
+@source "../lib/slot-classes.js";

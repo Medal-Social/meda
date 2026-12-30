@@ -2,7 +2,7 @@
 
 import { Dialog } from '@base-ui/react/dialog';
 import { CheckCircle2, X } from 'lucide-react';
-import { ACTION } from '../lib/slot-classes.js';
+import { ACTION } from './internal/action.js';
 import type { MarketingLeadMagnetProps } from './types.js';
 import { cx } from './utils.js';
 

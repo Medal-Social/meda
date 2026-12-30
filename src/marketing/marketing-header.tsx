@@ -1,7 +1,7 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
-import { ACTION } from '../lib/slot-classes.js';
+import { ACTION } from './internal/action.js';
 import { MarketingNavItem } from './marketing-nav-item.js';
 import type { MarketingHeaderProps } from './types.js';
 import { cx } from './utils.js';
