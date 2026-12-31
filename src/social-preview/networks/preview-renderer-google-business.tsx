@@ -64,6 +64,8 @@ function buttonLabel(
   { rules, texts }: Pick<ResolvedPreviewConfig, 'rules' | 'texts'>
 ): string | null {
   const { post, format } = props;
+  // Google ignores the button of an offer.
+  if (format === 'offer') return null;
   const chosen = post.callToAction && texts.googleBusiness.buttons[post.callToAction];
   if (chosen) return chosen;
   if (format === 'update' && rules.findLinks(post.text).length > 0) {

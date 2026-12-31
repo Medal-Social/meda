@@ -113,7 +113,8 @@ export const SocialPreview = memo(function SocialPreview({
         palette={palette}
       >
         <PreviewBoundary
-          key={network}
+          // Another account's post starts afresh: folded, with no video playing.
+          key={`${network}:${deferred.identity.handle ?? deferred.identity.name}`}
           fallback={(retry) => <PreviewFailed onRetry={retry} />}
           onRetry={() => setReloaded({ network, Renderer: reloadRenderer(network) })}
         >

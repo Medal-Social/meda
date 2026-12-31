@@ -22,6 +22,8 @@ import { SocialPreview } from '@medalsocial/meda/social-preview';
 
 The post type follows from the content: two photos on Instagram are a carousel, a video is a Reel. Set `format` where the owner picks one, such as `story`.
 
+When one preview shows different posts after each other, such as a queue, give it the post's id as `key`. The next post then starts folded, with its video stopped.
+
 ## What your app hands in
 
 Everything is optional. Keep the `config` object stable between renders.

@@ -350,7 +350,7 @@ describe('Pinterest, Google Business, Snapchat', () => {
     expect(root.textContent).toContain('Learn more');
   });
 
-  it('shows a Google Business offer with its title, dates, code and button', () => {
+  it('shows a Google Business offer with its title, dates and code, and no button', () => {
     const { root, format } = renderPreview({
       network: 'google_business',
       format: 'offer',
@@ -367,7 +367,8 @@ describe('Pinterest, Google Business, Snapchat', () => {
       /Oct 20.*Oct 27/
     );
     expect(root.querySelector('[data-google-business-coupon]')?.textContent).toBe('AUTUMN20');
-    expect(root.textContent).toContain('Order online');
+    // Google ignores the button of an offer.
+    expect(root.textContent).not.toContain('Order online');
   });
 
   it('shows a Pin’s title and link site', () => {

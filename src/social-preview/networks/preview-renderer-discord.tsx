@@ -70,9 +70,11 @@ function Embed({ embed }: { embed: PreviewEmbed }) {
 function DiscordRenderer(props: PreviewRenderProps) {
   const config = usePreviewConfig();
   const instant = previewInstant(props.post.date, props.now);
+  // The same formatter as the clock beside it, so both are in one time zone.
+  const day = (at: number) => config.formatters.date(at, { dateStyle: 'short' }, config.locale);
   // Discord says «Today at 10:00» for today's messages and a date otherwise.
   const time =
-    new Date(instant).toDateString() === new Date(props.now).toDateString()
+    day(instant) === day(props.now)
       ? config.texts.discord.today(formatPreviewClock(props.post.date, props.now, config))
       : config.formatters.date(instant, { dateStyle: 'short', timeStyle: 'short' }, config.locale);
   return (

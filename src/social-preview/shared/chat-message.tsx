@@ -74,8 +74,10 @@ export function ChatMessage({
           <div
             className={cn(
               'mt-1 rounded-xl bg-(--pp-surface) px-3 py-2',
-              // Photos and a text field fill the bubble, so they cannot give it a width.
-              post.media.length > 0 || props.editor ? 'max-w-[29.5rem]' : 'inline-block max-w-full'
+              // Photos, a link card and a text field fill the bubble, so they cannot give it a width.
+              post.media.length > 0 || link || props.editor
+                ? 'max-w-[29.5rem]'
+                : 'inline-block max-w-full'
             )}
           >
             {body}

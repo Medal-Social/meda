@@ -162,6 +162,11 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 export function firstUrl(text: string): string | null {
   const match =
     /https?:\/\/[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/i.exec(text);
-  const candidate = match && trimLink(match[0]);
-  return candidate && URL.canParse(candidate) ? new URL(candidate).toString() : null;
+  if (!match) return null;
+  try {
+    // Not `URL.canParse`: Safari 16 has no such function.
+    return new URL(trimLink(match[0])).toString();
+  } catch {
+    return null;
+  }
 }

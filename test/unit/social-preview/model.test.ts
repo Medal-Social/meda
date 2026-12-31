@@ -404,6 +404,14 @@ describe('texts as people write them', () => {
     expect(label).toBe('now');
   });
 
+  it('finds a link in a browser without `URL.canParse`', () => {
+    const { canParse } = URL;
+    Reflect.deleteProperty(URL, 'canParse');
+    expect(linkIn('https://example.com/a')).toBe('https://example.com/a');
+    expect(linkIn('https://[broken')).toBeNull();
+    URL.canParse = canParse;
+  });
+
   it('unfurls a link on a network it does not know', () => {
     expect(linkIn('https://example.com/a', 'generic')).toBe('https://example.com/a');
   });

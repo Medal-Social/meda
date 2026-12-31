@@ -385,6 +385,51 @@ describe('review findings', () => {
     expect(field.closest('.inline-block')).toBeNull();
   });
 
+  it('says «Today» on Discord by the zone the app writes in', async () => {
+    const zone = 'Europe/Oslo';
+    const config: SocialPreviewConfig = {
+      formatters: {
+        date: (instant, options, locale) =>
+          new Intl.DateTimeFormat(locale, { timeZone: zone, ...options }).format(instant),
+      },
+    };
+    // 23:30 and 00:30 in Oslo: an hour apart, on two days.
+    const now = Date.UTC(2026, 9, 14, 21, 30);
+    const at = now + 3_600_000;
+    render(
+      <SocialPreviewProvider config={config}>
+        <SocialPreview now={now} post={post('discord', { date: { kind: 'scheduled', at } })} />
+      </SocialPreviewProvider>
+    );
+    await loaded();
+    expect(article()?.textContent).toContain('10/15/26');
+    expect(article()?.textContent).not.toContain('Today');
+  });
+
+  it('gives a link card in a chat bubble the width of the message', async () => {
+    const link = {
+      url: 'https://example.com',
+      title: 'Hi',
+      description: null,
+      image: '/card.jpg',
+      siteName: null,
+    };
+    render(<SocialPreview post={post('telegram')} link={link} />);
+    await screen.findByText('Hi');
+    expect(document.querySelector('[data-chat-style] .inline-block')).toBeNull();
+  });
+
+  it('starts folded for the next account on the same network', async () => {
+    const from = (name: string) => (
+      <SocialPreview post={post('linkedin', { text: 'a\nb\nc\nd', identity: { name } })} />
+    );
+    const view = render(from('Acme Studios'));
+    fireEvent.click(await screen.findByRole('button', { name: 'more' }));
+    expect(screen.queryByRole('button', { name: 'more' })).toBeNull();
+    view.rerender(from('Other Studios'));
+    expect(await screen.findByRole('button', { name: 'more' })).toBeInTheDocument();
+  });
+
   it('never cuts an emoji of a Snap in half', async () => {
     const text = `${'a'.repeat(44)}🎉 tail`;
     render(<SocialPreview post={post('snapchat', { format: 'saved_story', text })} />);

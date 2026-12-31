@@ -128,7 +128,6 @@ export const POST_TYPES: Array<{ name: string; post: PreviewPost; link?: Preview
       media: [],
       dates: { start: '2026-10-20', end: '2026-10-27' },
       offer: { couponCode: 'RYE2', terms: 'One per customer' },
-      callToAction: 'SHOP',
     }),
   },
   {
