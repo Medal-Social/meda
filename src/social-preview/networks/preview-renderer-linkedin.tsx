@@ -73,7 +73,7 @@ function Document({ props }: { props: PreviewRenderProps }) {
     return (
       <DocumentCarousel
         pages={post.media}
-        title={post.documentTitle ?? texts.document.untitled}
+        title={post.documentTitle?.trim() || texts.document.untitled}
         className="mt-3"
       />
     );
@@ -84,7 +84,9 @@ function Document({ props }: { props: PreviewRenderProps }) {
       data-linkedin-document=""
     >
       <FileText className="size-10" aria-hidden="true" />
-      <span className="px-4 text-center text-sm">{post.documentTitle ?? texts.document.label}</span>
+      <span className="px-4 text-center text-sm">
+        {post.documentTitle?.trim() || texts.document.label}
+      </span>
     </div>
   );
 }

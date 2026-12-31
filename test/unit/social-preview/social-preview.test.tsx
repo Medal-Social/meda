@@ -253,6 +253,42 @@ describe('awkward posts', () => {
     expect(texts[1]?.textContent).toBe('Second post');
   });
 
+  it('names a LinkedIn document whose title was emptied', async () => {
+    const media = [PHOTO, { ...PHOTO, url: '/2' }];
+    render(
+      <SocialPreview
+        post={post('linkedin', { media, documentFromMedia: true, documentTitle: ' ' })}
+      />
+    );
+    expect(await screen.findByRole('region', { name: 'Carousel' })).toBeInTheDocument();
+  });
+
+  it('shows the film of a Pin that has a photo too', async () => {
+    render(<SocialPreview post={post('pinterest', { media: [PHOTO, VIDEO] })} />);
+    expect(await screen.findByRole('button', { name: 'Play video' })).toBeInTheDocument();
+  });
+
+  it('decides on an offer’s year in the zone the app writes in', async () => {
+    const config: SocialPreviewConfig = {
+      formatters: {
+        date: (instant, options, locale) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Tokyo', ...options }).format(instant),
+      },
+    };
+    render(
+      <SocialPreviewProvider config={config}>
+        <SocialPreview
+          now={Date.UTC(2026, 11, 31, 16)}
+          post={post('google_business', {
+            format: 'offer',
+            dates: { start: '2026-12-20', end: '2027-01-05' },
+          })}
+        />
+      </SocialPreviewProvider>
+    );
+    expect(await screen.findByText('Dec 20, 2026 – Jan 5')).toBeInTheDocument();
+  });
+
   it('says so when nothing is written yet, unless there is something to show', async () => {
     const view = render(<SocialPreview post={post('telegram', { text: ' ' })} />);
     expect(await screen.findByText('No text yet')).toBeInTheDocument();

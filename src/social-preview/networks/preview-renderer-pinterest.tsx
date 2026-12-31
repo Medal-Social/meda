@@ -10,6 +10,7 @@ import { MoreHorizontal, Share } from 'lucide-react';
 import { memo } from 'react';
 import { usePreviewConfig } from '../config.js';
 import { previewAspect } from '../model/format.js';
+import { leadMedia } from '../model/normalize.js';
 import { displayHost } from '../model/rich-text.js';
 import { Decorative, PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
@@ -20,12 +21,13 @@ import type { PreviewRenderProps } from '../types.js';
 function PinterestRenderer(props: PreviewRenderProps) {
   const { rules, texts } = usePreviewConfig();
   const { post, format } = props;
+  const media = leadMedia(post);
   const aspect = previewAspect('pinterest', format, rules);
   return (
     <div className="p-3" data-pinterest-format={format}>
       <div className="relative overflow-hidden rounded-2xl">
-        {post.media[0] ? (
-          <PreviewMedia item={post.media[0]} aspect={aspect} />
+        {media ? (
+          <PreviewMedia item={media} aspect={aspect} />
         ) : (
           <MediaPlaceholder aspect={aspect} />
         )}

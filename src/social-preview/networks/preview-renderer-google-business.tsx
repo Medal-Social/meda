@@ -46,13 +46,15 @@ function formatLocalDate(
     Number(hours ?? 0),
     Number(minutes ?? 0)
   );
+  const yearIn = (at: number, zone?: Intl.DateTimeFormatOptions) =>
+    formatters.date(at, { ...zone, year: 'numeric' }, locale);
   return formatters.date(
     instant,
     {
       timeZone: 'UTC',
       day: 'numeric',
       month: 'short',
-      ...(Number(year) === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
+      ...(yearIn(instant, { timeZone: 'UTC' }) === yearIn(now) ? {} : { year: 'numeric' }),
       ...(hours ? { hour: 'numeric', minute: '2-digit' } : {}),
     },
     locale

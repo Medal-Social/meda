@@ -76,14 +76,16 @@ function network(
 
 // Japanese, Chinese and Korean run on after a link without a space.
 const LINK =
-  /\b(?:https?:\/\/|www\.)[^\s<>"`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
+  /\b(?:https?:\/\/|www\.)[^\s<>"`«»“”„’\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
 const PUNCTUATION = new Set('.,;:!?)]}\'"’…،؛؟۔।');
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
 const BRACKETS = new Set(Object.values(CLOSING));
 
 /** A pasted link without the punctuation of the sentence around it. */
-function trimLink(link: string): string {
+function trimLink(found: string): string {
+  // «example.com's menu»: a host has no apostrophe. A path may: «/McDonald's».
+  const link = /^(?:https?:\/\/)?[^/?#']+(?=')/i.exec(found)?.[0] ?? found;
   // Closing brackets without an opening one: «(see example.com/a)», not «/Rust_(language)».
   const unmatched = new Map<string, number>();
   for (const character of link) {

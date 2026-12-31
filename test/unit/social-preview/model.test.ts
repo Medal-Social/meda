@@ -475,6 +475,14 @@ describe('texts as people write them', () => {
     expect(label).toContain('Jan 1, 2027');
   });
 
+  it('leaves a possessive out of a link, and keeps one in a path', () => {
+    expect(linkIn("See https://example.com's menu")).toBe('https://example.com/');
+    expect(linkIn('See https://example.com’s menu')).toBe('https://example.com/');
+    expect(linkIn('See https://example.com/menu’s end')).toBe('https://example.com/menu');
+    const path = "https://en.example.org/wiki/McDonald's";
+    expect(linkIn(`See ${path} now`)).toBe(path);
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));
