@@ -14,9 +14,13 @@ export type RichTextToken =
   | { type: 'mention'; value: string }
   | { type: 'url'; value: string; href: string };
 
-/** A tag starts after the text's start or a character that is not part of a word. */
+/**
+ * A tag, after the text's start or a character that is not part of a word. That
+ * character is matched, not looked back at: Safari before 16.4 cannot parse a
+ * lookbehind, and would refuse the whole file.
+ */
 const TAG =
-  /(?<![\p{L}\p{M}\p{N}_&/])([#＃][\p{L}\p{M}\p{N}_]+|@[\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_.]*[\p{L}\p{M}\p{N}_])?)/gu;
+  /(^|[^\p{L}\p{M}\p{N}_&/])([#＃][\p{L}\p{M}\p{N}_]+|@[\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_.]*[\p{L}\p{M}\p{N}_])?)/gu;
 
 interface Range {
   start: number;
@@ -66,8 +70,8 @@ export function tokenizeRichText(
   }
 
   for (const match of text.matchAll(TAG)) {
-    const start = match.index ?? 0;
-    const value = match[0];
+    const [, before = '', value = ''] = match;
+    const start = (match.index ?? 0) + before.length;
     const end = start + value.length;
     // «#2024» alone is not a hashtag anywhere: a tag needs a letter or «_».
     if (!/[\p{L}_]/u.test(value.slice(1))) continue;

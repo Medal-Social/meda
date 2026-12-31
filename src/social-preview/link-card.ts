@@ -3,7 +3,7 @@
  * page's title and picture itself and hands them to `<SocialPreview link>`.
  */
 
-import { firstUrl } from './rules.js';
+import { firstUrl, httpUrl } from './rules.js';
 import type { PreviewNetworkId, PreviewPost } from './types.js';
 
 const SHOWS_CARDS: ReadonlySet<PreviewNetworkId> = new Set<PreviewNetworkId>([
@@ -24,7 +24,7 @@ const SHOWS_CARDS: ReadonlySet<PreviewNetworkId> = new Set<PreviewNetworkId>([
 export function linkCardUrl(post: PreviewPost): string | null {
   if (!SHOWS_CARDS.has(post.network) || post.linkPreviewDisabled) return null;
   // An article is what the post shares, whatever is attached beside it.
-  if (post.network === 'linkedin' && post.articleUrl) return firstUrl(post.articleUrl);
+  if (post.network === 'linkedin' && post.articleUrl) return httpUrl(post.articleUrl.trim());
   // Discord embeds a link beside its attachments; the rest unfurl text-only posts.
   if (post.media.length > 0 && post.network !== 'discord') return null;
   return firstUrl(post.text);

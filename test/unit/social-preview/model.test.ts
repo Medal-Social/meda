@@ -412,6 +412,21 @@ describe('texts as people write them', () => {
     URL.canParse = canParse;
   });
 
+  it('takes an article address whole', () => {
+    const article = (articleUrl: string) =>
+      linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));
+    expect(article('https://example.com/記事)')).toBe(new URL('https://example.com/記事)').href);
+    expect(article('javascript:alert(1)')).toBeNull();
+    expect(article('not an address')).toBeNull();
+  });
+
+  it('finds tags at the start, side by side and after a bracket', () => {
+    const tags = tokenizeRichText('#one #two (@three) a#four x@y.no').filter(
+      (token) => token.type === 'hashtag' || token.type === 'mention'
+    );
+    expect(tags.map((token) => token.value)).toEqual(['#one', '#two', '@three']);
+  });
+
   it('unfurls a link on a network it does not know', () => {
     expect(linkIn('https://example.com/a', 'generic')).toBe('https://example.com/a');
   });

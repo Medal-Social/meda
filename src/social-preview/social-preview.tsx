@@ -26,7 +26,7 @@ import { cn } from '../lib/utils.js';
 import { usePreviewConfig } from './config.js';
 import { resolvePreviewFormat } from './model/format.js';
 import { normalizePost } from './model/normalize.js';
-import { isKnownNetwork, RENDERERS, reloadRenderer } from './registry.js';
+import { isKnownNetwork, RENDERERS } from './registry.js';
 import { PreviewBoundary } from './shared/preview-boundary.js';
 import { PreviewShell } from './shared/shell.js';
 import { isOverlayFormat, type NetworkPalette } from './theme.js';
@@ -116,7 +116,7 @@ export const SocialPreview = memo(function SocialPreview({
           // Another account's post starts afresh: folded, with no video playing.
           key={`${network}:${deferred.identity.handle ?? deferred.identity.name}`}
           fallback={(retry) => <PreviewFailed onRetry={retry} />}
-          onRetry={() => setReloaded({ network, Renderer: reloadRenderer(network) })}
+          onRetry={() => setReloaded({ network, Renderer: RENDERERS[network] })}
         >
           <Suspense fallback={<PreviewSkeleton />}>
             <Renderer

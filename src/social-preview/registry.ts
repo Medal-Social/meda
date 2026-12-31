@@ -9,7 +9,7 @@ import type { PreviewNetworkId, PreviewRenderProps } from './types.js';
 
 type Loader = () => Promise<{ default: ComponentType<PreviewRenderProps> }>;
 
-const LOADERS: Record<PreviewNetworkId, Loader> = {
+export const LOADERS: Record<PreviewNetworkId, Loader> = {
   twitter: () => import('./networks/preview-renderer-x.js'),
   linkedin: () => import('./networks/preview-renderer-linkedin.js'),
   facebook: () => import('./networks/preview-renderer-facebook.js'),
@@ -30,18 +30,26 @@ const LOADERS: Record<PreviewNetworkId, Loader> = {
   generic: () => import('./networks/preview-renderer-generic.js'),
 };
 
+/**
+ * `lazy` remembers a failed download for good, so a failed one makes room for a
+ * new attempt: by the reader's «Try again», and by every preview opened later.
+ */
+function renderer(network: PreviewNetworkId): ComponentType<PreviewRenderProps> {
+  return lazy(() =>
+    LOADERS[network]().catch((error: unknown) => {
+      RENDERERS[network] = renderer(network);
+      throw error;
+    })
+  );
+}
+
 /** Each network's renderer, made once so React keeps its identity across renders. */
 export const RENDERERS = Object.fromEntries(
-  Object.entries(LOADERS).map(([network, load]) => [network, lazy(load)])
-) as unknown as Record<PreviewNetworkId, ComponentType<PreviewRenderProps>>;
+  Object.keys(LOADERS).map((network) => [network, renderer(network as PreviewNetworkId)])
+) as Record<PreviewNetworkId, ComponentType<PreviewRenderProps>>;
 
 export function isKnownNetwork(network: string): network is PreviewNetworkId {
   return Object.hasOwn(LOADERS, network);
-}
-
-/** A fresh attempt at a renderer that failed: `lazy` remembers a failure for good. */
-export function reloadRenderer(network: PreviewNetworkId): ComponentType<PreviewRenderProps> {
-  return lazy(LOADERS[network]);
 }
 
 /** Start downloading a renderer before it is shown (a thumbnail about to open). */

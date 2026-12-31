@@ -163,9 +163,15 @@ export function firstUrl(text: string): string | null {
   const match =
     /https?:\/\/[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/i.exec(text);
   if (!match) return null;
+  return httpUrl(trimLink(match[0]));
+}
+
+/** A whole http(s) address, normalised, or null. */
+export function httpUrl(address: string): string | null {
   try {
     // Not `URL.canParse`: Safari 16 has no such function.
-    return new URL(trimLink(match[0])).toString();
+    const url = new URL(address);
+    return /^https?:$/.test(url.protocol) ? url.toString() : null;
   } catch {
     return null;
   }
