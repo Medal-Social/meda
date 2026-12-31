@@ -195,7 +195,7 @@ export function SnapCarousel({
     <div
       className={cn(
         'flex justify-center',
-        dots === 'overlay' ? 'absolute inset-x-0 bottom-2 z-10' : 'py-1'
+        dots === 'overlay' ? 'pointer-events-none absolute inset-x-0 bottom-2 z-10' : 'py-1'
       )}
     >
       {dotIndices(count, index).map((idx) => (
@@ -207,7 +207,7 @@ export function SnapCarousel({
           aria-current={idx === index ? 'true' : undefined}
           // A 6px dot in a 24px hit area; 32x44 on a coarse pointer (ten dots
           // still fit the frame).
-          className="group/dot flex size-6 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-8"
+          className="group/dot pointer-events-auto flex size-6 items-center justify-center rounded-full pointer-coarse:h-11 pointer-coarse:w-8"
         >
           <span
             aria-hidden="true"

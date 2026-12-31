@@ -389,6 +389,13 @@ describe('review findings', () => {
     expect(caption?.className).toContain('pointer-events-auto');
   });
 
+  it('lets the pointer through between the dots over a slide', async () => {
+    render(<SocialPreview post={post('instagram', { media: [VIDEO, PHOTO] })} />);
+    const dot = await screen.findByRole('button', { name: 'Go to slide 1' });
+    expect(dot.className).toContain('pointer-events-auto');
+    expect(dot.parentElement?.className).toContain('pointer-events-none');
+  });
+
   it('draws the arrows of TikTok photos white on dark, whatever the app’s theme', async () => {
     render(<SocialPreview post={post('tiktok', { media: [PHOTO, { ...PHOTO, url: '/2' }] })} />);
     const next = await screen.findByRole('button', { name: 'Next' });
@@ -530,7 +537,9 @@ describe('review findings', () => {
 
   it('starts folded for the next account on the same network', async () => {
     const from = (name: string) => (
-      <SocialPreview post={post('linkedin', { text: 'a\nb\nc\nd', identity: { name } })} />
+      <SocialPreview
+        post={post('linkedin', { text: 'a\nb\nc\nd', identity: { name, handle: '' } })}
+      />
     );
     const view = render(from('Acme Studios'));
     fireEvent.click(await screen.findByRole('button', { name: 'more' }));

@@ -76,7 +76,7 @@ function network(
 
 // Japanese, Chinese and Korean run on after a link without a space.
 const LINK =
-  /\b(?:https?:\/\/|www\.)[^\s<>"`«»“”„’\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
+  /\b(?:https?:\/\/|www\.)[^\s\p{Extended_Pictographic}\p{Regional_Indicator}<>"`«»“”„’\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
 const PUNCTUATION = new Set('.,;:!?)]}\'"’…،؛؟۔।');
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };

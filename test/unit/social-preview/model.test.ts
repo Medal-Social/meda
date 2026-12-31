@@ -483,6 +483,12 @@ describe('texts as people write them', () => {
     expect(linkIn(`See ${path} now`)).toBe(path);
   });
 
+  it('ends a link at an emoji or a flag', () => {
+    for (const emoji of ['👈', '🇳🇴', '❤️']) {
+      expect(linkIn(`Menu: https://example.com/menu${emoji}`)).toBe('https://example.com/menu');
+    }
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));
