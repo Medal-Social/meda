@@ -80,8 +80,11 @@ export const SeeMoreText = memo(function SeeMoreText({
   // A paragraph that wraps past its line budget is clamped by CSS; only a
   // measurement can tell whether it actually overflowed. It re-measures when
   // the text changes too: a clamped paragraph keeps its height as words are
-  // typed past the fold, so no resize would report it.
+  // typed past the fold, so no resize would report it. The same goes for the
+  // «… more» that appears after an unchanged text once a line is added below it.
   const visibleText = cut.visible;
+  const { truncated } = cut;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `truncated` changes what is measured, not how
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element || clampLines === undefined || visibleText === '') {
@@ -94,7 +97,7 @@ export const SeeMoreText = memo(function SeeMoreText({
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [clampLines, visibleText]);
+  }, [clampLines, visibleText, truncated]);
 
   const more = (
     <button

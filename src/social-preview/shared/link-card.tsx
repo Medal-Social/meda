@@ -49,7 +49,7 @@ export const LinkCard = memo(function LinkCard({
   className?: string;
 }) {
   const host = displayHost(link.url);
-  const title = link.title ?? host;
+  const title = link.title?.trim() || host;
 
   if (variant === 'x') {
     return (
@@ -90,7 +90,9 @@ export const LinkCard = memo(function LinkCard({
         data-link-card="chat"
       >
         <div className="min-w-0 flex-1 space-y-1">
-          <p className="truncate text-xs font-semibold text-(--pp-link)">{link.siteName ?? host}</p>
+          <p className="truncate text-xs font-semibold text-(--pp-link)">
+            {link.siteName?.trim() || host}
+          </p>
           <p dir="auto" className="line-clamp-2 text-sm font-semibold wrap-anywhere">
             {title}
           </p>

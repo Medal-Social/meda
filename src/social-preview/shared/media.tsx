@@ -43,7 +43,7 @@ export interface PreviewMediaProps {
   item: PreviewMediaItem;
   aspect: MediaAspect;
   size?: MediaSize;
-  /** `cover` fills the frame; `contain` letterboxes (a Story's photo). */
+  /** `cover` fills the frame; `contain` letterboxes (a Story's photo or video). */
   fit?: 'cover' | 'contain';
   /** Cap for `natural` media, so a tall photo does not take the whole feed. */
   maxHeightClassName?: string;
@@ -76,7 +76,7 @@ export const PreviewMedia = memo(function PreviewMedia({
       data-aspect={typeof aspect === 'string' ? aspect : `${aspect.width}:${aspect.height}`}
     >
       {item.kind === 'video' ? (
-        <PreviewVideo key={item.url} item={item} size={size} natural={natural} />
+        <PreviewVideo key={item.url} item={item} size={size} natural={natural} fit={fit} />
       ) : (
         <Image
           src={item.url}
@@ -119,10 +119,12 @@ function PreviewVideo({
   item,
   size,
   natural,
+  fit,
 }: {
   item: PreviewMediaItem;
   size: MediaSize;
   natural: boolean;
+  fit: 'cover' | 'contain';
 }) {
   const { texts, Video, videoPoster } = usePreviewConfig();
   const [playing, setPlaying] = useState(false);
@@ -167,7 +169,10 @@ function PreviewVideo({
           loading="lazy"
           decoding="async"
           onError={() => setFailedPoster(rawPoster)}
-          className={cn('h-full w-full', natural ? 'bg-black object-contain' : 'object-cover')}
+          className={cn(
+            'h-full w-full',
+            natural || fit === 'contain' ? 'bg-black object-contain' : 'object-cover'
+          )}
         />
       ) : (
         <span className="block h-full w-full bg-(--pp-frame)" />

@@ -342,6 +342,38 @@ describe('review findings', () => {
     expect(text?.contains(more)).toBe(false);
   });
 
+  it('measures again when «more» appears after an unchanged text', async () => {
+    lineHeights(60, 60);
+    const draft = (text: string) => <SocialPreview post={post('linkedin', { text })} />;
+    const view = render(draft('a\nb\nc'));
+    await loaded();
+    expect(screen.queryByRole('button', { name: 'more' })).toBeNull();
+    // A fourth line: the same three stay, and «… more» wraps onto a hidden one.
+    lineHeights(80, 60);
+    view.rerender(draft('a\nb\nc\nd'));
+    const more = await screen.findByRole('button', { name: 'more' });
+    expect(document.querySelector('[data-preview-text]')?.contains(more)).toBe(false);
+  });
+
+  it('shows the whole picture of a Story video, as of a Story photo', async () => {
+    const film = { ...VIDEO, posterUrl: '/still.jpg', width: 1920, height: 1080 };
+    render(<SocialPreview post={post('instagram', { format: 'story', media: [film] })} />);
+    const play = await screen.findByRole('button', { name: 'Play video' });
+    expect(play.querySelector('img')?.className).toContain('object-contain');
+  });
+
+  it('names a link card by its site when the page has an empty title', async () => {
+    const link = {
+      url: 'https://www.example.com/a',
+      title: '',
+      description: null,
+      image: null,
+      siteName: ' ',
+    };
+    render(<SocialPreview post={post('telegram', { text: 'Hi' })} link={link} />);
+    expect(await screen.findAllByText('example.com')).toHaveLength(2);
+  });
+
   it('scrolls an opened caption over a video instead of pushing it out of the frame', async () => {
     render(<SocialPreview post={post('tiktok', { text: 'a\nb\nc\nd', media: [VIDEO] })} />);
     fireEvent.click(await screen.findByRole('button', { name: 'more' }));
