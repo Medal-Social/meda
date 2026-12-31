@@ -66,7 +66,7 @@ export function cutForSeeMore(
   cutoff: SeeMoreCutoff | null,
   weighted?: PreviewRules
 ): SeeMoreCut {
-  const trimmed = text.replace(/\s+$/u, '');
+  const trimmed = text.trimEnd();
   if (!cutoff) return { visible: trimmed, truncated: false };
 
   let visible = trimmed;
@@ -107,5 +107,5 @@ export function cutForSeeMore(
     }
   }
 
-  return { visible: truncated ? visible.replace(/\s+$/u, '') : visible, truncated };
+  return { visible: truncated ? visible.trimEnd() : visible, truncated };
 }
