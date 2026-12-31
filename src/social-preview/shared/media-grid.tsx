@@ -25,6 +25,9 @@ function mediaKey(item: PreviewMediaItem): string {
 export type MediaGridLayout = 'x' | 'feed' | 'chat';
 
 const SQUARE = { width: 1, height: 1 };
+/** X's 16:9 box in two columns: a cell of full height, and one of half. */
+const TALL_CELL = { width: 8, height: 9 };
+const WIDE_CELL = { width: 16, height: 9 };
 
 function More({ count }: { count: number }) {
   const { formatters, locale } = usePreviewConfig();
@@ -75,6 +78,7 @@ export const MediaGrid = memo(function MediaGrid({
             key={key}
             item={item}
             aspect="fill"
+            cell={items.length === 2 || (items.length === 3 && index === 0) ? TALL_CELL : WIDE_CELL}
             size="tile"
             className={cn('min-h-0', items.length === 3 && index === 0 && 'row-span-2')}
           />

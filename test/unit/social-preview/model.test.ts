@@ -489,6 +489,10 @@ describe('texts as people write them', () => {
     }
   });
 
+  it('ends a link at a dash without spaces, and keeps its own hyphens', () => {
+    expect(linkIn('https://example.com/our-menu—open daily')).toBe('https://example.com/our-menu');
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));

@@ -8,12 +8,13 @@
  */
 
 import { Play } from 'lucide-react';
-import { type CSSProperties, memo, Suspense, useState } from 'react';
+import { type CSSProperties, memo, Suspense, use, useState } from 'react';
 import { cn } from '../../lib/utils.js';
 import { type MediaSize, usePreviewConfig } from '../config.js';
 import { aspectCss } from '../model/format.js';
 import type { AspectRatio } from '../rules.js';
 import type { PreviewMediaItem } from '../types.js';
+import { SlideOnShow } from './slide.js';
 
 const WIDTH: Record<MediaSize, number> = { feed: 1080, tile: 540, thumb: 240 };
 
@@ -27,10 +28,14 @@ function ratioStyle(aspect: MediaAspect): CSSProperties | undefined {
   return typeof aspect === 'string' ? undefined : { aspectRatio: aspectCss(aspect) };
 }
 
-function imageOptions(aspect: MediaAspect, size: MediaSize) {
+/**
+ * What to ask an image service for: a crop only where the frame crops to that very
+ * shape, or a photo would lose its sides twice.
+ */
+function imageOptions(aspect: MediaAspect, size: MediaSize, fit: 'cover' | 'contain') {
   const width = WIDTH[size];
-  if (aspect === 'natural') return { width, fit: 'scale-down' as const, quality: 85 };
-  if (aspect === 'fill') return { width, height: width, fit: 'cover' as const, quality: 85 };
+  if (typeof aspect === 'string' || fit === 'contain')
+    return { width, fit: 'scale-down' as const, quality: 85 };
   return {
     width,
     height: Math.round((width * aspect.height) / aspect.width),
@@ -42,6 +47,8 @@ function imageOptions(aspect: MediaAspect, size: MediaSize) {
 export interface PreviewMediaProps {
   item: PreviewMediaItem;
   aspect: MediaAspect;
+  /** With `fill`: the shape of the cell, so the photo is asked for in it. */
+  cell?: AspectRatio;
   size?: MediaSize;
   /** `cover` fills the frame; `contain` letterboxes (a Story's photo or video). */
   fit?: 'cover' | 'contain';
@@ -54,6 +61,7 @@ export interface PreviewMediaProps {
 export const PreviewMedia = memo(function PreviewMedia({
   item,
   aspect,
+  cell,
   size = 'feed',
   fit = 'cover',
   maxHeightClassName = 'max-h-[34rem]',
@@ -81,7 +89,7 @@ export const PreviewMedia = memo(function PreviewMedia({
         <Image
           src={item.url}
           alt={item.alt ?? ''}
-          options={imageOptions(aspect, size)}
+          options={imageOptions(cell ?? aspect, size, fit)}
           loading="lazy"
           decoding="async"
           className={cn(
@@ -127,7 +135,10 @@ function PreviewVideo({
   fit: 'cover' | 'contain';
 }) {
   const { texts, Video, videoPoster } = usePreviewConfig();
+  const onShow = use(SlideOnShow);
   const [playing, setPlaying] = useState(false);
+  // Swiped away: the player goes, whichever kind the app passed, and its sound with it.
+  if (playing && !onShow) setPlaying(false);
   // The address that failed: a cover chosen later is another one.
   const [failedPoster, setFailedPoster] = useState<string | null>(null);
   const rawPoster = videoPoster(item, size);

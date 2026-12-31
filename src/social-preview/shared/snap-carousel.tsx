@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/utils.js';
 import { usePreviewConfig } from '../config.js';
+import { SlideOnShow } from './slide.js';
 
 export interface SnapCarouselProps {
   /** Number of slides. */
@@ -246,7 +247,7 @@ export function SnapCarousel({
               {...getSlideProps?.(idx)}
               className={cn('relative w-full shrink-0 snap-center snap-always', slideClassName)}
             >
-              {renderSlide(idx)}
+              <SlideOnShow value={idx === index}>{renderSlide(idx)}</SlideOnShow>
             </div>
           ))}
         </div>

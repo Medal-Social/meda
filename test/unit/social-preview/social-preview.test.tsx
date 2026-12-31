@@ -396,6 +396,51 @@ describe('review findings', () => {
     expect(dot.parentElement?.className).toContain('pointer-events-none');
   });
 
+  it('asks the image service for no crop the frame does not make', async () => {
+    const asked: string[] = [];
+    const config: SocialPreviewConfig = {
+      Image: ({ alt, options }) => {
+        asked.push(`${options.width}x${options.height ?? 'auto'} ${options.fit}`);
+        return <span>{alt}</span>;
+      },
+    };
+    const photos = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ ...PHOTO, url: `/${index}` }));
+    const askedFor = async (previewed: PreviewPost) => {
+      asked.length = 0;
+      const view = render(
+        <SocialPreviewProvider config={config}>
+          <SocialPreview post={previewed} />
+        </SocialPreviewProvider>
+      );
+      await screen.findAllByText('A chair');
+      view.unmount();
+      return [...new Set(asked)];
+    };
+    expect(await askedFor(post('instagram', { format: 'story', media: photos(1) }))).toEqual([
+      '1080xauto scale-down',
+    ]);
+    expect(await askedFor(post('twitter', { media: photos(2) }))).toEqual(['540x608 cover']);
+    expect(await askedFor(post('twitter', { media: photos(3) }))).toEqual([
+      '540x608 cover',
+      '540x304 cover',
+    ]);
+    expect(await askedFor(post('bluesky', { media: photos(4) }))).toEqual(['540x304 cover']);
+  });
+
+  it('stops the app’s own player when its slide is swiped away', async () => {
+    const config: SocialPreviewConfig = { Video: () => <div data-player="" /> };
+    render(
+      <SocialPreviewProvider config={config}>
+        <SocialPreview post={post('instagram', { media: [VIDEO, PHOTO] })} />
+      </SocialPreviewProvider>
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Play video' }));
+    expect(document.querySelector('[data-player]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(document.querySelector('[data-player]')).toBeNull();
+  });
+
   it('draws the arrows of TikTok photos white on dark, whatever the app’s theme', async () => {
     render(<SocialPreview post={post('tiktok', { media: [PHOTO, { ...PHOTO, url: '/2' }] })} />);
     const next = await screen.findByRole('button', { name: 'Next' });
