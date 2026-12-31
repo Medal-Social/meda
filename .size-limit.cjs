@@ -67,9 +67,10 @@
 //
 // Raised for the React Compiler (2026-12-25): dist/ ships compiled, and the
 // cache checks add code to every component. Accepted for fewer re-renders.
-// Measured, brotli: main barrel 193.44 kB, calendar 14.23, primitives 16.67,
-// booking 79.00, email-builder 61.73, panel 1.55, shell 143.10, timeline
-// 16.96. Limits are measured + ~5%.
+// Measured, brotli: main barrel 193.44 kB, calendar 14.23, email-builder 61.73,
+// panel 1.55, shell 143.10, timeline 16.96. Limits are measured + ~5%.
+// booking and primitives ship as written (scripts/lib/react-compiler.mjs), so
+// their limits do not include it: compiled, booking alone is 79 kB.
 module.exports = [
   {
     name: 'main barrel',
@@ -105,7 +106,7 @@ module.exports = [
     // ~15% headroom.
     name: 'primitives',
     path: 'dist/primitives/index.js',
-    limit: '17.5 kB',
+    limit: '15 kB',
   },
   {
     // Booking screens subpath (every screen: wizard steps, manage, login,
@@ -120,7 +121,9 @@ module.exports = [
     // Raised 48 kB → 49 kB for the layout-shift round: the details screen's
     // reserved error slots and a TimeScreenSkeleton that draws the step's own
     // soonest row, md columns and lg week grid. 47.97 → 48.58 kB.
-    limit: '83 kB',
+    // Raised 49 kB → 51 kB (2026-12-30): the clock hook and the color slots.
+    // Measured 49.13 kB; ~4% headroom.
+    limit: '51 kB',
   },
   {
     name: 'chat',
