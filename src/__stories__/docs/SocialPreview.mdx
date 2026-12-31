@@ -38,7 +38,7 @@ Everything is optional. Keep the `config` object stable between renders.
 
 ## Link cards
 
-`linkCardUrl(post)` gives the link the network would unfold, or `null`. Load its title and picture, then pass them as `link`.
+`linkCardUrl(post)` gives the link the network would unfold, or `null`. Load its title and picture, then pass them as `link`. If you pass your own `rules.findLinks`, give it to `linkCardUrl(post, findLinks)` too.
 
 ## Editing
 

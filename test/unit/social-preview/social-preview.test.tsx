@@ -245,6 +245,14 @@ describe('awkward posts', () => {
     expect(document.querySelector('[data-rich="mention"]')?.textContent).toBe('Maya Chen');
   });
 
+  it('drops blank lines around follow-up posts too', async () => {
+    const thread = [{ text: '\n\nSecond post\n', media: [] }];
+    render(<SocialPreview post={post('threads', { thread })} />);
+    await loaded();
+    const texts = [...document.querySelectorAll('[data-preview-text]')];
+    expect(texts[1]?.textContent).toBe('Second post');
+  });
+
   it('says so when nothing is written yet, unless there is something to show', async () => {
     const view = render(<SocialPreview post={post('telegram', { text: ' ' })} />);
     expect(await screen.findByText('No text yet')).toBeInTheDocument();

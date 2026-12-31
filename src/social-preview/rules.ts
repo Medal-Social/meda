@@ -163,8 +163,8 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 };
 
 /** The first link of `text` as a whole address, or null: what a network unfurls. */
-export function firstUrl(text: string): string | null {
-  const [first] = findLinks(text);
+export function firstUrl(text: string, find: PreviewRules['findLinks'] = findLinks): string | null {
+  const [first] = find(text);
   if (!first) return null;
   const link = text.slice(first.start, first.end);
   return httpUrl(/^https?:/i.test(link) ? link : `https://${link}`);

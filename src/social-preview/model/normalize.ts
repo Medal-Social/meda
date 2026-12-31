@@ -11,11 +11,15 @@ export function normalizePost(
 ): PreviewPost {
   const text = post.text.trim();
   const known = isKnown(post.network);
-  if (known && text === post.text) return post;
+  const untidy = post.thread?.some((item) => item.text !== item.text.trim());
+  if (known && !untidy && text === post.text) return post;
   const shift = post.text.length - post.text.trimStart().length;
   return {
     ...post,
     text,
+    ...(untidy
+      ? { thread: post.thread?.map((item) => ({ ...item, text: item.text.trim() })) }
+      : {}),
     ...(known ? {} : { network: 'generic', networkName: post.networkName ?? post.network }),
     ...(shift && post.mentions
       ? {

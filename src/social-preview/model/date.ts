@@ -36,7 +36,9 @@ export function formatPreviewDate(
   if (date.kind === 'published' && age < WEEK_MS) {
     return formatters.relative(date.at, now, locale);
   }
-  const sameYear = new Date(date.at).getFullYear() === new Date(now).getFullYear();
+  // Through the app's formatter, so the year is that of the zone it writes in.
+  const year = (instant: number) => formatters.date(instant, { year: 'numeric' }, locale);
+  const sameYear = year(date.at) === year(now);
   return formatters.date(
     date.at,
     {

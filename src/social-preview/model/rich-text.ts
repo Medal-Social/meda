@@ -19,8 +19,9 @@ export type RichTextToken =
  * character is matched, not looked back at: Safari before 16.4 cannot parse a
  * lookbehind, and would refuse the whole file.
  */
+// Persian and some Indian languages join words with U+200C and U+200D.
 const TAG =
-  /(^|[^\p{L}\p{M}\p{N}_&/])([#＃][\p{L}\p{M}\p{N}_]+|@[\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_.]*[\p{L}\p{M}\p{N}_])?)/gu;
+  /(^|[^\p{L}\p{M}\p{N}_&/])([#＃][\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_\u200c\u200d]*[\p{L}\p{M}\p{N}_])?|@[\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_.]*[\p{L}\p{M}\p{N}_])?)/gu;
 
 interface Range {
   start: number;

@@ -449,6 +449,32 @@ describe('texts as people write them', () => {
     expect(DEFAULT_PREVIEW_RULES.weigh('a\u030a')).toBe(1);
   });
 
+  it('unfurls what the app itself calls a link', () => {
+    const findLinks = (text: string) => [{ start: 4, end: text.length }];
+    const bare = post({ network: 'twitter', text: 'See example.com/a' });
+    expect(linkCardUrl(bare)).toBeNull();
+    expect(linkCardUrl(bare, findLinks)).toBe('https://example.com/a');
+  });
+
+  it('keeps a Persian hashtag whole across its joiner', () => {
+    const tag = '#می\u200cخواهم';
+    expect(tokenizeRichText(`${tag} b`)[0]).toEqual({ type: 'hashtag', value: tag });
+  });
+
+  it('decides on the year in the zone the app writes in', () => {
+    const tokyo = {
+      ...CONFIG,
+      formatters: {
+        ...CONFIG.formatters,
+        date: (instant: number, options: Intl.DateTimeFormatOptions, locale: string) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'Asia/Tokyo', ...options }).format(instant),
+      },
+    };
+    const at = Date.UTC(2026, 11, 31, 16);
+    const label = formatPreviewDate({ kind: 'scheduled', at }, Date.UTC(2026, 11, 31, 12), tokyo);
+    expect(label).toContain('Jan 1, 2027');
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));
