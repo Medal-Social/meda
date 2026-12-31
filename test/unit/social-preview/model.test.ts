@@ -372,6 +372,38 @@ describe('texts as people write them', () => {
     }
   });
 
+  it('ends a link where Japanese, Chinese or Korean runs on after it', () => {
+    for (const text of [
+      '詳細はhttps://example.com/aをご覧ください。',
+      '「https://example.com/a」',
+      '见https://example.com/a。',
+      'https://example.com/a를 보세요',
+    ]) {
+      expect(linkIn(text)).toBe('https://example.com/a');
+    }
+  });
+
+  it('files a square video under Shorts, and none when the app publishes no Shorts', () => {
+    const square = { ...video, width: 1080, height: 1080, durationSeconds: 40 };
+    const short = post({ network: 'youtube', media: [square] });
+    expect(resolvePreviewFormat(short)).toBe('short');
+    const networks = { youtube: { text: { seeMore: null }, formats: [] } };
+    expect(resolvePreviewFormat(short, { ...DEFAULT_PREVIEW_RULES, networks })).toBe('video');
+  });
+
+  it('still marks what a fold leaves of a tagged name', () => {
+    expect(tokenizeRichText('Hello Maya', [{ start: 6, end: 15 }])[1]).toEqual({
+      type: 'mention',
+      value: 'Maya',
+    });
+  });
+
+  it('reads a post published after the preview opened as now', () => {
+    const now = Date.UTC(2026, 9, 14, 12);
+    const label = formatPreviewDate({ kind: 'published', at: now + 300_000 }, now, CONFIG);
+    expect(label).toBe('now');
+  });
+
   it('unfurls a link on a network it does not know', () => {
     expect(linkIn('https://example.com/a', 'generic')).toBe('https://example.com/a');
   });

@@ -30,9 +30,10 @@ export function formatPreviewDate(
 ): string {
   if (date.kind === 'now' || !isValidInstant(date.at)) return texts.now;
   const age = now - date.at;
+  // A post published after the preview opened is «now», not in the future.
   // Only a post that went out reads «3h»: a scheduled one past its slot (failed,
   // paused, still queued) keeps its booked day and time.
-  if (date.kind === 'published' && age >= 0 && age < WEEK_MS) {
+  if (date.kind === 'published' && age < WEEK_MS) {
     return formatters.relative(date.at, now, locale);
   }
   const sameYear = new Date(date.at).getFullYear() === new Date(now).getFullYear();

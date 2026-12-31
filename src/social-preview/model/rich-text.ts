@@ -44,12 +44,14 @@ export function tokenizeRichText(
   const ranges: Range[] = [];
 
   for (const mention of mentions) {
-    if (mention.start < 0 || mention.end > text.length || mention.end <= mention.start) continue;
-    if (overlaps(ranges, mention.start, mention.end)) continue;
+    // A fold can cut a tagged name: what is left of it is still a mention.
+    const end = Math.min(mention.end, text.length);
+    if (mention.start < 0 || end <= mention.start) continue;
+    if (overlaps(ranges, mention.start, end)) continue;
     ranges.push({
       start: mention.start,
-      end: mention.end,
-      token: { type: 'mention', value: text.slice(mention.start, mention.end) },
+      end,
+      token: { type: 'mention', value: text.slice(mention.start, end) },
     });
   }
 

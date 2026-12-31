@@ -88,7 +88,7 @@ export const DEFAULT_SOCIAL_PREVIEW_TEXTS: SocialPreviewTexts = {
     untitled: 'Carousel',
     page: (page, total) => `Page ${page} of ${total}`,
     counter: (page, total) => `${page} / ${total}`,
-    count: (total) => `${total} pages`,
+    count: (total) => (total === 1 ? '1 page' : `${total} pages`),
     previous: 'Previous page',
     next: 'Next page',
     remove: (page, total) => `Remove page ${page} of ${total}`,

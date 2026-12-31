@@ -74,7 +74,9 @@ function network(
   };
 }
 
-const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"'`«»“”„]+/giu;
+// Japanese, Chinese and Korean run on after a link without a space.
+const LINK =
+  /\b(?:https?:\/\/|www\.)[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
 const PUNCTUATION = new Set('.,;:!?)]}\'"’…');
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
@@ -158,7 +160,8 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 
 /** The first http(s) link of `text`, normalised, or null: what a network unfurls. */
 export function firstUrl(text: string): string | null {
-  const match = /https?:\/\/[^\s<>"'`«»“”„]+/i.exec(text);
+  const match =
+    /https?:\/\/[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/i.exec(text);
   const candidate = match && trimLink(match[0]);
   return candidate && URL.canParse(candidate) ? new URL(candidate).toString() : null;
 }

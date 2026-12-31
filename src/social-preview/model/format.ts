@@ -29,13 +29,15 @@ function firstHonoured(rules: PreviewRules, network: PreviewNetworkId, ...ids: s
 }
 
 /**
- * YouTube files a vertical video within the Short length under Shorts. The
+ * YouTube files a vertical or square video within the Short length under Shorts. The
  * shape is known only when the media carries its size (a library asset).
  */
 function isShortVideo(rules: PreviewRules, item: PreviewMediaItem | undefined): boolean {
   if (item?.kind !== 'video' || !item.width || !item.height) return false;
-  if (item.height <= item.width) return false;
-  const max = honoured(rules, 'youtube', 'short')?.videoSeconds?.max;
+  if (item.height < item.width) return false;
+  const short = honoured(rules, 'youtube', 'short');
+  if (!short) return false;
+  const max = short.videoSeconds?.max;
   return item.durationSeconds === undefined || max === undefined || item.durationSeconds <= max;
 }
 

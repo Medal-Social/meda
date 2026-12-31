@@ -379,6 +379,12 @@ describe('review findings', () => {
     expect(frame?.querySelector('.inline-block')).toBeNull();
   });
 
+  it('gives a text field in a chat bubble the width of the message', async () => {
+    render(<SocialPreview post={post('teams')} editor={<textarea aria-label="Text" />} />);
+    const field = await screen.findByRole('textbox', { name: 'Text' });
+    expect(field.closest('.inline-block')).toBeNull();
+  });
+
   it('never cuts an emoji of a Snap in half', async () => {
     const text = `${'a'.repeat(44)}🎉 tail`;
     render(<SocialPreview post={post('snapchat', { format: 'saved_story', text })} />);
@@ -452,6 +458,8 @@ describe('DocumentCarousel', () => {
     expect(onRemovePage).toHaveBeenCalledWith(2);
     view.rerender(<DocumentCarousel pages={pages.slice(0, 2)} title="Three tips" />);
     expect(screen.getByText('2 / 2')).toBeInTheDocument();
+    view.rerender(<DocumentCarousel pages={pages.slice(0, 1)} title="Three tips" />);
+    expect(screen.getByText('1 page')).toBeInTheDocument();
   });
 });
 
