@@ -76,7 +76,7 @@ function network(
 
 // Japanese, Chinese and Korean run on after a link without a space.
 const LINK =
-  /\b(?:https?:\/\/|www\.)[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
+  /\b(?:https?:\/\/|www\.)[^\s<>"`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/giu;
 const PUNCTUATION = new Set('.,;:!?)]}\'"’…');
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
@@ -115,7 +115,10 @@ function findLinks(text: string): TextRange[] {
 /** X counts Latin, Cyrillic, Arabic and general punctuation as one, all else as two. */
 function weigh(character: string): number {
   const parts = Array.from(character);
-  if (parts.length > 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(character)) {
+  if (
+    parts.length > 1 &&
+    /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(character)
+  ) {
     return 2;
   }
   return parts.reduce((sum, part) => {
@@ -161,7 +164,7 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 /** The first http(s) link of `text`, normalised, or null: what a network unfurls. */
 export function firstUrl(text: string): string | null {
   const match =
-    /https?:\/\/[^\s<>"'`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/i.exec(text);
+    /https?:\/\/[^\s<>"`«»“”„\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uffef]+/i.exec(text);
   if (!match) return null;
   return httpUrl(trimLink(match[0]));
 }

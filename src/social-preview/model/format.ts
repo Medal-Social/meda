@@ -4,6 +4,7 @@
  * does not publish.
  */
 
+import { isKnownNetwork } from '../network-label.js';
 import {
   type AspectRatio,
   DEFAULT_PREVIEW_RULES,
@@ -137,7 +138,7 @@ export function resolvePreviewFormat(
   rules: PreviewRules = DEFAULT_PREVIEW_RULES
 ): string {
   const videos = post.media.filter((item) => item.kind === 'video').length;
-  return RESOLVERS[post.network]({
+  return RESOLVERS[isKnownNetwork(post.network) ? post.network : 'generic']({
     videos,
     images: post.media.length - videos,
     total: post.media.length,

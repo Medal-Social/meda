@@ -5,6 +5,7 @@
  */
 
 import { type ComponentType, lazy } from 'react';
+import { isKnownNetwork } from './network-label.js';
 import type { PreviewNetworkId, PreviewRenderProps } from './types.js';
 
 type Loader = () => Promise<{ default: ComponentType<PreviewRenderProps> }>;
@@ -47,10 +48,6 @@ function renderer(network: PreviewNetworkId): ComponentType<PreviewRenderProps> 
 export const RENDERERS = Object.fromEntries(
   Object.keys(LOADERS).map((network) => [network, renderer(network as PreviewNetworkId)])
 ) as Record<PreviewNetworkId, ComponentType<PreviewRenderProps>>;
-
-export function isKnownNetwork(network: string): network is PreviewNetworkId {
-  return Object.hasOwn(LOADERS, network);
-}
 
 /** Start downloading a renderer before it is shown (a thumbnail about to open). */
 export function preloadSocialPreview(network: PreviewNetworkId): void {

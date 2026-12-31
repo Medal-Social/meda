@@ -412,6 +412,27 @@ describe('texts as people write them', () => {
     URL.canParse = canParse;
   });
 
+  it('treats a network it does not know as a plain post', () => {
+    const unknown = post({
+      network: 'mastodon' as PreviewNetworkId,
+      text: 'https://example.com/a',
+    });
+    expect(resolvePreviewFormat(unknown)).toBe('post');
+    expect(linkCardUrl(unknown)).toBe('https://example.com/a');
+  });
+
+  it('keeps an apostrophe inside a link, and leaves quotes around it out', () => {
+    const cube = "https://en.example.org/wiki/Rubik's_Cube";
+    expect(linkIn(`See ${cube}.`)).toBe(cube);
+    expect(linkIn("'https://example.com/a'")).toBe('https://example.com/a');
+  });
+
+  it('weighs every emoji as two on X, keycaps and flags too', () => {
+    for (const emoji of ['🎉', '1️⃣', '🇳🇴', '👨‍👩‍👧', '❤️']) {
+      expect(DEFAULT_PREVIEW_RULES.weigh(emoji)).toBe(2);
+    }
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));

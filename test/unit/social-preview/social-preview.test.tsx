@@ -4,7 +4,7 @@
  * network in both themes.
  */
 import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import {
   DocumentCarousel,
@@ -16,10 +16,14 @@ import {
   SocialPreviewThumbnail,
   X_DIM_PALETTE,
 } from '../../../src/social-preview/index.js';
-import { RENDERERS } from '../../../src/social-preview/registry.js';
+import { LOADERS, RENDERERS } from '../../../src/social-preview/registry.js';
 
-// Each renderer is loaded on first use, which takes a while on a busy machine.
 configure({ asyncUtilTimeout: 4000 });
+
+// The first download of a renderer takes a while on a busy machine; no test is about that.
+beforeAll(async () => {
+  await Promise.all(Object.values(LOADERS).map((load) => load()));
+}, 60_000);
 
 const NETWORKS = Object.keys(RENDERERS) as PreviewNetworkId[];
 const PHOTO = { url: 'https://cdn.test/p1.jpg', kind: 'image' as const, alt: 'A chair' };

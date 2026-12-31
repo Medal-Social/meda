@@ -28,3 +28,8 @@ const LABELS: Record<PreviewNetworkId, string> = {
 export function networkLabel(network: PreviewNetworkId): string {
   return LABELS[network] ?? network;
 }
+
+/** Whether this version has a look of its own for `network`; any other is drawn as `generic`. */
+export function isKnownNetwork(network: string): network is PreviewNetworkId {
+  return Object.hasOwn(LABELS, network);
+}
