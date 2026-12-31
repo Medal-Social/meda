@@ -104,6 +104,23 @@ function Body({ props }: { props: PreviewRenderProps }) {
     case 'image':
     case 'multi_image':
       return <MediaGrid media={post.media} layout="feed" className="mt-3" />;
+    case 'article':
+      // Its address until the app has loaded the page's title and picture, or if it cannot.
+      return (
+        <LinkCard
+          link={
+            link ?? {
+              url: post.articleUrl ?? '',
+              title: null,
+              description: null,
+              image: null,
+              siteName: null,
+            }
+          }
+          variant="linkedin"
+          className="mt-3"
+        />
+      );
     default:
       return link ? <LinkCard link={link} variant="linkedin" className="mt-3" /> : null;
   }

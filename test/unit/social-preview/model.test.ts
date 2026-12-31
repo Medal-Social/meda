@@ -493,6 +493,19 @@ describe('texts as people write them', () => {
     expect(linkIn('https://example.com/our-menu—open daily')).toBe('https://example.com/our-menu');
   });
 
+  it('keeps the hyphens of a handle that is a domain name, and of no other', () => {
+    const mentions = (text: string) =>
+      tokenizeRichText(text)
+        .filter((token) => token.type === 'mention')
+        .map((token) => token.value);
+    expect(mentions('By @fjord-flour.bsky.social.')).toEqual(['@fjord-flour.bsky.social']);
+    expect(mentions('An @acme-led day, @maya.chen and @ola')).toEqual([
+      '@acme',
+      '@maya.chen',
+      '@ola',
+    ]);
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));

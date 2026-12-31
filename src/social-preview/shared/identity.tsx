@@ -50,7 +50,8 @@ export const PreviewAvatar = memo(function PreviewAvatar({
       )}
       aria-hidden="true"
     >
-      {initial}
+      {/* Not behind the picture: a logo without a background would show it. */}
+      {avatarUrl ? null : initial}
       {avatarUrl ? (
         <img
           src={avatarUrl}

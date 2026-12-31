@@ -391,6 +391,23 @@ describe('review findings', () => {
     expect(play.querySelector('img')?.className).toContain('object-contain');
   });
 
+  it('shows the site of a LinkedIn article until its card is loaded', async () => {
+    const articleUrl = 'https://www.example.com/a';
+    render(<SocialPreview post={post('linkedin', { text: 'Hi', articleUrl })} />);
+    await loaded();
+    expect(document.querySelector('[data-link-card]')?.textContent).toContain('example.com');
+  });
+
+  it('shows no initial behind a logo, and brings it back when the logo is gone', async () => {
+    const identity = { name: 'Zeta', avatarUrl: '/logo.png' };
+    render(<SocialPreview post={post('facebook', { identity })} />);
+    await screen.findByText('Zeta');
+    const logo = document.querySelector<HTMLImageElement>('img[src="/logo.png"]');
+    expect(logo?.parentElement?.textContent).toBe('');
+    fireEvent.error(logo as HTMLImageElement);
+    expect(screen.getByText('Z')).toBeInTheDocument();
+  });
+
   it('names a link card by its site when the page has an empty title', async () => {
     const link = {
       url: 'https://www.example.com/a',
