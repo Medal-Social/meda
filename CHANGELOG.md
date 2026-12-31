@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.23.2
+
+### Patch Changes
+
+- [#389](https://github.com/Medal-Social/meda/pull/389) [`225b5d7`](https://github.com/Medal-Social/meda/commit/225b5d764c76dad46cbd7907c5e7adf9058c14c5) Thanks [@alioftech](https://github.com/alioftech)! - A page that uses `@medalsocial/meda/booking` or `@medalsocial/meda/primitives` loads less JavaScript again: about 47 KB less (gzip) for the whole booking entry. Since 3.22.0 both shipped as React Compiler output, which is larger. They now ship as written, like before 3.22.0. The other entries are still compiled.
+
 ## 3.23.1
 
 ### Patch Changes

@@ -70,14 +70,11 @@ const CSS_BUDGETS = {
 // layout, ServiceScreen's search and WhoScreen's grown-ups stepper, all
 // opt-in but all on the same page. Measured 37.50 KB; ~9% headroom.
 //
-// js raised 41 KB → 70 KB (2026-12-25): dist/ ships compiled with the React
-// Compiler, accepted for fewer re-renders. Measured 66.72 KB; ~5% headroom.
-//
 // bridge raised 7 KB → 7.5 KB (color slots): the main button and the "on" controls
 // read a slot with the older one as fallback. Measured 7.09 KB (6.93 KB before);
 // ~5% headroom.
 const BOOKING_BUDGETS = {
-  js: 70 * KB,
+  js: 41 * KB,
   bridge: 7.5 * KB,
 };
 const BOOKING_PAGE_SCREENS = [
