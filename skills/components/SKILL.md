@@ -190,6 +190,22 @@ same wizard / manage page / portal. Rules when editing or adding one:
 - **Public repo:** no customer names, copy, URLs or data. Stories and tests use the invented
   «Salong Demo» fixtures in `src/booking/__stories__/`.
 
+## Social post previews — `@medalsocial/meda/social-preview`
+
+How a post will look on X, LinkedIn, Facebook, Instagram, Threads, TikTok, YouTube, Pinterest, Bluesky, Google Business, Snapchat, Telegram, Discord, Slack, Teams, Google Chat, Substack or any other network (`generic`).
+
+```tsx
+import { linkCardUrl, SocialPreview, SocialPreviewProvider } from '@medalsocial/meda/social-preview';
+
+<SocialPreviewProvider config={config /* texts, locale, rules, Image, Video: all optional */}>
+  <SocialPreview post={post} theme="dark" link={cardFor(linkCardUrl(post))} frameToggle />
+</SocialPreviewProvider>
+```
+
+- Keep `config` stable (module constant or `useMemo`): a new object redraws every preview.
+- An app that publishes posts passes its own `rules`, so a preview never shows what is not published.
+- It is not in the package root, and `PostPreview` from `/post-preview` is deprecated.
+
 ## ui-adapters — NOT exported from the npm package
 
 shadcn-style adapters in `src/components/ui/` (`Dialog`, `DropdownMenu`, `Tooltip`, `Drawer`, `Command`, `Checkbox`, `Collapsible`) wrap `@base-ui/react`. **They are intentionally NOT exported from `@medalsocial/meda`** — meda follows the shadcn philosophy: you own the ui code.
