@@ -24,7 +24,7 @@ export interface SnapCarouselProps {
   slideClassName?: string;
   /** Extra props for a slide frame, e.g. comment-mode click handlers. */
   getSlideProps?: (index: number) => React.HTMLAttributes<HTMLDivElement>;
-  /** `app`: themed chrome for the editor. `instagram`: Instagram's own look. */
+  /** `app`: themed chrome for the editor. `instagram`: white on the picture, as Instagram and TikTok draw it. */
   tone?: 'app' | 'instagram';
   /** Dots under the frame (editor) or over its bottom edge (preview). */
   dots?: 'below' | 'overlay';
@@ -184,7 +184,7 @@ export function SnapCarousel({
     'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     isInstagram
       ? 'bg-black/50 text-white hover:bg-black/70 hover:text-white dark:hover:bg-black/70'
-      : 'bg-background/80 shadow-sm ring-1 ring-border hover:bg-background dark:hover:bg-background'
+      : 'bg-background/80 text-foreground shadow-sm ring-1 ring-border hover:bg-background dark:hover:bg-background'
   );
 
   const inactiveDot = isInstagram

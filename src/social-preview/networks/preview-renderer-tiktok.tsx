@@ -28,6 +28,7 @@ function Media({ props }: { props: PreviewRenderProps }) {
     return (
       <SnapCarousel
         count={post.media.length}
+        tone="instagram"
         dots="overlay"
         // Clear of the icons down the side.
         arrowClassName="top-1/3"
@@ -69,7 +70,7 @@ function TikTokRenderer(props: PreviewRenderProps) {
           <bdi>{handle}</bdi>
         </p>
         <TextSlot editor={props.editor} text={post.text} className="pointer-events-auto">
-          <SeeMoreText network="tiktok" text={post.text} className="pointer-events-auto" overlay />
+          <SeeMoreText network="tiktok" text={post.text} overlay />
         </TextSlot>
         <Decorative className="flex items-center gap-1.5 text-xs">
           <Music className="size-3 shrink-0" />

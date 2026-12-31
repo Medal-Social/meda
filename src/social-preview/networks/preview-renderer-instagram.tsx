@@ -122,7 +122,7 @@ function Vertical(props: PreviewRenderProps) {
               network="instagram"
               text={post.text}
               lines={2}
-              className="pointer-events-auto text-sm"
+              className="text-sm"
               overlay
             />
           )}
@@ -139,7 +139,7 @@ function Vertical(props: PreviewRenderProps) {
               network="instagram"
               text={post.text}
               lines={1}
-              className="pointer-events-auto text-sm"
+              className="text-sm"
               overlay
             />
           </TextSlot>

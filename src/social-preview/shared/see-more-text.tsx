@@ -107,7 +107,8 @@ export const SeeMoreText = memo(function SeeMoreText({
         // The button goes away: keep a keyboard reader at the text it opened.
         ref.current?.focus({ preventScroll: true });
       }}
-      className="cursor-pointer text-(--pp-muted) hover:underline focus-visible:underline focus-visible:outline-hidden"
+      // Over a video only the control itself takes the pointer: the player's buttons lie under the text.
+      className="pointer-events-auto cursor-pointer text-(--pp-muted) hover:underline focus-visible:underline focus-visible:outline-hidden"
       data-see-more=""
     >
       {moreLabel(network, texts)}
@@ -120,7 +121,7 @@ export const SeeMoreText = memo(function SeeMoreText({
         className,
         overlay &&
           expanded &&
-          'max-h-40 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-(--pp-link)'
+          'pointer-events-auto max-h-40 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-(--pp-link)'
       )}
       // Text that scrolls has to take the arrow keys.
       tabIndex={overlay && expanded ? 0 : undefined}

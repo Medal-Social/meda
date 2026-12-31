@@ -374,6 +374,27 @@ describe('review findings', () => {
     expect(await screen.findAllByText('example.com')).toHaveLength(2);
   });
 
+  it.each([
+    ['instagram', 'story'],
+    ['instagram', 'reel'],
+    ['tiktok', undefined],
+  ] as const)('leaves the player under a %s %s caption within reach', async (network, format) => {
+    const text = 'a\nb\nc\nd';
+    render(<SocialPreview post={post(network, { format, text, media: [VIDEO] })} />);
+    const more = await screen.findByRole('button', { name: 'more' });
+    expect(more.className).toContain('pointer-events-auto');
+    const caption = more.closest('[data-see-more-state]');
+    expect(caption?.className).not.toContain('pointer-events-auto');
+    fireEvent.click(more);
+    expect(caption?.className).toContain('pointer-events-auto');
+  });
+
+  it('draws the arrows of TikTok photos white on dark, whatever the app’s theme', async () => {
+    render(<SocialPreview post={post('tiktok', { media: [PHOTO, { ...PHOTO, url: '/2' }] })} />);
+    const next = await screen.findByRole('button', { name: 'Next' });
+    expect(next.className).toContain('text-white');
+  });
+
   it('scrolls an opened caption over a video instead of pushing it out of the frame', async () => {
     render(<SocialPreview post={post('tiktok', { text: 'a\nb\nc\nd', media: [VIDEO] })} />);
     fireEvent.click(await screen.findByRole('button', { name: 'more' }));
