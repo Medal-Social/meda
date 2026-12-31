@@ -1,0 +1,143 @@
+'use client';
+
+/**
+ * Threads: text, a photo or video, a carousel (a strip that scrolls
+ * sideways) or a thread of posts. Threads does not fold text (500
+ * characters at most); a text-only post with a link shows its card.
+ */
+
+import { Heart, MessageCircle, MoreHorizontal, Repeat2, Send } from 'lucide-react';
+import { memo } from 'react';
+import { usePreviewConfig } from '../config.js';
+import { formatPreviewDate } from '../model/date.js';
+import { Decorative, PreviewAvatar } from '../shared/identity.js';
+import { keyed } from '../shared/keyed.js';
+import { LinkCard } from '../shared/link-card.js';
+import { PreviewMedia } from '../shared/media.js';
+import { RichText } from '../shared/rich-text.js';
+import { TextSlot } from '../shared/text-slot.js';
+import type { PreviewMediaItem, PreviewRenderProps } from '../types.js';
+
+function Media({ media }: { media: readonly PreviewMediaItem[] }) {
+  const { texts } = usePreviewConfig();
+  if (media.length === 0) return null;
+  if (media.length === 1) {
+    return (
+      <PreviewMedia
+        item={media[0]}
+        aspect="natural"
+        className="mt-2 rounded-lg"
+        maxHeightClassName="max-h-96"
+      />
+    );
+  }
+  return (
+    <section
+      aria-label={texts.carousel.label}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a strip that scrolls has to take the arrow keys
+      tabIndex={0}
+      className="mt-2 flex snap-x gap-1.5 overflow-x-auto focus-visible:outline-2 focus-visible:outline-(--pp-link)"
+      data-threads-carousel={media.length}
+    >
+      {keyed(media, (item) => item.url).map(({ key, item }) => (
+        <PreviewMedia
+          key={key}
+          item={item}
+          aspect={{ width: 3, height: 4 }}
+          size="tile"
+          className="w-40 shrink-0 snap-start rounded-lg"
+        />
+      ))}
+    </section>
+  );
+}
+
+function Post({
+  props,
+  text,
+  media,
+  connected,
+  showLink,
+}: {
+  props: PreviewRenderProps;
+  text: string;
+  media: readonly PreviewMediaItem[];
+  connected: boolean;
+  showLink: boolean;
+}) {
+  const config = usePreviewConfig();
+  const { post, now, link } = props;
+  return (
+    <div className="flex gap-3 px-4 pt-3" data-threads-post="">
+      <div className="flex flex-col items-center">
+        <PreviewAvatar identity={post.identity} size="md" />
+        {connected ? (
+          <span className="mt-1 w-0.5 flex-1 bg-(--pp-border)" aria-hidden="true" />
+        ) : null}
+      </div>
+      <div className="min-w-0 flex-1 pb-3">
+        <p className="flex items-baseline gap-1.5 text-[length:var(--text-body,0.9375rem)] leading-[1.4]">
+          <span className="truncate font-semibold">
+            {post.identity.handle || post.identity.name}
+          </span>
+          <span className="shrink-0 text-(--pp-muted)">
+            {formatPreviewDate(post.date, now, config)}
+          </span>
+          <Decorative className="ms-auto text-(--pp-muted)">
+            <MoreHorizontal className="size-4" />
+          </Decorative>
+        </p>
+        <TextSlot
+          editor={props.editor}
+          text={text}
+          className="text-[length:var(--text-body,0.9375rem)] leading-[1.4]"
+        >
+          <p
+            className="text-[length:var(--text-body,0.9375rem)] leading-[1.4] break-words whitespace-pre-wrap"
+            data-preview-text=""
+          >
+            <RichText text={text} />
+          </p>
+        </TextSlot>
+        <Media media={media} />
+        {showLink && media.length === 0 && link ? (
+          <LinkCard link={link} variant="bordered" className="mt-2" />
+        ) : null}
+        <Decorative className="mt-2.5 flex gap-4 text-(--pp-fg)">
+          <Heart className="size-5" />
+          <MessageCircle className="size-5" />
+          <Repeat2 className="size-5" />
+          <Send className="size-5" />
+        </Decorative>
+      </div>
+    </div>
+  );
+}
+
+function ThreadsRenderer(props: PreviewRenderProps) {
+  const { post } = props;
+  const thread = props.format === 'thread' ? (post.thread ?? []) : [];
+  return (
+    <div data-threads-format={props.format}>
+      <Post
+        props={props}
+        text={post.text}
+        media={post.media}
+        connected={thread.length > 0}
+        showLink
+      />
+      {keyed(thread, (item) => item.text).map(({ key, item, index }) => (
+        <Post
+          key={key}
+          props={{ ...props, editor: undefined }}
+          text={item.text}
+          media={item.media}
+          connected={index < thread.length - 1}
+          showLink={false}
+        />
+      ))}
+    </div>
+  );
+}
+
+export default memo(ThreadsRenderer);

@@ -1,0 +1,47 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Apps/Post/Social Preview Guide" />
+
+# Social Preview
+
+One post as one network will show it, from `@medalsocial/meda/social-preview`.
+
+```tsx
+import { SocialPreview } from '@medalsocial/meda/social-preview';
+
+<SocialPreview
+  post={{
+    network: 'instagram',
+    identity: { name: 'Fjord & Flour', handle: 'fjordflour' },
+    text: 'Fresh from the oven at seven. #bread',
+    media: [{ url: '/bread.jpg', kind: 'image', alt: 'Rye loaves' }],
+    date: { kind: 'now' },
+  }}
+/>;
+```
+
+The post type follows from the content: two photos on Instagram are a carousel, a video is a Reel. Set `format` where the owner picks one, such as `story`.
+
+## What your app hands in
+
+Everything is optional. Keep the `config` object stable between renders.
+
+| `config` | For | Default |
+|---|---|---|
+| `texts`, `locale` | Every word, date and number | English |
+| `formatters` | Your own date and number formats | `Intl` |
+| `rules` | Where text folds, which formats you publish and their crops, what counts as a link | A small built-in table |
+| `Image` | Asking your image service for the size that is drawn | A lazy `<img>` |
+| `Video`, `videoPoster` | Your player and its still pictures | The browser's player |
+
+## Link cards
+
+`linkCardUrl(post)` gives the link the network would unfold, or `null`. Load its title and picture, then pass them as `link`.
+
+## Editing
+
+`editor` takes the place of the post's text. Pass a text field and update `post.text` from it.
+
+## Accessibility
+
+Each preview is an `article` named after its network. Like, share and the other icons are decoration: they are hidden from screen readers and cannot be focused. The real controls (show more, play, carousel arrows, phone or desktop) are buttons. Network colours are copied as they are, including where their contrast is low.

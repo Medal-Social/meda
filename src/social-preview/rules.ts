@@ -1,0 +1,138 @@
+/**
+ * What a preview needs to know about a network: where its feed folds text,
+ * which formats a post can go out as and how each is cropped, and what counts
+ * as a link.
+ *
+ * An app that publishes posts already has such a table. It passes that one
+ * (`<SocialPreviewProvider rules>`), so a preview never disagrees with what is
+ * published. The defaults below are for an app without one, such as a website
+ * showing sample posts: only what changes the look, no publishing limits.
+ */
+
+import type { PreviewNetworkId } from './types.js';
+
+/** Width:height, e.g. `{ width: 4, height: 5 }`. */
+export interface AspectRatio {
+  width: number;
+  height: number;
+}
+
+/** Where a feed cuts text; with both set, whichever comes first. */
+export interface SeeMoreCutoff {
+  chars?: number;
+  lines?: number;
+}
+
+export interface PreviewNetworkFormat {
+  id: string;
+  /** `false`: the network has it but the app does not publish it, so it is never drawn. */
+  honoured: boolean;
+  aspect?: { defaultCrop: AspectRatio | 'natural' };
+  videoSeconds?: { max: number };
+}
+
+export interface PreviewNetworkRules {
+  text: {
+    seeMore: SeeMoreCutoff | null;
+    /** `x-weighted` measures with `weigh`; anything else counts characters. */
+    counting?: string;
+  };
+  formats: readonly PreviewNetworkFormat[];
+}
+
+/** A link in a text, as string indices. */
+export interface TextRange {
+  start: number;
+  end: number;
+}
+
+export interface PreviewRules {
+  networks: Readonly<Partial<Record<PreviewNetworkId, PreviewNetworkRules>>>;
+  /** How many photos LinkedIn takes as one swipeable document. */
+  documentPages: { min: number; max: number };
+  findLinks: (text: string) => readonly TextRange[];
+  /** The weight of one character (never part of a link) on X. */
+  weigh: (character: string) => number;
+}
+
+const ratio = (width: number, height: number): AspectRatio => ({ width, height });
+
+function network(
+  seeMore: SeeMoreCutoff | null,
+  crops: Record<string, AspectRatio | 'natural'>,
+  counting?: string
+): PreviewNetworkRules {
+  return {
+    text: { seeMore, counting },
+    formats: Object.entries(crops).map(([id, defaultCrop]) => ({
+      id,
+      honoured: true,
+      aspect: { defaultCrop },
+      // YouTube files a vertical video of up to three minutes under Shorts.
+      ...(id === 'short' ? { videoSeconds: { max: 180 } } : {}),
+    })),
+  };
+}
+
+const LINK = /\bhttps?:\/\/[^\s<>"'`]+|\bwww\.[^\s<>"'`]+\.[^\s<>"'`]+/giu;
+const TRAILING_PUNCTUATION = /[.,;:!?)\]}'"]+$/;
+
+function findLinks(text: string): TextRange[] {
+  return Array.from(text.matchAll(LINK), (match) => ({
+    start: match.index,
+    end: match.index + match[0].replace(TRAILING_PUNCTUATION, '').length,
+  }));
+}
+
+/** X counts Latin, Cyrillic, Arabic and general punctuation as one, all else as two. */
+function weigh(character: string): number {
+  const parts = Array.from(character);
+  if (parts.length > 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(character)) {
+    return 2;
+  }
+  return parts.reduce((sum, part) => {
+    const code = part.codePointAt(0) ?? 0;
+    const light =
+      code <= 4351 ||
+      (code >= 8192 && code <= 8205) ||
+      (code >= 8208 && code <= 8223) ||
+      (code >= 8242 && code <= 8247);
+    return sum + (light ? 1 : 2);
+  }, 0);
+}
+
+export const DEFAULT_PREVIEW_RULES: PreviewRules = {
+  networks: {
+    twitter: network({ chars: 280 }, {}, 'x-weighted'),
+    linkedin: network({ chars: 210, lines: 3 }, {}),
+    facebook: network({ lines: 5 }, {}),
+    instagram: network(
+      { chars: 125, lines: 2 },
+      { feed: ratio(4, 5), carousel: ratio(4, 5), reel: ratio(9, 16), story: ratio(9, 16) }
+    ),
+    tiktok: network({ lines: 2 }, { video: ratio(9, 16), photo: ratio(9, 16) }),
+    youtube: network({ lines: 3 }, { video: ratio(16, 9), short: ratio(9, 16) }),
+    pinterest: network(null, { image_pin: ratio(2, 3) }),
+    bluesky: network(null, { video: 'natural' }),
+    google_business: network(null, {
+      update: ratio(4, 3),
+      event: ratio(4, 3),
+      offer: ratio(4, 3),
+    }),
+    snapchat: network(null, {
+      story: ratio(9, 16),
+      saved_story: ratio(9, 16),
+      spotlight: ratio(9, 16),
+    }),
+  },
+  documentPages: { min: 2, max: 20 },
+  findLinks,
+  weigh,
+};
+
+/** The first http(s) link of `text`, normalised, or null: what a network unfurls. */
+export function firstUrl(text: string): string | null {
+  const match = /https?:\/\/[^\s<>"'`]+/i.exec(text);
+  const candidate = match?.[0].replace(TRAILING_PUNCTUATION, '');
+  return candidate && URL.canParse(candidate) ? new URL(candidate).toString() : null;
+}

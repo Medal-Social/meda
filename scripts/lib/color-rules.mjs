@@ -36,6 +36,7 @@ const COMMENT_LINE = /^\s*(?:\/\/|\/?\*|\{\/\*)/;
 const EXEMPT = [
   // Each preview copies a social network's own colors.
   /^src\/post-preview\/platforms\//,
+  /^src\/social-preview\/(?:networks\/|shared\/|theme\.ts$)/,
   // White on the auth panel's own gradient, which is dark in both modes.
   /^src\/shell\/app-shell-auth\.tsx$/,
 ];

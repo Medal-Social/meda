@@ -33,12 +33,13 @@ export function toRelative(file) {
 }
 
 /**
- * Folders that ship as written. Public booking pages load all of both, and the
+ * Folders that ship as written. Public booking pages load all of the first two, and the
  * cache checks added two thirds to the booking code (+47 KB gzip together) for
- * screens that are mostly markup and render on a tap. check-react-compiler.mjs
- * still covers them.
+ * screens that are mostly markup and render on a tap. The social previews cache
+ * what is slow by hand, and compiled they were 40% larger (44 → 62 KB gzip, every
+ * network). check-react-compiler.mjs still covers them.
  */
-const UNCOMPILED = ['src/booking/', 'src/primitives/'];
+const UNCOMPILED = ['src/booking/', 'src/primitives/', 'src/social-preview/'];
 
 /** Whether the build ships this source file compiled. */
 export function isCompiled(file) {

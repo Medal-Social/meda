@@ -1,0 +1,29 @@
+/**
+ * Which link of a post a network unfurls into a card. The app loads that
+ * page's title and picture itself and hands them to `<SocialPreview link>`.
+ */
+
+import { firstUrl } from './rules.js';
+import type { PreviewNetworkId, PreviewPost } from './types.js';
+
+const SHOWS_CARDS: ReadonlySet<PreviewNetworkId> = new Set<PreviewNetworkId>([
+  'twitter',
+  'facebook',
+  'linkedin',
+  'bluesky',
+  'threads',
+  'telegram',
+  'discord',
+  'slack',
+  'teams',
+  'google_chat',
+]);
+
+/** The URL `post` would unfurl, or null when its network shows no card for it. */
+export function linkCardUrl(post: PreviewPost): string | null {
+  if (!SHOWS_CARDS.has(post.network) || post.linkPreviewDisabled) return null;
+  // Discord embeds a link beside its attachments; the rest unfurl text-only posts.
+  if (post.media.length > 0 && post.network !== 'discord') return null;
+  if (post.network === 'linkedin' && post.articleUrl) return firstUrl(post.articleUrl);
+  return firstUrl(post.text);
+}

@@ -30,8 +30,8 @@ scripts/
 
 ## React Compiler
 
-`dist/` ships compiled with the React Compiler, except `booking` and `primitives`: public
-pages load them, and compiled they are much larger. `src/`, Storybook and `pnpm test` run
+`dist/` ships compiled with the React Compiler, except `booking`, `primitives` and
+`social-preview`: public pages load them, and compiled they are much larger. `src/`, Storybook and `pnpm test` run
 uncompiled. The rules below hold for every folder, and the check covers them all. A compiled component keeps a value for as long as the props and state it was
 made from stay the same, so:
 

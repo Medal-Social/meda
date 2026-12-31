@@ -96,6 +96,10 @@
       "types": "./dist/post-preview/index.d.ts",
       "default": "./dist/post-preview/index.js"
     },
+    "./social-preview": {
+      "types": "./dist/social-preview/index.d.ts",
+      "default": "./dist/social-preview/index.js"
+    },
     "./primitives": {
       "types": "./dist/primitives/index.d.ts",
       "default": "./dist/primitives/index.js"

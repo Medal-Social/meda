@@ -213,4 +213,11 @@ module.exports = [
     import: '{ PostPreview }',
     limit: '30 kB',
   },
+  {
+    // Every network and what they share. A page downloads the shared part and
+    // the networks it shows. Measured 25.73 kB brotli; ~15% headroom.
+    name: 'social-preview (every network)',
+    path: 'dist/social-preview/index.js',
+    limit: '30 kB',
+  },
 ];
