@@ -433,6 +433,22 @@ describe('texts as people write them', () => {
     }
   });
 
+  it('leaves Arabic and Hindi punctuation out of a link', () => {
+    for (const mark of ['،', '؛', '؟', '۔', '।']) {
+      expect(linkIn(`https://example.com/a${mark} b`)).toBe('https://example.com/a');
+    }
+  });
+
+  it('unfurls the first link, with or without a scheme', () => {
+    expect(linkIn('www.example.com/a then https://example.com/b')).toBe(
+      'https://www.example.com/a'
+    );
+  });
+
+  it('weighs a letter with its accent typed apart as one', () => {
+    expect(DEFAULT_PREVIEW_RULES.weigh('a\u030a')).toBe(1);
+  });
+
   it('takes an article address whole', () => {
     const article = (articleUrl: string) =>
       linkCardUrl(post({ network: 'linkedin', text: '', articleUrl }));

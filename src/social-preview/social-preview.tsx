@@ -118,7 +118,8 @@ export const SocialPreview = memo(function SocialPreview({
               frame={activeFrame}
               link={link}
               now={now ?? mountedAt}
-              editor={editor}
+              // `editing && <textarea />` passes `false`, which is no editor.
+              editor={editor || undefined}
             />
           </Suspense>
         </PreviewBoundary>

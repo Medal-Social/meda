@@ -77,6 +77,14 @@ describe('SocialPreview', () => {
     expect(article()?.textContent).not.toContain('Read https');
   });
 
+  it.each(['instagram', 'youtube'] as const)(
+    'shows the text on %s when the editor is switched off with `false`',
+    async (network) => {
+      render(<SocialPreview post={post(network, { title: 'Launch' })} editor={false} />);
+      expect(await screen.findByText(/Read/)).toBeInTheDocument();
+    }
+  );
+
   it('calls another network by the name it is given', async () => {
     render(<SocialPreview post={post('generic', { networkName: 'Mastodon' })} />);
     await loaded();
