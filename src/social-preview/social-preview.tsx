@@ -109,6 +109,7 @@ export const SocialPreview = memo(function SocialPreview({
           key={`${network}:${deferred.identity.handle || deferred.identity.name}`}
           fallback={(retry) => <PreviewFailed onRetry={retry} />}
           onRetry={drawAgain}
+          subject={deferred}
         >
           <Suspense fallback={<PreviewSkeleton />}>
             <Renderer

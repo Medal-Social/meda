@@ -32,21 +32,22 @@ export function normalizePost(
   };
 }
 
+/** What a network draws besides text and media. */
+const EXTRAS: Partial<Record<PreviewNetworkId, (post: PreviewPost) => unknown>> = {
+  twitter: (post) => post.poll || post.quoteUrl || post.thread?.length,
+  threads: (post) => post.thread?.length,
+  linkedin: (post) => post.poll || post.hasDocument || post.articleUrl,
+  telegram: (post) => post.poll || post.buttons?.length,
+  discord: (post) => !post.linkPreviewDisabled && post.embeds?.length,
+  google_business: (post) =>
+    (post.format === 'offer' || post.format === 'event') &&
+    (post.title || post.dates || post.offer),
+  substack: (post) => post.title,
+};
+
 /** Nothing to show yet: the owner has only picked the network. */
 export function isEmptyPost(post: PreviewPost): boolean {
-  return !(
-    post.text.trim() ||
-    post.media.length ||
-    post.title ||
-    post.poll ||
-    post.thread?.length ||
-    post.quoteUrl ||
-    post.hasDocument ||
-    post.articleUrl ||
-    post.embeds?.length ||
-    post.buttons?.length ||
-    post.offer
-  );
+  return !(post.text.trim() || post.media.length || EXTRAS[post.network]?.(post));
 }
 
 /** The video of a post, or its first item: a feed that shows one item of a mix shows the film. */

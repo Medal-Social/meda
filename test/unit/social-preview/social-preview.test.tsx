@@ -219,6 +219,35 @@ describe('awkward posts', () => {
     quiet.mockRestore();
   });
 
+  it('gives the next post an attempt of its own after a failed one', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const config: SocialPreviewConfig = {
+      Image: ({ src }) => {
+        if (src === '/bad') throw new Error('boom');
+        return <span>picture</span>;
+      },
+    };
+    const show = (url: string) => (
+      <SocialPreviewProvider config={config}>
+        <SocialPreview post={post('facebook', { media: [{ ...PHOTO, url }] })} />
+      </SocialPreviewProvider>
+    );
+    const view = render(show('/bad'));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    view.rerender(show('/good'));
+    expect(await screen.findByText('picture')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it.each([
+    ['discord', { embeds: [{ title: 'Launch' }], linkPreviewDisabled: true }],
+    ['bluesky', { title: 'Left from another network' }],
+    ['google_business', { offer: { couponCode: 'RYE2' } }],
+  ] as const)('says nothing is written when %s draws none of it', async (network, extras) => {
+    render(<SocialPreview post={post(network, { text: '', ...extras })} />);
+    expect(await screen.findByText('No text yet')).toBeInTheDocument();
+  });
+
   it('draws a network it does not know as a plain post', async () => {
     const unknown = post('mastodon' as PreviewNetworkId);
     render(

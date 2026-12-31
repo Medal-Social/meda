@@ -7,13 +7,25 @@ import { Component, type ReactNode } from 'react';
  * replaced) or drawn from taking the page down with it.
  */
 export class PreviewBoundary extends Component<
-  { children: ReactNode; fallback: (retry: () => void) => ReactNode; onRetry: () => void },
+  {
+    children: ReactNode;
+    fallback: (retry: () => void) => ReactNode;
+    onRetry: () => void;
+    /** What is drawn: a new value gets an attempt of its own. */
+    subject: unknown;
+  },
   { failed: boolean }
 > {
   state = { failed: false };
 
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+
+  componentDidUpdate(previous: { subject: unknown }) {
+    if (this.state.failed && previous.subject !== this.props.subject) {
+      this.setState({ failed: false });
+    }
   }
 
   retry = () => {
