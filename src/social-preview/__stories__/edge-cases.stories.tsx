@@ -50,6 +50,7 @@ const CASES = {
   'Paragraphs longer than the fold': {
     post: { text: `${LONG_TEXT.replaceAll('\n', ' ')}\n`.repeat(6), media: [video(1080, 1920)] },
   },
+  'Photo with one word': { post: { text: 'Hi', media: [photo(0)] } },
   'Nothing written yet': { post: { text: '', media: [] } },
   'Blank lines around the text': { post: { text: '\n\n\nHi\n\nthere\n\n', media: [] } },
   'Broken photo': { post: { media: [GONE] } },

@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PREVIEW_FORMATTERS } from '../../../src/social-preview/formatters.js';
 import { linkCardUrl } from '../../../src/social-preview/link-card.js';
-import { formatPreviewDate } from '../../../src/social-preview/model/date.js';
+import { formatPreviewDate, pollTimeLeft } from '../../../src/social-preview/model/date.js';
 import { previewAspect, resolvePreviewFormat } from '../../../src/social-preview/model/format.js';
 import { shortDisplayUrl, tokenizeRichText } from '../../../src/social-preview/model/rich-text.js';
 import { cutForSeeMore } from '../../../src/social-preview/model/truncate.js';
@@ -355,6 +355,44 @@ describe('links with brackets', () => {
       media: [photo()],
     });
     expect(linkCardUrl(article)).toBe('https://example.com/a');
+  });
+});
+
+describe('texts as people write them', () => {
+  const linkIn = (text: string, network: PreviewNetworkId = 'twitter') =>
+    linkCardUrl(post({ network, text }));
+
+  it('leaves quotes of every kind and an ellipsis out of a link', () => {
+    for (const text of [
+      '«https://example.com/a»',
+      '“https://example.com/a”',
+      'https://example.com/a…',
+    ]) {
+      expect(linkIn(text)).toBe('https://example.com/a');
+    }
+  });
+
+  it('unfurls a link on a network it does not know', () => {
+    expect(linkIn('https://example.com/a', 'generic')).toBe('https://example.com/a');
+  });
+
+  it('keeps vowel signs and accents typed on their own inside a hashtag', () => {
+    for (const tag of ['#हिन्दी', '#pa\u030aske']) {
+      expect(tokenizeRichText(`a ${tag} b`)[1]).toEqual({ type: 'hashtag', value: tag });
+    }
+  });
+
+  it('finds the Short behind a photo', () => {
+    const vertical = { ...video, width: 1080, height: 1920, durationSeconds: 40 };
+    expect(resolvePreviewFormat(post({ network: 'youtube', media: [photo(), vertical] }))).toBe(
+      'short'
+    );
+  });
+
+  it('never promises more time than a poll has', () => {
+    expect(pollTimeLeft(90, CONFIG)).toBe('1 hour left');
+    expect(pollTimeLeft(36 * 60, CONFIG)).toBe('1 day left');
+    expect(pollTimeLeft(5, CONFIG)).toBe('5 minutes left');
   });
 });
 

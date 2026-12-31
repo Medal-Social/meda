@@ -74,8 +74,8 @@ function network(
   };
 }
 
-const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/giu;
-const PUNCTUATION = new Set('.,;:!?)]}\'"');
+const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"'`«»“”„]+/giu;
+const PUNCTUATION = new Set('.,;:!?)]}\'"’…');
 
 const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
 const BRACKETS = new Set(Object.values(CLOSING));
@@ -158,7 +158,7 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 
 /** The first http(s) link of `text`, normalised, or null: what a network unfurls. */
 export function firstUrl(text: string): string | null {
-  const match = /https?:\/\/[^\s<>"'`]+/i.exec(text);
+  const match = /https?:\/\/[^\s<>"'`«»“”„]+/i.exec(text);
   const candidate = match && trimLink(match[0]);
   return candidate && URL.canParse(candidate) ? new URL(candidate).toString() : null;
 }

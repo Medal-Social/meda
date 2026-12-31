@@ -57,10 +57,10 @@ export function formatPreviewClock(
   return formatters.date(previewInstant(date, now), { hour: 'numeric', minute: '2-digit' }, locale);
 }
 
-/** «1 day left» under a poll. */
+/** «1 day left» under a poll, never more than there is. */
 export function pollTimeLeft(minutes: number, { formatters, locale, texts }: DateConfig): string {
   let duration: Parameters<typeof formatters.duration>[0] = { minutes };
-  if (minutes >= 24 * 60) duration = { days: Math.round(minutes / (24 * 60)) };
-  else if (minutes >= 60) duration = { hours: Math.round(minutes / 60) };
+  if (minutes >= 24 * 60) duration = { days: Math.floor(minutes / (24 * 60)) };
+  else if (minutes >= 60) duration = { hours: Math.floor(minutes / 60) };
   return texts.poll.timeLeft(formatters.duration(duration, locale));
 }

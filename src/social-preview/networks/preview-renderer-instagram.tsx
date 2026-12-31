@@ -78,7 +78,7 @@ function Feed(props: PreviewRenderProps) {
             <SeeMoreText
               network="instagram"
               text={post.text}
-              prefix={<span className="me-1 font-semibold">{handleOrName(props)}</span>}
+              prefix={<bdi className="me-1 font-semibold">{handleOrName(props)}</bdi>}
             />
           ) : null)}
         <p className="text-xs text-(--pp-muted)">{formatPreviewDate(post.date, now, config)}</p>

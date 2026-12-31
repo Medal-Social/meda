@@ -16,7 +16,7 @@ export type RichTextToken =
 
 /** A tag starts after the text's start or a character that is not part of a word. */
 const TAG =
-  /(?<![\p{L}\p{N}_&/])([#＃][\p{L}\p{N}_]+|@[\p{L}\p{N}_](?:[\p{L}\p{N}_.]*[\p{L}\p{N}_])?)/gu;
+  /(?<![\p{L}\p{M}\p{N}_&/])([#＃][\p{L}\p{M}\p{N}_]+|@[\p{L}\p{M}\p{N}_](?:[\p{L}\p{M}\p{N}_.]*[\p{L}\p{M}\p{N}_])?)/gu;
 
 interface Range {
   start: number;

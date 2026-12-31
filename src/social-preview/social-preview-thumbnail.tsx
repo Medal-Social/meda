@@ -62,7 +62,7 @@ export const SocialPreviewThumbnail = memo(function SocialPreviewThumbnail({
           <span aria-hidden="true">·</span>
           <span className="shrink-0">{formatPreviewDate(post.date, now, config)}</span>
         </div>
-        <p className="line-clamp-3 text-sm break-words whitespace-pre-wrap">
+        <p dir="auto" className="line-clamp-3 text-sm break-words whitespace-pre-wrap">
           {post.text.trim() || (
             <span className="text-muted-foreground">{texts.thumbnail.noText}</span>
           )}

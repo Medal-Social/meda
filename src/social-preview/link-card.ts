@@ -17,6 +17,7 @@ const SHOWS_CARDS: ReadonlySet<PreviewNetworkId> = new Set<PreviewNetworkId>([
   'slack',
   'teams',
   'google_chat',
+  'generic',
 ]);
 
 /** The URL `post` would unfurl, or null when its network shows no card for it. */

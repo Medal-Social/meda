@@ -138,5 +138,11 @@ export function mergeTexts(overrides: SocialPreviewTextOverrides | undefined): S
     merged[key] =
       typeof value === 'object' ? { ...(merged[key] as object), ...(value as object) } : value;
   }
-  return merged as unknown as SocialPreviewTexts;
+  const texts = merged as unknown as SocialPreviewTexts;
+  // The button names are a map of their own: naming one keeps the others.
+  const buttons = {
+    ...DEFAULT_SOCIAL_PREVIEW_TEXTS.googleBusiness.buttons,
+    ...overrides.googleBusiness?.buttons,
+  };
+  return { ...texts, googleBusiness: { ...texts.googleBusiness, buttons } };
 }

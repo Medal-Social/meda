@@ -91,9 +91,11 @@ export const LinkCard = memo(function LinkCard({
       >
         <div className="min-w-0 flex-1 space-y-1">
           <p className="truncate text-xs font-semibold text-(--pp-link)">{link.siteName ?? host}</p>
-          <p className="line-clamp-2 text-sm font-semibold wrap-anywhere">{title}</p>
+          <p dir="auto" className="line-clamp-2 text-sm font-semibold wrap-anywhere">
+            {title}
+          </p>
           {link.description ? (
-            <p className="line-clamp-3 text-sm wrap-anywhere text-(--pp-muted)">
+            <p dir="auto" className="line-clamp-3 text-sm wrap-anywhere text-(--pp-muted)">
               {link.description}
             </p>
           ) : null}
@@ -111,9 +113,11 @@ export const LinkCard = memo(function LinkCard({
       >
         {link.image ? <CardImage src={link.image} /> : null}
         <div className="space-y-0.5 px-3 py-2.5">
-          <p className="line-clamp-2 text-sm font-semibold wrap-anywhere">{title}</p>
+          <p dir="auto" className="line-clamp-2 text-sm font-semibold wrap-anywhere">
+            {title}
+          </p>
           {link.description ? (
-            <p className="line-clamp-2 text-sm wrap-anywhere text-(--pp-muted)">
+            <p dir="auto" className="line-clamp-2 text-sm wrap-anywhere text-(--pp-muted)">
               {link.description}
             </p>
           ) : null}
@@ -132,7 +136,9 @@ export const LinkCard = memo(function LinkCard({
         {variant === 'facebook' ? (
           <p className="truncate text-xs text-(--pp-muted) uppercase">{host}</p>
         ) : null}
-        <p className="line-clamp-2 text-sm font-semibold wrap-anywhere">{title}</p>
+        <p dir="auto" className="line-clamp-2 text-sm font-semibold wrap-anywhere">
+          {title}
+        </p>
         {variant === 'facebook' && link.description ? (
           <p className="truncate text-sm wrap-anywhere text-(--pp-muted)">{link.description}</p>
         ) : null}

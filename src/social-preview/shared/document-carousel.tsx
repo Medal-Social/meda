@@ -48,7 +48,7 @@ export const DocumentCarousel = memo(function DocumentCarousel({
   const current = pages[page];
   const total = pages.length;
   const turnClass =
-    'absolute top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-opacity hover:bg-black/75 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-0';
+    'absolute top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white transition-opacity hover:bg-black/75 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-0 aria-disabled:focus-visible:opacity-40';
 
   return (
     <section
@@ -81,7 +81,8 @@ export const DocumentCarousel = memo(function DocumentCarousel({
         <button
           type="button"
           onClick={() => setPage(Math.max(0, page - 1))}
-          disabled={page === 0}
+          // Not `disabled`: that would drop the keyboard focus it has on the first page.
+          aria-disabled={page === 0}
           aria-label={words.previous}
           className={cn(turnClass, 'start-2')}
         >
@@ -90,7 +91,7 @@ export const DocumentCarousel = memo(function DocumentCarousel({
         <button
           type="button"
           onClick={() => setPage(Math.min(total - 1, page + 1))}
-          disabled={page === total - 1}
+          aria-disabled={page === total - 1}
           aria-label={words.next}
           className={cn(turnClass, 'end-2')}
         >

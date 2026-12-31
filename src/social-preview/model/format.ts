@@ -11,6 +11,7 @@ import {
   type PreviewRules,
 } from '../rules.js';
 import type { PreviewMediaItem, PreviewNetworkId, PreviewPost } from '../types.js';
+import { leadMedia } from './normalize.js';
 
 /** A format the rules list and the publisher honours today. */
 function honoured(
@@ -97,7 +98,7 @@ const RESOLVERS: Record<PreviewNetworkId, (shape: Shape) => string> = {
   },
   tiktok: ({ videos, images }) => (videos === 0 && images > 0 ? 'photo' : 'video'),
   youtube: ({ post, rules, picked }) =>
-    picked ?? (isShortVideo(rules, post.media[0]) ? 'short' : 'video'),
+    picked ?? (isShortVideo(rules, leadMedia(post)) ? 'short' : 'video'),
   pinterest: ({ rules, videos }) =>
     videos > 0 ? firstHonoured(rules, 'pinterest', 'video_pin', 'image_pin') : 'image_pin',
   google_business: ({ picked }) => picked ?? 'update',

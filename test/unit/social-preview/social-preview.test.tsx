@@ -354,6 +354,31 @@ describe('review findings', () => {
     expect(await screen.findByText(/Oct 20 – Oct 27, 6:00/)).toBeInTheDocument();
   });
 
+  it('keeps the other button names when an app names one', async () => {
+    const texts = { googleBusiness: { buttons: { ORDER: 'Bestill' } } };
+    render(
+      <SocialPreviewProvider config={{ texts }}>
+        <SocialPreview post={post('google_business', { callToAction: 'CALL' })} />
+      </SocialPreviewProvider>
+    );
+    expect(await screen.findByText('Call now')).toBeInTheDocument();
+  });
+
+  it('takes the direction of an Instagram caption from the caption, not the handle', async () => {
+    render(<SocialPreview post={post('instagram', { text: 'خبز طازج' })} />);
+    await loaded();
+    expect(document.querySelector('[data-preview-text]')?.firstElementChild?.tagName).toBe('BDI');
+  });
+
+  it('gives a chat bubble with photos a width of its own', async () => {
+    const sized = { ...PHOTO, width: 1600, height: 1200 };
+    render(<SocialPreview post={post('telegram', { text: '', media: [sized] })} />);
+    const frame = (await screen.findByRole('img', { name: 'A chair' })).closest(
+      '[data-chat-style]'
+    );
+    expect(frame?.querySelector('.inline-block')).toBeNull();
+  });
+
   it('never cuts an emoji of a Snap in half', async () => {
     const text = `${'a'.repeat(44)}🎉 tail`;
     render(<SocialPreview post={post('snapchat', { format: 'saved_story', text })} />);
@@ -410,11 +435,19 @@ describe('DocumentCarousel', () => {
     const view = render(
       <DocumentCarousel pages={pages} title="Three tips" onRemovePage={onRemovePage} />
     );
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute(
+      'aria-disabled',
+      'true'
+    );
+    const next = screen.getByRole('button', { name: 'Next page' });
+    next.focus();
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
     expect(screen.getByRole('img', { name: 'Page 3 of 3' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
+    // Still there for the keyboard at the last page.
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
     fireEvent.click(screen.getByRole('button', { name: 'Remove page 3 of 3' }));
     expect(onRemovePage).toHaveBeenCalledWith(2);
     view.rerender(<DocumentCarousel pages={pages.slice(0, 2)} title="Three tips" />);

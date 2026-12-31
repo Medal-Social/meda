@@ -11,6 +11,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { cn } from '../../lib/utils.js';
 import { usePreviewConfig } from '../config.js';
 import { formatPreviewClock } from '../model/date.js';
 import type { PreviewRenderProps } from '../types.js';
@@ -70,7 +71,13 @@ export function ChatMessage({
           <span className="shrink-0 text-xs text-(--pp-muted)">{clock}</span>
         </p>
         {style === 'bubble' ? (
-          <div className="mt-1 inline-block max-w-full rounded-xl bg-(--pp-surface) px-3 py-2">
+          <div
+            className={cn(
+              'mt-1 rounded-xl bg-(--pp-surface) px-3 py-2',
+              // Photos fill the bubble, so they cannot be what gives it a width.
+              post.media.length > 0 ? 'max-w-[29.5rem]' : 'inline-block max-w-full'
+            )}
+          >
             {body}
           </div>
         ) : (
