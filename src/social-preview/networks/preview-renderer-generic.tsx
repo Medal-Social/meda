@@ -27,8 +27,8 @@ function GenericRenderer(props: PreviewRenderProps) {
           </p>
         </div>
       </div>
-      <TextSlot editor={props.editor} text={post.text} className="text-sm">
-        <p className="text-sm break-words whitespace-pre-wrap" data-preview-text="">
+      <TextSlot editor={props.editor} text={post.text} post={post} className="text-sm">
+        <p className="text-sm break-words whitespace-pre-wrap" dir="auto" data-preview-text="">
           <RichText text={post.text} />
         </p>
       </TextSlot>

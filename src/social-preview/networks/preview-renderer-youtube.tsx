@@ -11,6 +11,7 @@ import { memo } from 'react';
 import { usePreviewConfig } from '../config.js';
 import { formatPreviewDate } from '../model/date.js';
 import { previewAspect } from '../model/format.js';
+import { leadMedia } from '../model/normalize.js';
 import { Decorative, PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
 import { SeeMoreText } from '../shared/see-more-text.js';
@@ -29,14 +30,11 @@ function titleOf(props: PreviewRenderProps, texts: SocialPreviewTexts): string {
 function Short(props: PreviewRenderProps) {
   const { rules, texts } = usePreviewConfig();
   const { post, format } = props;
+  const media = leadMedia(post);
   const aspect = previewAspect('youtube', format, rules);
   return (
     <div className="relative" data-youtube-format="short">
-      {post.media[0] ? (
-        <PreviewMedia item={post.media[0]} aspect={aspect} />
-      ) : (
-        <MediaPlaceholder aspect={aspect} />
-      )}
+      {media ? <PreviewMedia item={media} aspect={aspect} /> : <MediaPlaceholder aspect={aspect} />}
       <Decorative className="absolute end-3 bottom-24 flex flex-col items-center gap-5">
         <ThumbsUp className="size-6" />
         <ThumbsDown className="size-6" />
@@ -53,7 +51,9 @@ function Short(props: PreviewRenderProps) {
         {props.editor ? (
           <div className="pointer-events-auto text-sm">{props.editor}</div>
         ) : (
-          <p className="line-clamp-2 text-sm">{titleOf(props, texts)}</p>
+          <p dir="auto" className="line-clamp-2 text-sm wrap-anywhere">
+            {titleOf(props, texts)}
+          </p>
         )}
       </div>
     </div>
@@ -64,12 +64,13 @@ function Video(props: PreviewRenderProps) {
   const config = usePreviewConfig();
   const { rules, texts } = config;
   const { post, format, now, frame } = props;
+  const media = leadMedia(post);
   const aspect = previewAspect('youtube', format, rules);
   return (
     <div className={frame === 'desktop' ? 'p-3' : undefined} data-youtube-format="video">
-      {post.media[0] ? (
+      {media ? (
         <PreviewMedia
-          item={post.media[0]}
+          item={media}
           aspect={aspect}
           className={frame === 'desktop' ? 'rounded-xl' : undefined}
         />
@@ -80,7 +81,9 @@ function Video(props: PreviewRenderProps) {
         />
       )}
       <div className={frame === 'desktop' ? 'pt-3' : 'px-3 pt-3'}>
-        <p className="line-clamp-2 text-base leading-snug font-semibold">{titleOf(props, texts)}</p>
+        <p dir="auto" className="line-clamp-2 text-base leading-snug font-semibold wrap-anywhere">
+          {titleOf(props, texts)}
+        </p>
         <div className="mt-2 flex items-center gap-2">
           <PreviewAvatar identity={post.identity} size="md" />
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">{post.identity.name}</p>

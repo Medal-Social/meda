@@ -90,10 +90,12 @@ function Post({
         <TextSlot
           editor={props.editor}
           text={text}
+          post={post}
           className="text-[length:var(--text-body,0.9375rem)] leading-[1.4]"
         >
           <p
             className="text-[length:var(--text-body,0.9375rem)] leading-[1.4] break-words whitespace-pre-wrap"
+            dir="auto"
             data-preview-text=""
           >
             <RichText text={text} />

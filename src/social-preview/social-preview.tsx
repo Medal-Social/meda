@@ -13,6 +13,7 @@
 
 import { Monitor, Smartphone } from 'lucide-react';
 import {
+  type ComponentType,
   memo,
   type ReactNode,
   Suspense,
@@ -24,10 +25,19 @@ import {
 import { cn } from '../lib/utils.js';
 import { usePreviewConfig } from './config.js';
 import { resolvePreviewFormat } from './model/format.js';
-import { RENDERERS } from './registry.js';
+import { normalizePost } from './model/normalize.js';
+import { isKnownNetwork, RENDERERS, reloadRenderer } from './registry.js';
+import { PreviewBoundary } from './shared/preview-boundary.js';
 import { PreviewShell } from './shared/shell.js';
 import { isOverlayFormat, type NetworkPalette } from './theme.js';
-import type { PreviewFrame, PreviewLink, PreviewPost, PreviewTheme } from './types.js';
+import type {
+  PreviewFrame,
+  PreviewLink,
+  PreviewNetworkId,
+  PreviewPost,
+  PreviewRenderProps,
+  PreviewTheme,
+} from './types.js';
 
 /** Vertical video and the phone-first networks open in the phone frame. */
 function defaultPreviewFrame(post: PreviewPost, format: string): PreviewFrame {
@@ -66,7 +76,8 @@ export const SocialPreview = memo(function SocialPreview({
   className,
 }: SocialPreviewProps) {
   const { rules } = usePreviewConfig();
-  const deferred = useDeferredValue(post);
+  const latest = useDeferredValue(post);
+  const deferred = useMemo(() => normalizePost(latest, isKnownNetwork), [latest]);
   const format = useMemo(() => resolvePreviewFormat(deferred, rules), [deferred, rules]);
   // A frame the reader picked holds for this network and format only: the
   // next tab (a Reel after a LinkedIn post) opens in its own usual frame.
@@ -78,7 +89,12 @@ export const SocialPreview = memo(function SocialPreview({
     defaultPreviewFrame(deferred, format);
   // One clock per mount: a scheduled date reads the same on every re-render.
   const [mountedAt] = useState(Date.now);
-  const Renderer = RENDERERS[deferred.network];
+  const [reloaded, setReloaded] = useState<{
+    network: PreviewNetworkId;
+    Renderer: ComponentType<PreviewRenderProps>;
+  } | null>(null);
+  const { network } = deferred;
+  const Renderer = reloaded?.network === network ? reloaded.Renderer : RENDERERS[network];
 
   return (
     <div className={cn('flex flex-col gap-2', className)} data-post-preview-root="">
@@ -96,24 +112,46 @@ export const SocialPreview = memo(function SocialPreview({
         frame={activeFrame}
         palette={palette}
       >
-        <Suspense fallback={<PreviewSkeleton />}>
-          <Renderer
-            post={deferred}
-            format={format}
-            theme={theme}
-            frame={activeFrame}
-            link={link}
-            now={now ?? mountedAt}
-            editor={editor}
-          />
-        </Suspense>
+        <PreviewBoundary
+          key={network}
+          fallback={(retry) => <PreviewFailed onRetry={retry} />}
+          onRetry={() => setReloaded({ network, Renderer: reloadRenderer(network) })}
+        >
+          <Suspense fallback={<PreviewSkeleton />}>
+            <Renderer
+              post={deferred}
+              format={format}
+              theme={theme}
+              frame={activeFrame}
+              link={link}
+              now={now ?? mountedAt}
+              editor={editor}
+            />
+          </Suspense>
+        </PreviewBoundary>
       </PreviewShell>
     </div>
   );
 });
 
+function PreviewFailed({ onRetry }: { onRetry: () => void }) {
+  const { texts } = usePreviewConfig();
+  return (
+    <div role="alert" className="flex flex-col items-center gap-2 p-6 text-center text-sm">
+      <p className="text-(--pp-muted)">{texts.failed}</p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="cursor-pointer rounded-md px-3 py-1.5 font-medium text-(--pp-link) hover:underline focus-visible:outline-2 focus-visible:outline-(--pp-link) pointer-coarse:min-h-11"
+      >
+        {texts.retry}
+      </button>
+    </div>
+  );
+}
+
 const SKELETON_DELAY_MS = 200;
-const BONE = 'animate-pulse rounded-md bg-muted';
+const BONE = 'animate-pulse motion-reduce:animate-none rounded-md bg-muted';
 
 /** Shown only when the renderer takes a moment, so a fast one does not flicker. */
 function PreviewSkeleton() {

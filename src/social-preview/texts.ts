@@ -8,6 +8,9 @@ export interface SocialPreviewTexts {
   /** Names the preview for a screen reader: «LinkedIn preview». */
   preview: (network: string) => string;
   loading: string;
+  /** The preview could not be loaded or drawn, and the button that tries again. */
+  failed: string;
+  retry: string;
   /** The date of a post that is still being written. */
   now: string;
   playVideo: string;
@@ -62,6 +65,8 @@ export interface SocialPreviewTexts {
 export const DEFAULT_SOCIAL_PREVIEW_TEXTS: SocialPreviewTexts = {
   preview: (network) => `${network} preview`,
   loading: 'Loading',
+  failed: 'The preview could not be shown',
+  retry: 'Try again',
   now: 'Just now',
   playVideo: 'Play video',
   emptyMedia: 'Add a photo or video to see it here',

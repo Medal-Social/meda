@@ -120,6 +120,7 @@ export const SeeMoreText = memo(function SeeMoreText({
               }
             : undefined
         }
+        dir="auto"
         data-preview-text=""
       >
         {prefix}

@@ -126,4 +126,17 @@ describe('SnapCarousel', () => {
     expect(pause.mock.contexts).toContain(screen.getByTestId('video-0'));
     expect(pause.mock.contexts).not.toContain(screen.getByTestId('video-1'));
   });
+
+  it('shows the dots around the current slide when there are too many to fit', () => {
+    renderCarousel(20);
+    const names = () =>
+      screen.getAllByRole('button', { name: /Go to slide/ }).map((dot) => dot.ariaLabel);
+    expect(names()).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 7' }));
+    expect(names()[0]).toBe('Go to slide 4');
+    expect(screen.getByRole('button', { name: 'Go to slide 7' })).toHaveAttribute(
+      'aria-current',
+      'true'
+    );
+  });
 });

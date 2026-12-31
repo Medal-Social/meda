@@ -63,6 +63,7 @@ function SnapchatRenderer(props: PreviewRenderProps) {
       >
         <p
           className="pointer-events-none absolute inset-x-0 top-[62%] bg-black/60 px-3 py-1.5 text-center text-sm"
+          dir="auto"
           data-preview-text=""
         >
           {text}

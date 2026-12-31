@@ -26,5 +26,5 @@ const LABELS: Record<PreviewNetworkId, string> = {
 };
 
 export function networkLabel(network: PreviewNetworkId): string {
-  return LABELS[network];
+  return LABELS[network] ?? network;
 }

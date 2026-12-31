@@ -39,8 +39,17 @@ export function ChatMessage({
   const clock = time ?? formatPreviewClock(post.date, now, config);
   const body = (
     <>
-      <TextSlot editor={props.editor} text={post.text} className="text-sm leading-relaxed">
-        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap" data-preview-text="">
+      <TextSlot
+        editor={props.editor}
+        text={post.text}
+        post={post}
+        className="text-sm leading-relaxed"
+      >
+        <p
+          className="text-sm leading-relaxed break-words whitespace-pre-wrap"
+          dir="auto"
+          data-preview-text=""
+        >
           <RichText text={post.text} />
         </p>
       </TextSlot>

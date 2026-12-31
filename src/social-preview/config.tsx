@@ -6,7 +6,9 @@
  * also works on its own.
  */
 
-import { type ComponentType, createContext, type ReactNode, use, useMemo } from 'react';
+import { ImageOff } from 'lucide-react';
+import { type ComponentType, createContext, type ReactNode, use, useMemo, useState } from 'react';
+import { cn } from '../lib/utils.js';
 import { DEFAULT_PREVIEW_FORMATTERS, type PreviewFormatters } from './formatters.js';
 import { DEFAULT_PREVIEW_RULES, type PreviewRules } from './rules.js';
 import {
@@ -66,8 +68,27 @@ export interface ResolvedPreviewConfig {
   videoPoster: (item: PreviewMediaItem, size: MediaSize) => string | null;
 }
 
-function PlainImage({ options: _options, alt, ...props }: PreviewImageProps) {
-  return <img alt={alt} {...props} />;
+/** The browser's own picture, and a quiet frame instead of its broken-picture mark. */
+function PlainImage({ options: _options, alt, src, className, ...props }: PreviewImageProps) {
+  // The address that failed, so a new one gets its own attempt.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (failed === src) {
+    return (
+      <span
+        {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
+        className={cn(
+          'flex aspect-video items-center justify-center bg-(--pp-frame,var(--muted)) text-(--pp-muted,var(--muted-foreground))',
+          className
+        )}
+        data-preview-image-failed=""
+      >
+        <ImageOff className="size-6 max-w-1/2" aria-hidden="true" />
+      </span>
+    );
+  }
+  return (
+    <img src={src} alt={alt} className={className} onError={() => setFailed(src)} {...props} />
+  );
 }
 
 function PlainVideo({ src, poster }: PreviewVideoProps) {

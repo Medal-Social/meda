@@ -34,10 +34,12 @@ function BlueskyRenderer(props: PreviewRenderProps) {
         <TextSlot
           editor={props.editor}
           text={post.text}
+          post={post}
           className="text-[length:var(--text-body,0.9375rem)] leading-5"
         >
           <p
             className="text-[length:var(--text-body,0.9375rem)] leading-5 break-words whitespace-pre-wrap"
+            dir="auto"
             data-preview-text=""
           >
             <RichText text={post.text} />

@@ -46,6 +46,7 @@ function FacebookRenderer(props: PreviewRenderProps) {
       <TextSlot
         editor={props.editor}
         text={post.text}
+        post={post}
         className="px-4 pt-2 text-[length:var(--text-body,0.9375rem)] leading-[1.4]"
       >
         <SeeMoreText
@@ -60,14 +61,16 @@ function FacebookRenderer(props: PreviewRenderProps) {
       {post.media.length === 0 && link ? (
         <LinkCard link={link} variant="facebook" className="mt-3" />
       ) : null}
-      <Decorative className="mx-4 mt-2 flex justify-around border-t border-(--pp-border) py-1 text-(--pp-muted)">
-        {actions.map(({ icon: Icon, label }) => (
-          <span key={label} className="flex items-center gap-1.5 py-1.5 text-sm font-semibold">
-            <Icon className="size-[1.125rem]" />
-            {label}
-          </span>
-        ))}
-      </Decorative>
+      <div className="@container mx-4 mt-2 border-t border-(--pp-border) py-1">
+        <Decorative className="flex justify-around text-(--pp-muted)">
+          {actions.map(({ icon: Icon, label }) => (
+            <span key={label} className="flex items-center gap-1.5 py-1.5 text-sm font-semibold">
+              <Icon className="size-[1.125rem]" />
+              <span className="hidden @[17rem]:inline">{label}</span>
+            </span>
+          ))}
+        </Decorative>
+      </div>
     </div>
   );
 }

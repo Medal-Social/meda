@@ -338,3 +338,14 @@ describe('the LinkedIn photo carousel (a swipeable document)', () => {
     ).toBe('video');
   });
 });
+
+describe('links in a long text', () => {
+  it('leaves the punctuation around a link out, however much there is', () => {
+    const text = `(https://example.com/a)${'!'.repeat(50_000)}`;
+    const started = performance.now();
+    const links = tokenizeRichText(text).filter((token) => token.type === 'url');
+    expect(links.map((token) => token.value)).toEqual(['https://example.com/a']);
+    expect(linkCardUrl(post({ network: 'twitter', text }))).toBe('https://example.com/a');
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
+});

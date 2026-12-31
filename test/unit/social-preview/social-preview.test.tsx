@@ -184,6 +184,89 @@ describe('SocialPreviewProvider', () => {
   });
 });
 
+describe('awkward posts', () => {
+  it('keeps the page alive when a renderer fails, and tries again', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let broken = true;
+    const Image = () => {
+      if (broken) throw new Error('boom');
+      return <span>picture</span>;
+    };
+    const config: SocialPreviewConfig = { Image };
+    render(
+      <SocialPreviewProvider config={config}>
+        <SocialPreview post={post('facebook', { media: [PHOTO] })} />
+        <p>The rest of the page</p>
+      </SocialPreviewProvider>
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('The preview could not be shown');
+    expect(screen.getByText('The rest of the page')).toBeInTheDocument();
+    broken = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('picture')).toBeInTheDocument();
+    quiet.mockRestore();
+  });
+
+  it('draws a network it does not know as a plain post', async () => {
+    const unknown = post('mastodon' as PreviewNetworkId);
+    render(
+      <>
+        <SocialPreview post={unknown} />
+        <SocialPreviewThumbnail post={unknown} now={0} onOpen={() => undefined} />
+      </>
+    );
+    await loaded();
+    expect(screen.getByRole('article', { name: 'mastodon preview' })).toBeInTheDocument();
+  });
+
+  it('drops blank lines around the text and moves tagged people along', async () => {
+    render(
+      <SocialPreview
+        post={post('linkedin', {
+          text: '\n\n\nHello Maya Chen\n\n',
+          mentions: [{ start: 9, end: 18 }],
+        })}
+      />
+    );
+    await loaded();
+    expect(document.querySelector('[data-preview-text]')?.textContent).toBe('Hello Maya Chen');
+    expect(document.querySelector('[data-rich="mention"]')?.textContent).toBe('Maya Chen');
+  });
+
+  it('says so when nothing is written yet, unless there is something to show', async () => {
+    const view = render(<SocialPreview post={post('telegram', { text: ' ' })} />);
+    expect(await screen.findByText('No text yet')).toBeInTheDocument();
+    view.unmount();
+    render(<SocialPreview post={post('telegram', { text: '', media: [PHOTO] })} />);
+    await screen.findByRole('img', { name: 'A chair' });
+    expect(screen.queryByText('No text yet')).toBeNull();
+  });
+
+  it('puts a quiet frame, with its description, in the place of a broken photo', async () => {
+    render(<SocialPreview post={post('facebook', { media: [PHOTO] })} />);
+    fireEvent.error(await screen.findByRole('img', { name: 'A chair' }));
+    expect(screen.getByRole('img', { name: 'A chair' }).tagName).toBe('SPAN');
+  });
+
+  it('shows the film of a mix where only one item fits', async () => {
+    render(<SocialPreview post={post('linkedin', { media: [PHOTO, VIDEO] })} />);
+    expect(await screen.findByRole('button', { name: 'Play video' })).toBeInTheDocument();
+  });
+
+  it('gives the year of an offer that ends in another one', async () => {
+    render(
+      <SocialPreview
+        now={Date.UTC(2026, 9, 14)}
+        post={post('google_business', {
+          format: 'offer',
+          dates: { start: '2026-12-20', end: '2027-01-05' },
+        })}
+      />
+    );
+    expect(await screen.findByText('Dec 20 – Jan 5, 2027')).toBeInTheDocument();
+  });
+});
+
 describe('keyboard', () => {
   it('stays in the preview when the button it pressed goes away', async () => {
     const view = render(<SocialPreview post={post('linkedin', { text: 'a\nb\nc\nd' })} />);

@@ -12,6 +12,7 @@ import { FileText, Globe, MessageSquareText, Repeat2, Send, ThumbsUp } from 'luc
 import { memo } from 'react';
 import { usePreviewConfig } from '../config.js';
 import { formatPreviewDate, pollTimeLeft } from '../model/date.js';
+import { leadMedia } from '../model/normalize.js';
 import { DocumentCarousel } from '../shared/document-carousel.js';
 import { Decorative, PreviewAvatar } from '../shared/identity.js';
 import { keyed } from '../shared/keyed.js';
@@ -90,15 +91,14 @@ function Document({ props }: { props: PreviewRenderProps }) {
 
 function Body({ props }: { props: PreviewRenderProps }) {
   const { post, format, link } = props;
+  const film = leadMedia(post);
   switch (format) {
     case 'poll':
       return <Poll props={props} />;
     case 'document':
       return <Document props={props} />;
     case 'video':
-      return post.media[0] ? (
-        <PreviewMedia item={post.media[0]} aspect="natural" className="mt-3" />
-      ) : null;
+      return film ? <PreviewMedia item={film} aspect="natural" className="mt-3" /> : null;
     case 'image':
     case 'multi_image':
       return <MediaGrid media={post.media} layout="feed" className="mt-3" />;
@@ -119,7 +119,12 @@ function LinkedInRenderer(props: PreviewRenderProps) {
   return (
     <div className="pb-1" data-linkedin-format={props.format}>
       <Header props={props} />
-      <TextSlot editor={props.editor} text={post.text} className="px-4 pt-2 text-sm leading-5">
+      <TextSlot
+        editor={props.editor}
+        text={post.text}
+        post={post}
+        className="px-4 pt-2 text-sm leading-5"
+      >
         <SeeMoreText
           network="linkedin"
           text={post.text}

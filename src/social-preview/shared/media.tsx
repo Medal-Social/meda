@@ -61,14 +61,17 @@ export const PreviewMedia = memo(function PreviewMedia({
 }: PreviewMediaProps) {
   const { Image } = usePreviewConfig();
   const natural = aspect === 'natural';
+  // A photo of known size holds its place while it loads.
+  const sized = natural && item.kind === 'image' && item.width && item.height;
   return (
     <div
       className={cn(
         'relative overflow-hidden bg-(--pp-surface)',
         aspect === 'fill' && 'h-full w-full',
+        sized && maxHeightClassName,
         className
       )}
-      style={ratioStyle(aspect)}
+      style={sized ? { aspectRatio: `${item.width} / ${item.height}` } : ratioStyle(aspect)}
       data-preview-media={item.kind}
       data-aspect={typeof aspect === 'string' ? aspect : `${aspect.width}:${aspect.height}`}
     >
@@ -82,10 +85,11 @@ export const PreviewMedia = memo(function PreviewMedia({
           loading="lazy"
           decoding="async"
           className={cn(
-            natural
+            natural && !sized
               ? cn('h-auto w-full object-contain', maxHeightClassName)
               : 'absolute inset-0 h-full w-full',
-            !natural && (fit === 'cover' ? 'object-cover' : 'object-contain')
+            !natural && (fit === 'cover' ? 'object-cover' : 'object-contain'),
+            sized && 'object-contain'
           )}
         />
       )}
@@ -166,7 +170,7 @@ function PreviewVideo({
           className={cn('h-full w-full', natural ? 'bg-black object-contain' : 'object-cover')}
         />
       ) : (
-        <span className="block h-full w-full bg-(--pp-surface)" />
+        <span className="block h-full w-full bg-(--pp-frame)" />
       )}
       <span className="absolute inset-0 flex items-center justify-center">
         <span className="flex size-12 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-[scale] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:pointer-fine:group-hover/video:scale-105">

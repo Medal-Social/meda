@@ -46,7 +46,7 @@ export function PreviewShell({
       data-frame={frame}
       style={paletteStyle({ ...palette, ...overrides }, scheme)}
       className={cn(
-        'mx-auto w-full overflow-hidden bg-(--pp-bg) text-start text-(--pp-fg)',
+        'mx-auto w-full overflow-hidden break-words bg-(--pp-bg) text-start text-(--pp-fg)',
         frame === 'phone'
           ? 'max-w-[24rem] rounded-[1.75rem] border-[6px] border-(--pp-border) shadow-[var(--card-shadow,0_1px_2px_rgb(0_0_0/0.08))]'
           : 'max-w-[37.5rem] rounded-xl border border-(--pp-border)',

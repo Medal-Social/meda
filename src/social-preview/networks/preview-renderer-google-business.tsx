@@ -29,6 +29,7 @@ function kindLabelOf(format: string, texts: SocialPreviewTexts): string | null {
 /** A stored `YYYY-MM-DD` / `YYYY-MM-DDTHH:MM` local date as the reader's locale writes it. */
 function formatLocalDate(
   value: string,
+  now: number,
   { formatters, locale }: Pick<ResolvedPreviewConfig, 'formatters' | 'locale'>
 ): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value);
@@ -43,7 +44,12 @@ function formatLocalDate(
   );
   return formatters.date(
     date.getTime(),
-    { day: 'numeric', month: 'short', ...(hours ? { hour: 'numeric', minute: '2-digit' } : {}) },
+    {
+      day: 'numeric',
+      month: 'short',
+      ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
+      ...(hours ? { hour: 'numeric', minute: '2-digit' } : {}),
+    },
     locale
   );
 }
@@ -84,14 +90,19 @@ function GoogleBusinessRenderer(props: PreviewRenderProps) {
           {kindLabel}
         </p>
       ) : null}
-      {kindLabel && post.title ? <p className="mt-1 text-lg font-medium">{post.title}</p> : null}
-      {kindLabel && post.dates ? (
-        <p className="mt-0.5 text-sm text-(--pp-muted)" data-google-business-dates="">
-          {formatLocalDate(post.dates.start, config)} – {formatLocalDate(post.dates.end, config)}
+      {kindLabel && post.title ? (
+        <p dir="auto" className="mt-1 text-lg font-medium wrap-anywhere">
+          {post.title}
         </p>
       ) : null}
-      <TextSlot editor={props.editor} text={post.text} className="mt-3 text-sm">
-        <p className="mt-3 text-sm break-words whitespace-pre-wrap" data-preview-text="">
+      {kindLabel && post.dates ? (
+        <p className="mt-0.5 text-sm text-(--pp-muted)" data-google-business-dates="">
+          {formatLocalDate(post.dates.start, now, config)} –{' '}
+          {formatLocalDate(post.dates.end, now, config)}
+        </p>
+      ) : null}
+      <TextSlot editor={props.editor} text={post.text} post={post} className="mt-3 text-sm">
+        <p className="mt-3 text-sm break-words whitespace-pre-wrap" dir="auto" data-preview-text="">
           <RichText text={post.text} />
         </p>
       </TextSlot>

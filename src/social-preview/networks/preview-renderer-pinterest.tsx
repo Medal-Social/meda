@@ -43,10 +43,16 @@ function PinterestRenderer(props: PreviewRenderProps) {
         </p>
       ) : null}
       {post.title ? (
-        <p className="px-1 pt-1 text-xl leading-tight font-semibold">{post.title}</p>
+        <p dir="auto" className="px-1 pt-1 text-xl leading-tight font-semibold wrap-anywhere">
+          {post.title}
+        </p>
       ) : null}
       <TextSlot editor={props.editor} text={post.text} className="px-1 pt-2 text-sm">
-        <p className="px-1 pt-2 text-sm break-words whitespace-pre-wrap" data-preview-text="">
+        <p
+          className="px-1 pt-2 text-sm break-words whitespace-pre-wrap"
+          dir="auto"
+          data-preview-text=""
+        >
           <RichText text={post.text} />
         </p>
       </TextSlot>

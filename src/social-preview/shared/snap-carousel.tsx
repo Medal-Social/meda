@@ -28,6 +28,8 @@ export interface SnapCarouselProps {
   tone?: 'app' | 'instagram';
   /** Dots under the frame (editor) or over its bottom edge (preview). */
   dots?: 'below' | 'overlay';
+  /** Moves the arrows, when something else is in their place. */
+  arrowClassName?: string;
   /**
    * Slide to open on. The editor keeps the index across its edit and
    * view/comment carousels, so switching modes stays on the same slide.
@@ -57,6 +59,16 @@ export function pickVisibleSlide(ratios: ReadonlyMap<number, number>): number | 
   return best;
 }
 
+/** At most this many dots fit a phone; more slides show the ones around the current. */
+const MAX_DOTS = 10;
+const DOT_WINDOW = 7;
+
+function dotIndices(count: number, index: number): number[] {
+  const shown = count > MAX_DOTS ? DOT_WINDOW : count;
+  const first = Math.min(Math.max(0, index - Math.floor(shown / 2)), count - shown);
+  return Array.from({ length: shown }, (_, offset) => first + offset);
+}
+
 export function SnapCarousel({
   count,
   renderSlide,
@@ -64,6 +76,7 @@ export function SnapCarousel({
   getSlideProps,
   tone = 'app',
   dots = 'below',
+  arrowClassName,
   initialIndex = 0,
   onIndexChange,
   className,
@@ -165,7 +178,7 @@ export function SnapCarousel({
   const step = (delta: number) => scrollToSlide((pendingRef.current ?? index) + delta);
 
   const isInstagram = tone === 'instagram';
-  const arrowClassName = cn(
+  const arrowClass = cn(
     'absolute top-1/2 z-10 inline-flex size-7 -translate-y-1/2 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-transparent bg-clip-padding transition select-none active:scale-[0.98] pointer-coarse:min-h-11 pointer-coarse:min-w-11 [&_svg]:size-3.5',
     'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
     isInstagram
@@ -184,9 +197,8 @@ export function SnapCarousel({
         dots === 'overlay' ? 'absolute inset-x-0 bottom-2 z-10' : 'py-1'
       )}
     >
-      {Array.from({ length: count }, (_, idx) => (
+      {dotIndices(count, index).map((idx) => (
         <button
-          // biome-ignore lint/suspicious/noArrayIndexKey: one dot per slide position
           key={`dot-${idx}`}
           type="button"
           onClick={() => scrollToSlide(idx)}
@@ -249,7 +261,7 @@ export function SnapCarousel({
               if (index > 0) step(-1);
             }}
             aria-label={words.previous}
-            className={cn(arrowClassName, 'start-2 aria-disabled:opacity-40')}
+            className={cn(arrowClass, arrowClassName, 'start-2 aria-disabled:opacity-40')}
           >
             <ChevronLeft aria-hidden="true" className="rtl:rotate-180" />
           </button>
@@ -262,7 +274,7 @@ export function SnapCarousel({
               if (index < count - 1) step(1);
             }}
             aria-label={words.next}
-            className={cn(arrowClassName, 'end-2 aria-disabled:opacity-40')}
+            className={cn(arrowClass, arrowClassName, 'end-2 aria-disabled:opacity-40')}
           >
             <ChevronRight aria-hidden="true" className="rtl:rotate-180" />
           </button>

@@ -72,6 +72,7 @@ function Tweet({
         <TextSlot
           editor={props.editor}
           text={text}
+          post={post}
           className="mt-0.5 text-[length:var(--text-body,0.9375rem)] leading-5"
         >
           <SeeMoreText

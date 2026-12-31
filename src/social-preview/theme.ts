@@ -435,6 +435,8 @@ export function paletteStyle(palette: NetworkPalette, scheme: PreviewTheme): CSS
     '--pp-border': palette.border,
     '--pp-link': palette.link,
     '--pp-surface': palette.surface,
+    // An empty frame, which still shows on a chat bubble of the surface colour.
+    '--pp-frame': 'color-mix(in srgb, var(--pp-fg) 6%, var(--pp-surface))',
     '--pp-accent': palette.accent,
     '--pp-on-accent': palette.onAccent,
     colorScheme: scheme,

@@ -19,12 +19,16 @@ function SubstackRenderer(props: PreviewRenderProps) {
   const title = post.title?.trim() || post.text.trim().split('\n')[0] || '';
   return (
     <div className="space-y-3 p-5" data-substack-format={props.format}>
-      {title ? <p className="text-2xl leading-tight font-bold">{title}</p> : null}
+      {title ? (
+        <p dir="auto" className="text-2xl leading-tight font-bold wrap-anywhere">
+          {title}
+        </p>
+      ) : null}
       <div className="flex items-center gap-2 text-xs text-(--pp-muted)">
         <PreviewAvatar identity={post.identity} size="xs" />
         <span className="truncate font-medium text-(--pp-fg)">{post.identity.name}</span>
         <span aria-hidden="true">·</span>
-        <span>{formatPreviewDate(post.date, now, config)}</span>
+        <span className="shrink-0">{formatPreviewDate(post.date, now, config)}</span>
       </div>
       {post.media[0] ? (
         <PreviewMedia item={post.media[0]} aspect="natural" className="rounded" />
@@ -32,10 +36,12 @@ function SubstackRenderer(props: PreviewRenderProps) {
       <TextSlot
         editor={props.editor}
         text={post.text}
+        post={post}
         className="font-serif text-base leading-relaxed"
       >
         <p
           className="line-clamp-6 font-serif text-base leading-relaxed break-words whitespace-pre-wrap"
+          dir="auto"
           data-preview-text=""
         >
           {post.text}

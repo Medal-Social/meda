@@ -42,6 +42,10 @@ Everything is optional. Keep the `config` object stable between renders.
 
 `editor` takes the place of the post's text. Pass a text field and update `post.text` from it.
 
+## When something is missing
+
+A photo that fails to load becomes a quiet frame that keeps its alt text (your own `Image` decides this for itself). A network the package does not know is drawn as `generic`. A preview that cannot be loaded says so and offers to try again; the page around it goes on working. Give photos their `width` and `height`, so a post does not jump while they load.
+
 ## Accessibility
 
 Each preview is an `article` named after its network. Like, share and the other icons are decoration: they are hidden from screen readers and cannot be focused. The real controls (show more, play, carousel arrows, phone or desktop) are buttons. Network colours are copied as they are, including where their contrast is low.

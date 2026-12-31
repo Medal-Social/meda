@@ -35,7 +35,17 @@ export const RENDERERS = Object.fromEntries(
   Object.entries(LOADERS).map(([network, load]) => [network, lazy(load)])
 ) as unknown as Record<PreviewNetworkId, ComponentType<PreviewRenderProps>>;
 
+export function isKnownNetwork(network: string): network is PreviewNetworkId {
+  return Object.hasOwn(LOADERS, network);
+}
+
+/** A fresh attempt at a renderer that failed: `lazy` remembers a failure for good. */
+export function reloadRenderer(network: PreviewNetworkId): ComponentType<PreviewRenderProps> {
+  return lazy(LOADERS[network]);
+}
+
 /** Start downloading a renderer before it is shown (a thumbnail about to open). */
 export function preloadSocialPreview(network: PreviewNetworkId): void {
+  if (!isKnownNetwork(network)) return;
   void LOADERS[network]().catch(() => undefined);
 }

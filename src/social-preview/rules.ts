@@ -74,13 +74,20 @@ function network(
   };
 }
 
-const LINK = /\bhttps?:\/\/[^\s<>"'`]+|\bwww\.[^\s<>"'`]+\.[^\s<>"'`]+/giu;
-const TRAILING_PUNCTUATION = /[.,;:!?)\]}'"]+$/;
+const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/giu;
+const PUNCTUATION = new Set('.,;:!?)]}\'"');
+
+/** A pasted link without the punctuation of the sentence around it. */
+function trimLink(link: string): string {
+  let end = link.length;
+  while (end > 0 && PUNCTUATION.has(link.charAt(end - 1))) end -= 1;
+  return link.slice(0, end);
+}
 
 function findLinks(text: string): TextRange[] {
   return Array.from(text.matchAll(LINK), (match) => ({
     start: match.index,
-    end: match.index + match[0].replace(TRAILING_PUNCTUATION, '').length,
+    end: match.index + trimLink(match[0]).length,
   }));
 }
 
@@ -133,6 +140,6 @@ export const DEFAULT_PREVIEW_RULES: PreviewRules = {
 /** The first http(s) link of `text`, normalised, or null: what a network unfurls. */
 export function firstUrl(text: string): string | null {
   const match = /https?:\/\/[^\s<>"'`]+/i.exec(text);
-  const candidate = match?.[0].replace(TRAILING_PUNCTUATION, '');
+  const candidate = match && trimLink(match[0]);
   return candidate && URL.canParse(candidate) ? new URL(candidate).toString() : null;
 }

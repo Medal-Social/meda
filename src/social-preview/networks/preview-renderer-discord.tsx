@@ -29,7 +29,11 @@ function Embed({ embed }: { embed: PreviewEmbed }) {
       {embed.author ? <p className="mb-1 text-xs font-semibold">{embed.author}</p> : null}
       {embed.title ? (
         <p
-          className={embed.url ? 'text-sm font-semibold text-(--pp-link)' : 'text-sm font-semibold'}
+          className={
+            embed.url
+              ? 'text-sm font-semibold wrap-anywhere text-(--pp-link)'
+              : 'text-sm font-semibold wrap-anywhere'
+          }
         >
           {embed.title}
         </p>
@@ -41,7 +45,7 @@ function Embed({ embed }: { embed: PreviewEmbed }) {
         <dl className="mt-2 grid grid-cols-3 gap-x-3 gap-y-2 text-sm">
           {keyed(embed.fields, (field) => `${field.name}|${field.value}`).map(
             ({ key, item: field }) => (
-              <div key={key} className={field.inline ? undefined : 'col-span-3'}>
+              <div key={key} className={field.inline ? 'min-w-0' : 'col-span-3'}>
                 <dt className="font-semibold">{field.name}</dt>
                 <dd className="break-words whitespace-pre-wrap">{field.value}</dd>
               </div>
