@@ -17,7 +17,7 @@ import { Decorative, PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
 import { SeeMoreText } from '../shared/see-more-text.js';
 import { SnapCarousel } from '../shared/snap-carousel.js';
-import { TextSlot } from '../shared/text-slot.js';
+import { OVERLAY_EDITOR, TextSlot } from '../shared/text-slot.js';
 import type { PreviewRenderProps } from '../types.js';
 
 function handleOrName(props: PreviewRenderProps): string {
@@ -116,7 +116,7 @@ function Vertical(props: PreviewRenderProps) {
       {isStory && (props.editor || post.text.trim()) ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-3">
           {props.editor ? (
-            <div className="pointer-events-auto text-sm">{props.editor}</div>
+            <div className={OVERLAY_EDITOR}>{props.editor}</div>
           ) : (
             <SeeMoreText
               network="instagram"
@@ -134,7 +134,7 @@ function Vertical(props: PreviewRenderProps) {
             <PreviewAvatar identity={post.identity} size="sm" />
             <span className="truncate text-sm font-semibold">{handleOrName(props)}</span>
           </div>
-          <TextSlot editor={props.editor} text={post.text} className="pointer-events-auto text-sm">
+          <TextSlot editor={props.editor} text={post.text} className={OVERLAY_EDITOR}>
             <SeeMoreText
               network="instagram"
               text={post.text}

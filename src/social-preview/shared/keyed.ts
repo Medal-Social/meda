@@ -1,7 +1,7 @@
 /**
  * Stable React keys for lists drawn from post content (photos, poll
- * options, thread posts), which can repeat: the content itself, with a
- * counter appended to a repeat. Keys then follow the content when an item
+ * options), which can repeat: the content itself, after a counter of how often
+ * it came before (in front, where no content can look like it). Keys then follow the content when an item
  * is added or removed, rather than the slot it happens to sit in.
  */
 export function keyed<T>(
@@ -13,6 +13,6 @@ export function keyed<T>(
     const base = identity(item);
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
-    return { key: count === 0 ? base : `${base}#${count}`, item, index };
+    return { key: `${count}:${base}`, item, index };
   });
 }

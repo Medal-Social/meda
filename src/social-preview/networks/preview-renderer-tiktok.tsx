@@ -16,7 +16,7 @@ import { Decorative, handleOf, PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
 import { SeeMoreText } from '../shared/see-more-text.js';
 import { SnapCarousel } from '../shared/snap-carousel.js';
-import { TextSlot } from '../shared/text-slot.js';
+import { OVERLAY_EDITOR, TextSlot } from '../shared/text-slot.js';
 import type { PreviewRenderProps } from '../types.js';
 
 function Media({ props }: { props: PreviewRenderProps }) {
@@ -69,7 +69,7 @@ function TikTokRenderer(props: PreviewRenderProps) {
         <p className="truncate font-semibold">
           <bdi>{handle}</bdi>
         </p>
-        <TextSlot editor={props.editor} text={post.text} className="pointer-events-auto">
+        <TextSlot editor={props.editor} text={post.text} className={OVERLAY_EDITOR}>
           <SeeMoreText network="tiktok" text={post.text} overlay />
         </TextSlot>
         <Decorative className="flex items-center gap-1.5 text-xs">

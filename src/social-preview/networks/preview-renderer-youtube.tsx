@@ -15,6 +15,7 @@ import { leadMedia } from '../model/normalize.js';
 import { Decorative, PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
 import { SeeMoreText } from '../shared/see-more-text.js';
+import { OVERLAY_EDITOR } from '../shared/text-slot.js';
 import type { SocialPreviewTexts } from '../texts.js';
 import type { PreviewRenderProps } from '../types.js';
 
@@ -49,7 +50,7 @@ function Short(props: PreviewRenderProps) {
           </Decorative>
         </div>
         {props.editor ? (
-          <div className="pointer-events-auto text-sm">{props.editor}</div>
+          <div className={OVERLAY_EDITOR}>{props.editor}</div>
         ) : (
           <p dir="auto" className="line-clamp-2 text-sm wrap-anywhere">
             {titleOf(props, texts)}

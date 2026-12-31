@@ -7,7 +7,7 @@
  */
 
 import { Heart, MessageCircle, MoreHorizontal, Repeat2, Send } from 'lucide-react';
-import { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { usePreviewConfig } from '../config.js';
 import { formatPreviewDate } from '../model/date.js';
 import { Decorative, PreviewAvatar } from '../shared/identity.js';
@@ -15,11 +15,11 @@ import { keyed } from '../shared/keyed.js';
 import { LinkCard } from '../shared/link-card.js';
 import { PreviewMedia } from '../shared/media.js';
 import { RichText } from '../shared/rich-text.js';
+import { SlideOnShow } from '../shared/slide.js';
 import { TextSlot } from '../shared/text-slot.js';
 import type { PreviewMediaItem, PreviewRenderProps } from '../types.js';
 
 function Media({ media }: { media: readonly PreviewMediaItem[] }) {
-  const { texts } = usePreviewConfig();
   if (media.length === 0) return null;
   if (media.length === 1) {
     return (
@@ -31,22 +31,54 @@ function Media({ media }: { media: readonly PreviewMediaItem[] }) {
       />
     );
   }
+  return <Strip media={media} />;
+}
+
+/** Less of a tile than this in view, and a video on it stops. */
+const ON_SHOW = 0.25;
+
+function Strip({ media }: { media: readonly PreviewMediaItem[] }) {
+  const { texts } = usePreviewConfig();
+  const strip = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState<ReadonlySet<number>>(new Set());
+  const count = media.length;
+  useEffect(() => {
+    const root = strip.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const tiles = Array.from(root.children).slice(0, count);
+    const observer = new IntersectionObserver(
+      (entries) =>
+        setHidden((before) => {
+          const after = new Set(before);
+          for (const { target, intersectionRatio } of entries) {
+            if (intersectionRatio < ON_SHOW) after.add(tiles.indexOf(target));
+            else after.delete(tiles.indexOf(target));
+          }
+          return after;
+        }),
+      { root, threshold: ON_SHOW }
+    );
+    for (const tile of tiles) observer.observe(tile);
+    return () => observer.disconnect();
+  }, [count]);
   return (
     <section
+      ref={strip}
       aria-label={texts.carousel.label}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: a strip that scrolls has to take the arrow keys
       tabIndex={0}
       className="mt-2 flex snap-x gap-1.5 overflow-x-auto focus-visible:outline-2 focus-visible:outline-(--pp-link)"
-      data-threads-carousel={media.length}
+      data-threads-carousel={count}
     >
-      {keyed(media, (item) => item.url).map(({ key, item }) => (
-        <PreviewMedia
-          key={key}
-          item={item}
-          aspect={{ width: 3, height: 4 }}
-          size="tile"
-          className="w-40 shrink-0 snap-start rounded-lg"
-        />
+      {keyed(media, (item) => item.url).map(({ key, item, index }) => (
+        <SlideOnShow key={key} value={!hidden.has(index)}>
+          <PreviewMedia
+            item={item}
+            aspect={{ width: 3, height: 4 }}
+            size="tile"
+            className="w-40 shrink-0 snap-start rounded-lg"
+          />
+        </SlideOnShow>
       ))}
     </section>
   );

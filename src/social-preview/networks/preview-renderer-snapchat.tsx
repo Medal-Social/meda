@@ -66,7 +66,7 @@ function SnapchatRenderer(props: PreviewRenderProps) {
       <TextSlot
         editor={props.editor}
         text={text}
-        className="absolute inset-x-0 top-[62%] bg-black/60 px-3 py-1.5 text-center text-sm"
+        className="absolute inset-x-0 top-[62%] max-h-32 overflow-y-auto overscroll-contain bg-black/60 px-3 py-1.5 text-center text-sm"
       >
         <p
           className="pointer-events-none absolute inset-x-0 top-[62%] bg-black/60 px-3 py-1.5 text-center text-sm"

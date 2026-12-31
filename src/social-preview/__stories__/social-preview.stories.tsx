@@ -156,7 +156,7 @@ export const EditInPlace: Story = {
     const [text, setText] = useState(LONG_TEXT);
     return (
       <div className={GRID}>
-        {(['twitter', 'linkedin', 'instagram'] as const).map((network) => (
+        {(['twitter', 'linkedin', 'instagram', 'tiktok'] as const).map((network) => (
           <SocialPreview
             key={network}
             post={sample(network, { text })}

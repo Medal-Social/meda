@@ -487,6 +487,54 @@ describe('review findings', () => {
     expect(document.querySelector('[data-player]')).toBeNull();
   });
 
+  it('stops a Threads video that is scrolled out of the strip', async () => {
+    let report: (entries: unknown[]) => void = () => undefined;
+    class Observer {
+      constructor(callback: (entries: unknown[]) => void) {
+        report = callback;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', Observer);
+    render(<SocialPreview post={post('threads', { media: [VIDEO, PHOTO] })} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Play video' }));
+    const [tile] = screen.getByRole('region', { name: 'Media carousel' }).children;
+    act(() => report([{ target: tile, intersectionRatio: 1 }]));
+    expect(document.querySelector('video')).not.toBeNull();
+    act(() => report([{ target: tile, intersectionRatio: 0 }]));
+    expect(document.querySelector('video')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    ['instagram', 'reel'],
+    ['instagram', 'story'],
+    ['tiktok', undefined],
+    ['youtube', 'short'],
+    ['snapchat', 'spotlight'],
+  ] as const)('keeps a growing editor inside a %s %s', async (network, format) => {
+    render(
+      <SocialPreview
+        post={post(network, { format, media: [VIDEO] })}
+        editor={<textarea aria-label="Text" />}
+      />
+    );
+    const field = await screen.findByRole('textbox', { name: 'Text' });
+    expect(field.parentElement?.className).toMatch(/max-h-.*overflow-y-auto/);
+  });
+
+  it('gives every poll answer its own key, whatever is written', async () => {
+    const warned = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <SocialPreview
+        post={post('twitter', { poll: { options: ['A', 'A', 'A#1', '#1', '', ''] } })}
+      />
+    );
+    expect(await screen.findByText('A#1')).toBeInTheDocument();
+    expect(warned).not.toHaveBeenCalled();
+  });
+
   it('draws the arrows of TikTok photos white on dark, whatever the app’s theme', async () => {
     render(<SocialPreview post={post('tiktok', { media: [PHOTO, { ...PHOTO, url: '/2' }] })} />);
     const next = await screen.findByRole('button', { name: 'Next' });

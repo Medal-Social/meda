@@ -5,6 +5,10 @@ import { usePreviewConfig } from '../config.js';
 import { isEmptyPost } from '../model/normalize.js';
 import type { PreviewPost } from '../types.js';
 
+/** An editor over a picture scrolls when its text grows, instead of growing out of the frame. */
+export const OVERLAY_EDITOR =
+  'pointer-events-auto max-h-40 overflow-y-auto overscroll-contain text-sm has-focus-visible:outline-2 has-focus-visible:outline-(--pp-link)';
+
 /**
  * Where the post's text goes: the app's editor when it gave one, else the text
  * if there is any. With `post`, one that is still empty says so.
