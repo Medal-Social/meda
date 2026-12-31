@@ -22,8 +22,9 @@ const SHOWS_CARDS: ReadonlySet<PreviewNetworkId> = new Set<PreviewNetworkId>([
 /** The URL `post` would unfurl, or null when its network shows no card for it. */
 export function linkCardUrl(post: PreviewPost): string | null {
   if (!SHOWS_CARDS.has(post.network) || post.linkPreviewDisabled) return null;
+  // An article is what the post shares, whatever is attached beside it.
+  if (post.network === 'linkedin' && post.articleUrl) return firstUrl(post.articleUrl);
   // Discord embeds a link beside its attachments; the rest unfurl text-only posts.
   if (post.media.length > 0 && post.network !== 'discord') return null;
-  if (post.network === 'linkedin' && post.articleUrl) return firstUrl(post.articleUrl);
   return firstUrl(post.text);
 }

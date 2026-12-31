@@ -132,14 +132,25 @@ function Quote({ url }: { url: string }) {
 }
 
 function XRenderer(props: PreviewRenderProps) {
-  const { post, format } = props;
-  if (format === 'thread' && post.thread?.length) {
+  const { post } = props;
+  // X takes a poll or a quote on the first post of a thread too.
+  let attachment: ReactNode = null;
+  if (post.poll) attachment = <Poll props={props} />;
+  else if (post.quoteUrl) attachment = <Quote url={post.quoteUrl} />;
+  if (post.thread?.length) {
     return (
       <div data-x-thread={post.thread.length + 1}>
-        <Tweet props={props} text={post.text} media={post.media} connected />
-        {keyed(post.thread, (item) => item.text).map(({ key, item, index }) => (
+        <Tweet
+          props={props}
+          text={post.text}
+          media={post.media}
+          attachment={attachment}
+          connected
+        />
+        {post.thread.map((item, index) => (
           <Tweet
-            key={key}
+            // biome-ignore lint/suspicious/noArrayIndexKey: its place in the thread; keyed by its text it would start over on every keystroke
+            key={index}
             props={{ ...props, link: null, editor: undefined }}
             text={item.text}
             media={item.media}
@@ -149,9 +160,6 @@ function XRenderer(props: PreviewRenderProps) {
       </div>
     );
   }
-  let attachment: ReactNode = null;
-  if (format === 'poll') attachment = <Poll props={props} />;
-  else if (format === 'quote' && post.quoteUrl) attachment = <Quote url={post.quoteUrl} />;
   return <Tweet props={props} text={post.text} media={post.media} attachment={attachment} />;
 }
 

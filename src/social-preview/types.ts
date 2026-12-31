@@ -123,7 +123,7 @@ export interface PreviewPost {
   /** Google Business button (`BOOK`, `ORDER`, `SHOP`, `LEARN_MORE`, `SIGN_UP`, `CALL`). */
   callToAction?: string;
   poll?: PreviewPoll;
-  /** Follow-up posts of an X / Threads / LinkedIn thread. */
+  /** Follow-up posts of a thread on X or Threads. */
   thread?: readonly PreviewThreadItem[];
   /** X: the post being quoted. */
   quoteUrl?: string;

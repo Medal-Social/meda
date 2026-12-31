@@ -128,9 +128,10 @@ function ThreadsRenderer(props: PreviewRenderProps) {
         connected={thread.length > 0}
         showLink
       />
-      {keyed(thread, (item) => item.text).map(({ key, item, index }) => (
+      {thread.map((item, index) => (
         <Post
-          key={key}
+          // biome-ignore lint/suspicious/noArrayIndexKey: its place in the thread; keyed by its text it would start over on every keystroke
+          key={index}
           props={{ ...props, editor: undefined }}
           text={item.text}
           media={item.media}

@@ -123,6 +123,7 @@ function Vertical(props: PreviewRenderProps) {
               text={post.text}
               lines={2}
               className="pointer-events-auto text-sm"
+              overlay
             />
           )}
         </div>
@@ -139,6 +140,7 @@ function Vertical(props: PreviewRenderProps) {
               text={post.text}
               lines={1}
               className="pointer-events-auto text-sm"
+              overlay
             />
           </TextSlot>
           <Decorative className="flex items-center gap-1.5 text-xs">

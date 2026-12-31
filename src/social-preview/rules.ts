@@ -77,10 +77,29 @@ function network(
 const LINK = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/giu;
 const PUNCTUATION = new Set('.,;:!?)]}\'"');
 
+const CLOSING: Readonly<Record<string, string>> = { '(': ')', '[': ']', '{': '}' };
+const BRACKETS = new Set(Object.values(CLOSING));
+
 /** A pasted link without the punctuation of the sentence around it. */
 function trimLink(link: string): string {
+  // Closing brackets without an opening one: «(see example.com/a)», not «/Rust_(language)».
+  const unmatched = new Map<string, number>();
+  for (const character of link) {
+    const closing = CLOSING[character];
+    if (closing) unmatched.set(closing, (unmatched.get(closing) ?? 0) - 1);
+    else if (BRACKETS.has(character)) unmatched.set(character, (unmatched.get(character) ?? 0) + 1);
+  }
   let end = link.length;
-  while (end > 0 && PUNCTUATION.has(link.charAt(end - 1))) end -= 1;
+  while (end > 0) {
+    const last = link.charAt(end - 1);
+    if (!PUNCTUATION.has(last)) break;
+    if (BRACKETS.has(last)) {
+      const extra = unmatched.get(last) ?? 0;
+      if (extra <= 0) break;
+      unmatched.set(last, extra - 1);
+    }
+    end -= 1;
+  }
   return link.slice(0, end);
 }
 

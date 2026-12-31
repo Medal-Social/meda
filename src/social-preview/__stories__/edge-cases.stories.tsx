@@ -6,7 +6,7 @@ import {
   type PreviewTheme,
   SocialPreview,
 } from '../index.js';
-import { EVERY_NETWORK, LINK, NOW, photo, sample, video } from './fixtures.js';
+import { EVERY_NETWORK, LINK, LONG_TEXT, NOW, photo, sample, video } from './fixtures.js';
 
 const LONG_NAME = {
   name: 'The Very Long Named Community Bakery and Coffee House of the Northern Harbour District',
@@ -46,6 +46,9 @@ const CASES = {
   'Narrow column': {
     width: 260,
     post: { title: 'Winter breads', media: [photo(0), photo(1), photo(2)], identity: LONG_NAME },
+  },
+  'Paragraphs longer than the fold': {
+    post: { text: `${LONG_TEXT.replaceAll('\n', ' ')}\n`.repeat(6), media: [video(1080, 1920)] },
   },
   'Nothing written yet': { post: { text: '', media: [] } },
   'Blank lines around the text': { post: { text: '\n\n\nHi\n\nthere\n\n', media: [] } },

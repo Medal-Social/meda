@@ -4,7 +4,7 @@
  * network in both themes.
  */
 import { act, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import {
   DocumentCarousel,
@@ -264,6 +264,101 @@ describe('awkward posts', () => {
       />
     );
     expect(await screen.findByText('Dec 20 – Jan 5, 2027')).toBeInTheDocument();
+  });
+});
+
+describe('review findings', () => {
+  const lineHeights = (scroll: number, client: number) => {
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(scroll);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(client);
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('holds text cut by characters to the line budget too, with one reachable «more»', async () => {
+    lineHeights(200, 100);
+    render(<SocialPreview post={post('facebook', { text: 'long line\n'.repeat(8) })} />);
+    await loaded();
+    const text = document.querySelector<HTMLElement>('[data-preview-text]');
+    expect(text?.style.webkitLineClamp).toBe('5');
+    const more = screen.getByRole('button', { name: 'See more' });
+    expect(text?.contains(more)).toBe(false);
+  });
+
+  it('scrolls an opened caption over a video instead of pushing it out of the frame', async () => {
+    render(<SocialPreview post={post('tiktok', { text: 'a\nb\nc\nd', media: [VIDEO] })} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'more' }));
+    const caption = document.querySelector('[data-see-more-state="expanded"]');
+    expect(caption).toHaveAttribute('tabindex', '0');
+    expect(caption?.className).toContain('overflow-y-auto');
+  });
+
+  it('shows a new video’s own still, not the player of the one it replaced', async () => {
+    const film = (url: string) => (
+      <SocialPreview post={post('facebook', { media: [{ ...VIDEO, url }] })} />
+    );
+    const view = render(film('https://cdn.test/a.mp4'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Play video' }));
+    expect(document.querySelector('video')).not.toBeNull();
+    view.rerender(film('https://cdn.test/b.mp4'));
+    expect(await screen.findByRole('button', { name: 'Play video' })).toBeInTheDocument();
+    expect(document.querySelector('video')).toBeNull();
+  });
+
+  it.each(['twitter', 'threads'] as const)(
+    'keeps a follow-up on %s in place while it is typed',
+    async (network) => {
+      const draft = (text: string) => (
+        <SocialPreview post={post(network, { thread: [{ text, media: [VIDEO] }] })} />
+      );
+      const view = render(draft('Second'));
+      const play = await screen.findByRole('button', { name: 'Play video' });
+      view.rerender(draft('Second post'));
+      await screen.findByText('Second post');
+      expect(screen.getByRole('button', { name: 'Play video' })).toBe(play);
+    }
+  );
+
+  it('shows a poll or a quote together with the thread on X', async () => {
+    const thread = [{ text: 'Second post', media: [] }];
+    const view = render(
+      <SocialPreview post={post('twitter', { thread, poll: { options: ['Rye', 'Both'] } })} />
+    );
+    expect(await screen.findByText('Rye')).toBeInTheDocument();
+    expect(screen.getByText('Second post')).toBeInTheDocument();
+    view.unmount();
+    render(<SocialPreview post={post('twitter', { thread, quoteUrl: 'https://x.com/a/1' })} />);
+    expect(await screen.findByText('Quoting a post')).toBeInTheDocument();
+    expect(screen.getByText('Second post')).toBeInTheDocument();
+  });
+
+  it('never moves an offer’s dates to another day, whatever zone the app writes in', async () => {
+    const config: SocialPreviewConfig = {
+      formatters: {
+        date: (instant, options, locale) =>
+          new Intl.DateTimeFormat(locale, { timeZone: 'Pacific/Honolulu', ...options }).format(
+            instant
+          ),
+      },
+    };
+    const dates = { start: '2026-10-20', end: '2026-10-27T18:00' };
+    render(
+      <SocialPreviewProvider config={config}>
+        <SocialPreview
+          now={Date.UTC(2026, 9, 14)}
+          post={post('google_business', { format: 'offer', dates })}
+        />
+      </SocialPreviewProvider>
+    );
+    expect(await screen.findByText(/Oct 20 – Oct 27, 6:00/)).toBeInTheDocument();
+  });
+
+  it('never cuts an emoji of a Snap in half', async () => {
+    const text = `${'a'.repeat(44)}🎉 tail`;
+    render(<SocialPreview post={post('snapchat', { format: 'saved_story', text })} />);
+    await loaded();
+    expect(document.querySelector('[data-preview-text]')?.textContent).toBe('a'.repeat(44));
   });
 });
 

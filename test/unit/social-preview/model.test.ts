@@ -339,6 +339,25 @@ describe('the LinkedIn photo carousel (a swipeable document)', () => {
   });
 });
 
+describe('links with brackets', () => {
+  it('keeps the brackets that belong to the link', () => {
+    const wiki = 'https://en.example.org/wiki/Rust_(language)';
+    const linkIn = (text: string) => linkCardUrl(post({ network: 'twitter', text }));
+    expect(linkIn(`See ${wiki}.`)).toBe(wiki);
+    expect(linkIn(`(see ${wiki})`)).toBe(wiki);
+    expect(linkIn('(see https://example.com/a)')).toBe('https://example.com/a');
+  });
+
+  it('unfurls a LinkedIn article also beside a photo', () => {
+    const article = post({
+      network: 'linkedin',
+      articleUrl: 'https://example.com/a',
+      media: [photo()],
+    });
+    expect(linkCardUrl(article)).toBe('https://example.com/a');
+  });
+});
+
 describe('links in a long text', () => {
   it('leaves the punctuation around a link out, however much there is', () => {
     const text = `(https://example.com/a)${'!'.repeat(50_000)}`;

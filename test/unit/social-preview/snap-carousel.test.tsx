@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   pickVisibleSlide,
@@ -138,5 +138,23 @@ describe('SnapCarousel', () => {
       'aria-current',
       'true'
     );
+  });
+
+  it('follows the keyboard after a press on the dot of the slide on show', () => {
+    let report: (entries: unknown[]) => void = () => undefined;
+    class Observer {
+      constructor(callback: (entries: unknown[]) => void) {
+        report = callback;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', Observer);
+    renderCarousel(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Go to slide 1' }));
+    const [, second] = screen.getAllByRole('group');
+    act(() => report([{ target: second, intersectionRatio: 1 }]));
+    expect(screen.getByText('2/3')).toBeInTheDocument();
+    vi.unstubAllGlobals();
   });
 });

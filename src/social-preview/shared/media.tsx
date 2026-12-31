@@ -76,7 +76,7 @@ export const PreviewMedia = memo(function PreviewMedia({
       data-aspect={typeof aspect === 'string' ? aspect : `${aspect.width}:${aspect.height}`}
     >
       {item.kind === 'video' ? (
-        <PreviewVideo item={item} size={size} natural={natural} />
+        <PreviewVideo key={item.url} item={item} size={size} natural={natural} />
       ) : (
         <Image
           src={item.url}

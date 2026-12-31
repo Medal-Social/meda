@@ -69,7 +69,7 @@ function TikTokRenderer(props: PreviewRenderProps) {
           <bdi>{handle}</bdi>
         </p>
         <TextSlot editor={props.editor} text={post.text} className="pointer-events-auto">
-          <SeeMoreText network="tiktok" text={post.text} className="pointer-events-auto" />
+          <SeeMoreText network="tiktok" text={post.text} className="pointer-events-auto" overlay />
         </TextSlot>
         <Decorative className="flex items-center gap-1.5 text-xs">
           <Music className="size-3 shrink-0" />

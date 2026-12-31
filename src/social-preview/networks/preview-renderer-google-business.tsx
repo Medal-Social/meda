@@ -26,7 +26,11 @@ function kindLabelOf(format: string, texts: SocialPreviewTexts): string | null {
   return null;
 }
 
-/** A stored `YYYY-MM-DD` / `YYYY-MM-DDTHH:MM` local date as the reader's locale writes it. */
+/**
+ * A stored `YYYY-MM-DD` / `YYYY-MM-DDTHH:MM` as the reader's locale writes it. It is
+ * the business's own calendar date, so it is read and written in one fixed zone:
+ * no device or app time zone may move it to the day before.
+ */
 function formatLocalDate(
   value: string,
   now: number,
@@ -35,7 +39,7 @@ function formatLocalDate(
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value);
   if (!match) return value;
   const [, year, month, day, hours, minutes] = match;
-  const date = new Date(
+  const instant = Date.UTC(
     Number(year),
     Number(month) - 1,
     Number(day),
@@ -43,11 +47,12 @@ function formatLocalDate(
     Number(minutes ?? 0)
   );
   return formatters.date(
-    date.getTime(),
+    instant,
     {
+      timeZone: 'UTC',
       day: 'numeric',
       month: 'short',
-      ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
+      ...(Number(year) === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
       ...(hours ? { hour: 'numeric', minute: '2-digit' } : {}),
     },
     locale

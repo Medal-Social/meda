@@ -8,6 +8,7 @@
 import { memo } from 'react';
 import { usePreviewConfig } from '../config.js';
 import { previewAspect } from '../model/format.js';
+import { splitGraphemes } from '../model/graphemes.js';
 import { PreviewAvatar } from '../shared/identity.js';
 import { MediaPlaceholder, PreviewMedia } from '../shared/media.js';
 import { TextSlot } from '../shared/text-slot.js';
@@ -34,7 +35,13 @@ const SNAP_TEXT_MAX: Record<string, number> = { saved_story: 45, spotlight: 160 
 function snapText(text: string, format: string): string {
   const max = SNAP_TEXT_MAX[format];
   if (max === undefined) return '';
-  return text.slice(0, max).trim();
+  // The limit counts string length, but no emoji is cut in half.
+  let kept = '';
+  for (const character of splitGraphemes(text)) {
+    if (kept.length + character.length > max) break;
+    kept += character;
+  }
+  return kept.trim();
 }
 
 function SnapchatRenderer(props: PreviewRenderProps) {

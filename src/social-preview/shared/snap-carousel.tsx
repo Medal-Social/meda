@@ -164,14 +164,15 @@ export function SnapCarousel({
       const scroller = scrollerRef.current;
       setIndex(next);
       if (!scroller || typeof scroller.scrollTo !== 'function') return;
-      pendingRef.current = next;
+      // Already there: nothing scrolls, so nothing would ever clear it.
+      if (next !== index) pendingRef.current = next;
       // Slides are exactly one frame wide. In RTL the strip scrolls towards
       // negative offsets, so the direction flips with the writing direction.
       const rtl = getComputedStyle(scroller).direction === 'rtl';
       const left = next * scroller.clientWidth * (rtl ? -1 : 1);
       scroller.scrollTo({ left, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
     },
-    [count, setIndex]
+    [count, index, setIndex]
   );
 
   // Arrows step from where a running scroll is going, not from where it is.

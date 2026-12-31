@@ -9,6 +9,7 @@
  */
 
 import { memo, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { cn } from '../../lib/utils.js';
 import { usePreviewConfig } from '../config.js';
 import { cutForSeeMore } from '../model/truncate.js';
 import type { SocialPreviewTexts } from '../texts.js';
@@ -37,6 +38,8 @@ export interface SeeMoreTextProps {
   /** Override the rules' cut-off (a Reel overlay folds at one line). */
   lines?: number;
   className?: string;
+  /** The text lies over a picture: opened, it scrolls instead of growing past the frame. */
+  overlay?: boolean;
 }
 
 export const SeeMoreText = memo(function SeeMoreText({
@@ -47,6 +50,7 @@ export const SeeMoreText = memo(function SeeMoreText({
   prefix,
   lines,
   className,
+  overlay = false,
 }: SeeMoreTextProps) {
   const { rules, texts } = usePreviewConfig();
   const [expanded, setExpanded] = useState(false);
@@ -68,7 +72,10 @@ export const SeeMoreText = memo(function SeeMoreText({
       ),
     [text, expanded, folds, cutChars, cutLines, weighted]
   );
-  const clampLines = !expanded && !cut.truncated ? cutLines : undefined;
+  const clampLines = expanded ? undefined : cutLines;
+  // Text cut by characters can still wrap past the line budget. Then the control
+  // stands under the clamped lines, not inside them where it would be hidden.
+  const inlineMore = cut.truncated && !overflowing;
 
   // A paragraph that wraps past its line budget is clamped by CSS; only a
   // measurement can tell whether it actually overflowed. It re-measures when
@@ -105,7 +112,17 @@ export const SeeMoreText = memo(function SeeMoreText({
   );
 
   return (
-    <div className={className} data-see-more-state={expanded ? 'expanded' : 'folded'}>
+    <div
+      className={cn(
+        className,
+        overlay &&
+          expanded &&
+          'max-h-40 overflow-y-auto overscroll-contain focus-visible:outline-2 focus-visible:outline-(--pp-link)'
+      )}
+      // Text that scrolls has to take the arrow keys.
+      tabIndex={overlay && expanded ? 0 : undefined}
+      data-see-more-state={expanded ? 'expanded' : 'folded'}
+    >
       <p
         ref={ref}
         tabIndex={-1}
@@ -128,11 +145,18 @@ export const SeeMoreText = memo(function SeeMoreText({
         {cut.truncated ? (
           <>
             <span aria-hidden="true">… </span>
-            {more}
+            {inlineMore ? (
+              more
+            ) : (
+              // Keeps its room, so the measurement does not flip back and forth.
+              <span aria-hidden="true" className="invisible">
+                {moreLabel(network, texts)}
+              </span>
+            )}
           </>
         ) : null}
       </p>
-      {!cut.truncated && overflowing ? <div className="mt-0.5">{more}</div> : null}
+      {overflowing ? <div className="mt-0.5">{more}</div> : null}
     </div>
   );
 });

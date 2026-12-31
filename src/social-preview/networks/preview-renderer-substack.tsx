@@ -20,7 +20,7 @@ function SubstackRenderer(props: PreviewRenderProps) {
   return (
     <div className="space-y-3 p-5" data-substack-format={props.format}>
       {title ? (
-        <p dir="auto" className="text-2xl leading-tight font-bold wrap-anywhere">
+        <p dir="auto" className="line-clamp-3 text-2xl leading-tight font-bold wrap-anywhere">
           {title}
         </p>
       ) : null}
