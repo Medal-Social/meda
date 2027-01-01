@@ -207,6 +207,11 @@ export interface ConfirmationProps {
   directionsHref?: string | null;
   /** With `hero`: until when a change or cancellation is free. `null` says nothing. */
   freeChangeUntilTs?: number | null;
+  /**
+   * The site's own content, such as a link to an app: under the calendar links
+   * (with `hero`, the buttons), before the tip and the manage links.
+   */
+  afterActions?: ReactNode;
   format: BookingFormat;
   labels: ConfirmationLabels;
   classNames?: SlotClassNames<ConfirmationSlot>;
@@ -244,6 +249,7 @@ export function Confirmation({
   layout = 'card',
   directionsHref = null,
   freeChangeUntilTs = null,
+  afterActions,
   format,
   labels,
   classNames,
@@ -267,6 +273,7 @@ export function Confirmation({
         now={now}
         directionsHref={directionsHref}
         freeChangeUntilTs={freeChangeUntilTs}
+        afterActions={afterActions}
         format={format}
         labels={labels}
         classNames={classNames}
@@ -382,6 +389,8 @@ export function Confirmation({
       </div>
       {/* ONE link for the visit: the portal lists every booking, so it answers
           «where are all of them?» rather than being a way into any one. */}
+      {afterActions}
+
       {portalHref && (
         <p className="text-sm">
           <a href={portalHref} className={linkClass}>
@@ -511,6 +520,7 @@ function HeroConfirmation({
   now,
   directionsHref,
   freeChangeUntilTs,
+  afterActions,
   format,
   labels,
   classNames,
@@ -531,6 +541,7 @@ function HeroConfirmation({
     | 'onStartOver'
     | 'directionsHref'
     | 'freeChangeUntilTs'
+    | 'afterActions'
     | 'classNames'
     | 'components'
   >) {
@@ -743,6 +754,8 @@ function HeroConfirmation({
           </a>
         </p>
       )}
+
+      {afterActions}
 
       {label('confirmation.tip.heading') && label('confirmation.tip.body') && (
         <div className="rounded-lg bg-muted px-5 py-4 text-sm">
