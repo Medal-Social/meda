@@ -1,5 +1,11 @@
 # @medalsocial/meda
 
+## 3.24.0
+
+### Minor Changes
+
+- [#388](https://github.com/Medal-Social/meda/pull/388) [`c818268`](https://github.com/Medal-Social/meda/commit/c818268e4f6688fa2349c6b71869cc45f3b0180f) Thanks [@alioftech](https://github.com/alioftech)! - `Confirmation` (`@medalsocial/meda/booking`) takes `afterActions`: a site's own content, such as a link to an app, drawn right under the calendar links or buttons, before the tip and the manage links.
+
 ## 3.23.2
 
 ### Patch Changes
