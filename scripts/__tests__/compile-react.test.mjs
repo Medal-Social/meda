@@ -5,10 +5,13 @@ describe('what the build compiles', () => {
   const files = buildSourceFiles();
   const uncompiled = files.filter((file) => !isCompiled(file)).map(toRelative);
 
-  it('leaves out booking and primitives, which public pages load', () => {
+  it('leaves out booking, primitives and social-preview, which public pages load', () => {
     expect(uncompiled).toContain('src/booking/time-screen.tsx');
     expect(uncompiled).toContain('src/primitives/button.tsx');
-    expect(uncompiled.filter((file) => !/^src\/(booking|primitives)\//.test(file))).toEqual([]);
+    expect(uncompiled).toContain('src/social-preview/social-preview.tsx');
+    expect(
+      uncompiled.filter((file) => !/^src\/(booking|primitives|social-preview)\//.test(file))
+    ).toEqual([]);
   });
 
   it('compiles the rest', () => {

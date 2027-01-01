@@ -1,6 +1,6 @@
 {
   "name": "@medalsocial/meda",
-  "version": "3.24.0",
+  "version": "3.25.0",
   "description": "Shared Meda UI shell and runtime package.",
   "license": "Apache-2.0",
   "repository": {
@@ -95,6 +95,10 @@
     "./post-preview": {
       "types": "./dist/post-preview/index.d.ts",
       "default": "./dist/post-preview/index.js"
+    },
+    "./social-preview": {
+      "types": "./dist/social-preview/index.d.ts",
+      "default": "./dist/social-preview/index.js"
     },
     "./primitives": {
       "types": "./dist/primitives/index.d.ts",
