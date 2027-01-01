@@ -49,6 +49,11 @@ export type PostPreviewProps = PostPreviewSlots &
     | ({ platform: 'generic' } & GenericPreviewProps)
   );
 
+/**
+ * @deprecated Use `SocialPreview` from `@medalsocial/meda/social-preview`. It shows
+ * more networks and post types and loads only the network on screen. This one
+ * stays as it is until the next major version.
+ */
 export function PostPreview(props: PostPreviewProps): React.ReactElement {
   const {
     platform,
